@@ -62,12 +62,17 @@ export default {
           '0%': { transform: 'translateX(0)' },
           '100%': { transform: 'translateX(-50%)' },
         },
+        'spin-slow': {
+          '0%': { transform: 'rotate(0deg)' },
+          '100%': { transform: 'rotate(360deg)' },
+        },
       },
       animation: {
         'fade-up': 'fade-up 0.8s cubic-bezier(0.16, 1, 0.3, 1) both',
         'fade-in': 'fade-in 1s ease-out both',
         float: 'float 6s ease-in-out infinite',
         marquee: 'marquee 30s linear infinite',
+        'spin-slow': 'spin-slow 26s linear infinite',
       },
     },
   },

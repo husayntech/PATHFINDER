@@ -85,6 +85,13 @@
     @apply rounded-3xl border border-white/10 bg-white/[0.04] p-7 shadow-card transition-all duration-300;
   }
 
+  .crest-glow {
+    box-shadow:
+      0 0 0 1px rgba(255, 255, 255, 0.12),
+      0 24px 60px -24px rgba(0, 0, 0, 0.7),
+      0 0 70px -6px rgba(35, 115, 172, 0.45);
+  }
+
   .prose-school p {
     @apply text-[15px] leading-[1.85] text-slate-300;
   }
@@ -180,7 +187,8 @@
     }
     .animate-float,
     .animate-marquee,
-    .animate-fade-up {
+    .animate-fade-up,
+    .animate-spin-slow {
       animation: none !important;
     }
   }

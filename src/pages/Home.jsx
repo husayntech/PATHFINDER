@@ -125,41 +125,40 @@ export default function Home() {
               </div>
             </div>
 
-            {/* Hero logo panel */}
-            <div className="relative mx-auto w-full max-w-[520px] animate-fade-in lg:mx-0">
-              <div
-                className="absolute -inset-x-3 -top-3 bottom-5 rounded-t-[230px] rounded-b-[32px] border border-white/25 sm:-inset-x-4 sm:-top-4"
-                aria-hidden="true"
-              />
-              <div
-                className="absolute -right-4 top-24 h-20 w-20 rounded-full pattern-dots opacity-60"
-                aria-hidden="true"
-              />
-
-              <div className="relative aspect-[4/4.1] overflow-hidden rounded-t-[220px] rounded-b-[28px] bg-gradient-to-b from-royal-750 via-royal to-royal-800 shadow-float ring-1 ring-inset ring-white/10 sm:aspect-[4/4.3]">
-                <div className="pointer-events-none absolute inset-0 pattern-arch opacity-70" aria-hidden="true" />
+            {/* Hero crest — circular badge with orbiting rings */}
+            <div className="relative mx-auto flex w-full max-w-md animate-fade-in flex-col items-center gap-10 lg:max-w-none">
+              <div className="relative flex items-center justify-center py-6">
                 <div
-                  className="pointer-events-none absolute -top-10 left-1/2 h-64 w-64 -translate-x-1/2 rounded-full bg-academic/30 blur-[90px]"
+                  className="absolute h-[17rem] w-[17rem] rounded-full border border-white/10 sm:h-[21rem] sm:w-[21rem]"
+                  aria-hidden="true"
+                />
+                <div
+                  className="absolute h-[14.5rem] w-[14.5rem] animate-spin-slow rounded-full border border-dashed border-academic/35 sm:h-[18.5rem] sm:w-[18.5rem]"
+                  aria-hidden="true"
+                />
+                <div
+                  className="absolute h-[22rem] w-[22rem] rounded-full bg-academic/20 blur-[70px]"
                   aria-hidden="true"
                 />
 
-                <div className="relative flex h-full flex-col items-center justify-center px-5 pb-24 pt-16 text-center sm:pb-28">
-                  <Crest className="h-52 w-52 drop-shadow-[0_16px_32px_rgba(0,0,0,0.45)] sm:h-64 sm:w-64" />
+                <Crest glow className="relative h-48 w-48 sm:h-64 sm:w-64 lg:h-[15rem] lg:w-[15rem]" />
 
-                  <p className="mt-7 font-display text-[1.35rem] font-medium italic leading-tight text-white/80 sm:text-[1.5rem]">
-                    Ilorin, Kwara State
-                  </p>
-
-                  <div className="mt-6 flex flex-wrap items-center justify-center gap-2">
-                    <span className="inline-flex items-center gap-1.5 rounded-full bg-white/10 px-3 py-1.5 text-[10.5px] font-semibold tracking-wide text-white ring-1 ring-white/20">
-                      <Sparkles size={12} className="text-academic-200" />
-                      Knowledge · Faith · Excellence
-                    </span>
-                  </div>
-                </div>
+                <span
+                  className="absolute right-2 top-4 hidden h-2.5 w-2.5 rounded-full bg-academic-200 shadow-[0_0_18px_4px_rgba(35,115,172,0.55)] sm:block"
+                  aria-hidden="true"
+                />
+                <span
+                  className="absolute bottom-6 left-4 hidden h-2 w-2 rounded-full bg-academic shadow-[0_0_18px_4px_rgba(35,115,172,0.45)] sm:block"
+                  aria-hidden="true"
+                />
               </div>
 
-              <div className="absolute -bottom-6 left-3 flex items-center gap-3.5 rounded-2xl bg-royal-800/95 p-4 pr-6 shadow-premium ring-1 ring-academic/40 backdrop-blur sm:-left-6">
+              <p className="flex items-center gap-2 text-[11px] font-bold uppercase tracking-[0.24em] text-academic-200">
+                <Sparkles size={13} />
+                Ilorin · Kwara State
+              </p>
+
+              <div className="flex items-center gap-3.5 rounded-2xl bg-royal-800/95 p-4 pr-6 shadow-premium ring-1 ring-academic/40 backdrop-blur">
                 <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-academic text-white">
                   <GraduationCap size={20} />
                 </span>
