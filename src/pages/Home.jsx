@@ -1,0 +1,550 @@
+import { Link } from 'react-router-dom'
+import {
+  ArrowRight,
+  ArrowUpRight,
+  BookOpen,
+  Check,
+  Compass,
+  Eye,
+  GraduationCap,
+  HeartHandshake,
+  Layers,
+  MapPin,
+  ShieldCheck,
+  Sparkles,
+  Target,
+} from 'lucide-react'
+import Reveal from '../components/Reveal'
+import SectionHeading from '../components/SectionHeading'
+import GalleryGrid from '../components/GalleryGrid'
+import NewsCard from '../components/NewsCard'
+import usePageMeta from '../hooks/usePageMeta'
+import {
+  ADMISSION_CLASSES,
+  FEATURES,
+  GALLERY,
+  NEWS,
+  PROGRAMMES,
+} from '../data/site'
+
+const iconMap = {
+  GraduationCap,
+  BookOpen,
+  ShieldCheck,
+  HeartHandshake,
+  Layers,
+  Compass,
+}
+
+const heroHighlights = [
+  { icon: GraduationCap, label: 'Academic Excellence' },
+  { icon: BookOpen, label: 'Islamic Upbringing' },
+  { icon: ShieldCheck, label: 'Character Development' },
+]
+
+export default function Home() {
+  usePageMeta(
+    'Building Knowledge, Nurturing Faith, Shaping Tomorrow',
+    'Pathfinders Islamic College, Ilorin — a secondary school combining quality conventional education with sound Islamic upbringing. Admissions into JSS 1–2 and SSS 1–2.'
+  )
+
+  return (
+    <>
+      {/* Hero */}
+      <section className="relative overflow-hidden bg-mist pb-16 pt-[112px] sm:pb-24 sm:pt-[150px] lg:pb-28">
+        <div
+          className="pointer-events-none absolute -left-32 top-24 h-[26rem] w-[26rem] rounded-full bg-academic/[0.07] blur-[100px]"
+          aria-hidden="true"
+        />
+        <div
+          className="pointer-events-none absolute -right-24 -top-24 h-[30rem] w-[30rem] rounded-full bg-royal/[0.06] blur-[110px]"
+          aria-hidden="true"
+        />
+        <div
+          className="pointer-events-none absolute right-8 top-40 hidden h-56 w-56 pattern-dots opacity-40 lg:block"
+          aria-hidden="true"
+        />
+
+        <div className="container-x relative">
+          <div className="grid items-center gap-14 lg:grid-cols-[1.02fr_0.98fr] lg:gap-10 xl:gap-16">
+            <div className="animate-fade-up">
+              <span className="eyebrow">Welcome to Pathfinders Islamic College</span>
+
+              <h1 className="mt-6 text-balance text-[2.3rem] leading-[1.05] tracking-[-0.02em] text-royal-900 sm:text-5xl lg:text-[3.5rem] xl:text-[3.9rem]">
+                <span className="block">Building Knowledge,</span>
+                <span className="block italic text-royal">Nurturing Faith,</span>
+                <span className="relative inline-block">
+                  Shaping Tomorrow.
+                  <svg
+                    viewBox="0 0 300 14"
+                    preserveAspectRatio="none"
+                    className="absolute -bottom-1.5 left-0 h-2.5 w-full text-academic/50"
+                    aria-hidden="true"
+                  >
+                    <path
+                      d="M2 10C60 3 140 2 298 7"
+                      fill="none"
+                      stroke="currentColor"
+                      strokeWidth="3"
+                      strokeLinecap="round"
+                    />
+                  </svg>
+                </span>
+              </h1>
+
+              <p className="mt-7 max-w-xl text-[15px] leading-[1.85] text-ink/65 sm:text-[16.5px]">
+                At Pathfinders Islamic College, we believe education should develop both the
+                mind and character. We combine quality conventional education with sound
+                Islamic upbringing to nurture knowledgeable, disciplined and responsible
+                individuals prepared for the future.
+              </p>
+
+              <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:items-center">
+                <Link to="/admissions/apply" className="btn-primary">
+                  Apply for Admission
+                  <ArrowUpRight size={17} />
+                </Link>
+                <Link to="/about" className="btn-outline">
+                  Discover Our School
+                  <ArrowRight size={17} />
+                </Link>
+              </div>
+
+              <div className="mt-10 flex flex-wrap items-center gap-x-7 gap-y-4 border-t border-royal/10 pt-6">
+                {heroHighlights.map(({ icon: Icon, label }, index) => (
+                  <div key={label} className="flex items-center gap-2.5">
+                    <span className="flex h-8 w-8 items-center justify-center rounded-full bg-academic/10 text-academic">
+                      <Icon size={15} />
+                    </span>
+                    <span className="text-[12.5px] font-semibold text-royal-900">{label}</span>
+                    {index < heroHighlights.length - 1 && (
+                      <span className="ml-4 hidden h-4 w-px bg-royal/10 sm:block" aria-hidden="true" />
+                    )}
+                  </div>
+                ))}
+              </div>
+            </div>
+
+            {/* Hero image */}
+            <div className="relative mx-auto w-full max-w-[540px] animate-fade-in lg:mx-0">
+              <div
+                className="absolute -inset-x-3 -top-3 bottom-5 rounded-t-[230px] rounded-b-[32px] border border-academic/30 sm:-inset-x-4 sm:-top-4"
+                aria-hidden="true"
+              />
+              <div
+                className="absolute -right-4 top-24 h-20 w-20 rounded-full pattern-dots opacity-60"
+                aria-hidden="true"
+              />
+
+              <div className="relative aspect-[4/4.4] overflow-hidden rounded-t-[220px] rounded-b-[28px] bg-royal-100 shadow-float sm:aspect-[4/4.6]">
+                <img
+                  src="/images/hero.jpg"
+                  alt="Students in uniform writing attentively in a bright Pathfinders Islamic College classroom"
+                  className="h-full w-full object-cover"
+                  fetchpriority="high"
+                />
+                <div className="absolute inset-0 bg-gradient-to-t from-royal-900/45 via-transparent to-transparent" />
+                <div className="absolute inset-x-0 bottom-0 flex items-end justify-between gap-3 p-5">
+                  <span className="inline-flex items-center gap-1.5 rounded-full bg-white/15 px-3 py-1.5 text-[10.5px] font-semibold tracking-wide text-white backdrop-blur-md ring-1 ring-white/25">
+                    <MapPin size={12} className="text-academic-200" />
+                    Ilorin, Kwara State
+                  </span>
+                  <span className="inline-flex items-center gap-1.5 rounded-full bg-white/15 px-3 py-1.5 text-[10.5px] font-semibold tracking-wide text-white backdrop-blur-md ring-1 ring-white/25">
+                    <Sparkles size={12} className="text-academic-200" />
+                    Knowledge · Faith
+                  </span>
+                </div>
+              </div>
+
+              <div className="absolute -bottom-6 left-3 flex items-center gap-3.5 rounded-2xl bg-white p-4 pr-6 shadow-premium ring-1 ring-royal/[0.06] sm:-left-6">
+                <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-royal text-white">
+                  <GraduationCap size={20} />
+                </span>
+                <div>
+                  <p className="text-[13px] font-bold text-royal-900">JSS 1 – 2 &amp; SSS 1 – 2</p>
+                  <p className="mt-0.5 flex items-center gap-1.5 text-[10.5px] font-semibold uppercase tracking-wide text-academic">
+                    <span className="h-1.5 w-1.5 rounded-full bg-academic" />
+                    Admission applications open
+                  </p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* Motto strip */}
+      <div className="relative overflow-hidden bg-royal py-3.5 text-white">
+        <div className="flex w-max animate-marquee items-center gap-8 whitespace-nowrap">
+          {[0, 1].map((copy) => (
+            <div key={copy} className="flex items-center gap-8" aria-hidden={copy === 1}>
+              {[0, 1, 2].map((i) => (
+                <span key={i} className="flex items-center gap-8">
+                  <span className="text-[11px] font-bold uppercase tracking-[0.28em] text-white/85">
+                    Building Knowledge
+                  </span>
+                  <span className="text-academic-300">✦</span>
+                  <span className="text-[11px] font-bold uppercase tracking-[0.28em] text-white/85">
+                    Nurturing Faith
+                  </span>
+                  <span className="text-academic-300">✦</span>
+                  <span className="text-[11px] font-bold uppercase tracking-[0.28em] text-white/85">
+                    Shaping Tomorrow
+                  </span>
+                  <span className="text-academic-300">✦</span>
+                </span>
+              ))}
+            </div>
+          ))}
+        </div>
+      </div>
+
+      {/* About */}
+      <section className="section relative overflow-hidden bg-white">
+        <div className="container-x">
+          <div className="grid items-center gap-14 lg:grid-cols-2 lg:gap-20">
+            <Reveal className="relative order-2 lg:order-1">
+              <div className="relative mx-auto max-w-[520px] lg:mx-0">
+                <div className="overflow-hidden rounded-[28px] shadow-premium">
+                  <img
+                    src="/images/about.jpg"
+                    alt="The Pathfinders Islamic College campus courtyard with trees and covered walkways"
+                    loading="lazy"
+                    className="aspect-[4/3.6] w-full object-cover"
+                  />
+                </div>
+                <div className="absolute -bottom-10 -right-2 w-40 overflow-hidden rounded-2xl border-[6px] border-white shadow-card sm:-right-6 sm:w-52">
+                  <img
+                    src="/images/library.jpg"
+                    alt="Students reading in the school library"
+                    loading="lazy"
+                    className="aspect-[4/3] w-full object-cover"
+                  />
+                </div>
+                <div className="absolute -left-3 -top-3 -z-10 h-full w-full rounded-[28px] border border-academic/25" />
+                <div className="absolute -left-5 top-8 hidden h-24 w-24 pattern-dots opacity-50 sm:block" />
+              </div>
+            </Reveal>
+
+            <Reveal delay={100} className="order-1 lg:order-2">
+              <SectionHeading
+                eyebrow="About Our School"
+                title="Discover Pathfinders"
+                text="Pathfinders Islamic College is a secondary school in Ilorin, Kwara State, bringing together quality conventional education and sound Islamic upbringing within one learning community."
+              />
+
+              <p className="mt-5 text-[14.5px] leading-[1.85] text-ink/60">
+                Our educational philosophy is simple: knowledge and character belong
+                together. Students are taught to think clearly, learn deeply and live with
+                integrity — guided by dedicated teachers who know them by name.
+              </p>
+
+              <ul className="mt-7 space-y-3.5">
+                {[
+                  'Conventional secondary education, taught with care',
+                  'Islamic knowledge and upbringing, lived daily',
+                  'Character formation and moral discipline',
+                ].map((item) => (
+                  <li key={item} className="flex items-start gap-3">
+                    <span className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-academic/10 text-academic">
+                      <Check size={12} strokeWidth={3} />
+                    </span>
+                    <span className="text-[14px] font-medium text-ink/75">{item}</span>
+                  </li>
+                ))}
+              </ul>
+
+              <Link to="/about" className="btn-primary mt-9">
+                Read More About Us
+                <ArrowRight size={16} />
+              </Link>
+            </Reveal>
+          </div>
+        </div>
+      </section>
+
+      {/* Vision & Mission */}
+      <section className="section bg-mist">
+        <div className="container-x">
+          <Reveal>
+            <SectionHeading
+              eyebrow="Our Direction"
+              title="Vision & Mission"
+              text="The school's approved statements will guide everything we do. Until they are formally supplied, these spaces are reserved for the school's official wording."
+              align="center"
+              className="mx-auto text-center"
+            />
+          </Reveal>
+
+          <div className="mt-12 grid gap-6 lg:grid-cols-2">
+            <Reveal>
+              <article className="relative h-full overflow-hidden rounded-[28px] bg-royal p-8 text-white shadow-premium sm:p-10">
+                <div className="pointer-events-none absolute inset-0 pattern-arch opacity-70" aria-hidden="true" />
+                <div className="relative">
+                  <div className="flex items-start justify-between gap-4">
+                    <span className="flex h-12 w-12 items-center justify-center rounded-2xl bg-white/10 text-academic-200 ring-1 ring-white/15">
+                      <Eye size={24} />
+                    </span>
+                    <span className="rounded-full border border-white/15 bg-white/5 px-3 py-1.5 text-[9.5px] font-bold uppercase tracking-[0.16em] text-white/60">
+                      Awaiting official statement
+                    </span>
+                  </div>
+                  <h3 className="mt-7 text-2xl text-white sm:text-[1.7rem]">Our Vision</h3>
+                  <p className="mt-4 max-w-md font-display text-lg italic leading-relaxed text-white/60">
+                    “The school’s official vision statement will be published here once
+                    approved by the school leadership.”
+                  </p>
+                  <div className="mt-8 h-px w-16 bg-academic-200/50" />
+                </div>
+              </article>
+            </Reveal>
+
+            <Reveal delay={100}>
+              <article className="relative h-full overflow-hidden rounded-[28px] bg-academic p-8 text-white shadow-premium sm:p-10">
+                <div className="pointer-events-none absolute inset-0 pattern-arch opacity-70" aria-hidden="true" />
+                <div className="relative">
+                  <div className="flex items-start justify-between gap-4">
+                    <span className="flex h-12 w-12 items-center justify-center rounded-2xl bg-white/10 text-white ring-1 ring-white/15">
+                      <Target size={24} />
+                    </span>
+                    <span className="rounded-full border border-white/15 bg-white/5 px-3 py-1.5 text-[9.5px] font-bold uppercase tracking-[0.16em] text-white/60">
+                      Awaiting official statement
+                    </span>
+                  </div>
+                  <h3 className="mt-7 text-2xl text-white sm:text-[1.7rem]">Our Mission</h3>
+                  <p className="mt-4 max-w-md font-display text-lg italic leading-relaxed text-white/60">
+                    “The school’s official mission statement will be published here once
+                    approved by the school leadership.”
+                  </p>
+                  <div className="mt-8 h-px w-16 bg-white/40" />
+                </div>
+              </article>
+            </Reveal>
+          </div>
+        </div>
+      </section>
+
+      {/* Why choose */}
+      <section className="section bg-white">
+        <div className="container-x">
+          <Reveal className="flex flex-col gap-6 md:flex-row md:items-end md:justify-between">
+            <SectionHeading
+              eyebrow="Why Pathfinders"
+              title="An education that shapes the whole person"
+              text="Four commitments sit at the heart of our school — in the classroom, in worship and in everyday conduct."
+            />
+            <Link
+              to="/academics"
+              className="group hidden shrink-0 items-center gap-2 text-[12.5px] font-bold uppercase tracking-[0.12em] text-royal transition-colors hover:text-academic md:inline-flex"
+            >
+              Explore academics
+              <ArrowRight size={15} className="transition-transform group-hover:translate-x-1" />
+            </Link>
+          </Reveal>
+
+          <div className="mt-12 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+            {FEATURES.map((feature, index) => {
+              const Icon = iconMap[feature.icon]
+              return (
+                <Reveal key={feature.title} delay={index * 80}>
+                  <article className="group relative h-full overflow-hidden rounded-3xl border border-royal/[0.08] bg-white p-7 transition-all duration-300 hover:-translate-y-1.5 hover:border-academic/30 hover:shadow-premium">
+                    <span className="absolute right-5 top-4 font-display text-5xl font-semibold text-royal/[0.05] transition-colors group-hover:text-academic/10">
+                      0{index + 1}
+                    </span>
+                    <span className="flex h-12 w-12 items-center justify-center rounded-2xl bg-royal-50 text-royal transition-all duration-300 group-hover:bg-royal group-hover:text-white">
+                      <Icon size={22} />
+                    </span>
+                    <h3 className="mt-6 text-[1.15rem] leading-snug">{feature.title}</h3>
+                    <p className="mt-3 text-[13px] leading-relaxed text-ink/60">{feature.text}</p>
+                    <div className="mt-6 h-px w-full bg-gradient-to-r from-academic/40 to-transparent opacity-0 transition-opacity duration-300 group-hover:opacity-100" />
+                  </article>
+                </Reveal>
+              )
+            })}
+          </div>
+        </div>
+      </section>
+
+      {/* Programmes */}
+      <section className="section relative overflow-hidden bg-royal-50/60">
+        <div className="pointer-events-none absolute inset-0 pattern-arch opacity-[0.04]" aria-hidden="true" />
+        <div className="container-x relative">
+          <div className="grid gap-10 lg:grid-cols-[0.9fr_1.1fr] lg:items-center lg:gap-16">
+            <Reveal>
+              <SectionHeading
+                eyebrow="Academic Programmes"
+                title="A clear path from foundation to focus"
+                text="Our secondary programme is organised into junior and senior levels, with each class building knowledge, confidence and discipline."
+              />
+              <div className="mt-8 flex flex-wrap gap-2">
+                {ADMISSION_CLASSES.map((name) => (
+                  <span
+                    key={name}
+                    className="rounded-full border border-royal/10 bg-white px-3.5 py-1.5 text-[11.5px] font-bold text-royal"
+                  >
+                    {name}
+                  </span>
+                ))}
+              </div>
+              <Link to="/academics" className="btn-outline mt-8">
+                View Academic Programmes
+                <ArrowRight size={16} />
+              </Link>
+            </Reveal>
+
+            <div className="space-y-5">
+              {PROGRAMMES.map((programme, index) => {
+                const Icon = iconMap[programme.icon]
+                return (
+                  <Reveal key={programme.level} delay={index * 100}>
+                    <article className="group relative overflow-hidden rounded-3xl bg-white p-6 shadow-card ring-1 ring-royal/[0.05] transition-all duration-300 hover:-translate-y-1 hover:shadow-premium sm:p-8">
+                      <div className="flex flex-col gap-5 sm:flex-row sm:items-start sm:gap-6">
+                        <span className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-royal to-academic text-white shadow-[0_10px_24px_-12px_rgba(26,17,122,0.7)]">
+                          <Icon size={24} />
+                        </span>
+                        <div className="min-w-0 flex-1">
+                          <div className="flex flex-wrap items-center gap-2.5">
+                            <h3 className="text-[1.3rem]">{programme.level}</h3>
+                            <span className="rounded-full bg-academic/10 px-2.5 py-1 text-[9.5px] font-bold uppercase tracking-[0.14em] text-academic">
+                              {programme.levelShort}
+                            </span>
+                          </div>
+                          <p className="mt-2.5 text-[13.5px] leading-relaxed text-ink/60">
+                            {programme.description}
+                          </p>
+                          <div className="mt-4 flex flex-wrap gap-2">
+                            {programme.classes.map((name) => (
+                              <span
+                                key={name}
+                                className="rounded-lg bg-mist px-3 py-1.5 text-[11.5px] font-bold text-royal-900 ring-1 ring-royal/[0.06]"
+                              >
+                                {name}
+                              </span>
+                            ))}
+                          </div>
+                        </div>
+                      </div>
+                    </article>
+                  </Reveal>
+                )
+              })}
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* Gallery */}
+      <section className="section bg-white">
+        <div className="container-x">
+          <Reveal className="flex flex-col gap-6 md:flex-row md:items-end md:justify-between">
+            <SectionHeading
+              eyebrow="School Life"
+              title="Moments from our school community"
+              text="Learning, worship, activity and friendship — a glimpse of daily life at Pathfinders."
+            />
+            <Link to="/school-life" className="btn-outline shrink-0">
+              View Full Gallery
+              <ArrowRight size={16} />
+            </Link>
+          </Reveal>
+
+          <Reveal delay={80} className="mt-11">
+            <GalleryGrid items={GALLERY} limit={6} />
+          </Reveal>
+        </div>
+      </section>
+
+      {/* Admissions CTA */}
+      <section className="relative overflow-hidden bg-royal-900 py-4 sm:py-6">
+        <div className="container-x">
+          <div className="relative overflow-hidden rounded-[32px] bg-royal px-6 py-12 text-white sm:px-10 sm:py-14 lg:px-16">
+            <div className="pointer-events-none absolute inset-0 pattern-arch opacity-80" aria-hidden="true" />
+            <div
+              className="pointer-events-none absolute -right-24 -top-24 h-80 w-80 rounded-full bg-academic/30 blur-[90px]"
+              aria-hidden="true"
+            />
+
+            <div className="relative grid items-center gap-10 lg:grid-cols-[1.15fr_0.85fr]">
+              <div>
+                <span className="eyebrow-light">Admissions</span>
+                <h2 className="mt-5 max-w-2xl text-balance text-3xl leading-[1.12] text-white sm:text-4xl lg:text-[2.9rem]">
+                  Give your child a foundation for knowledge, faith and excellence.
+                </h2>
+                <p className="mt-5 max-w-xl text-[14.5px] leading-relaxed text-white/65">
+                  Begin your child’s educational journey with Pathfinders Islamic College.
+                  We welcome parents and guardians seeking quality secondary education
+                  combined with Islamic upbringing.
+                </p>
+
+                <div className="mt-7 flex flex-wrap gap-2">
+                  {ADMISSION_CLASSES.map((name) => (
+                    <span
+                      key={name}
+                      className="rounded-full border border-white/15 bg-white/5 px-3.5 py-1.5 text-[11.5px] font-semibold text-white/80"
+                    >
+                      {name}
+                    </span>
+                  ))}
+                  <span className="rounded-full border border-academic-200/30 bg-academic/20 px-3.5 py-1.5 text-[11.5px] font-semibold text-academic-100">
+                    Now accepting applications
+                  </span>
+                </div>
+
+                <div className="mt-8 flex flex-col gap-3 sm:flex-row">
+                  <Link to="/admissions/apply" className="btn-white">
+                    Apply for Admission
+                    <ArrowUpRight size={17} />
+                  </Link>
+                  <Link to="/admissions" className="btn-ghost-light">
+                    How Admission Works
+                  </Link>
+                </div>
+              </div>
+
+              <div className="relative mx-auto w-full max-w-[300px] lg:ml-auto">
+                <div
+                  className="absolute -inset-2 rounded-t-[150px] rounded-b-[24px] border border-white/20"
+                  aria-hidden="true"
+                />
+                <div className="relative aspect-[3/3.7] overflow-hidden rounded-t-[140px] rounded-b-[20px]">
+                  <img
+                    src="/images/student.jpg"
+                    alt="A Pathfinders student in uniform holding a book on campus"
+                    loading="lazy"
+                    className="h-full w-full object-cover object-top"
+                  />
+                  <div className="absolute inset-0 bg-gradient-to-t from-royal/50 to-transparent" />
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* News */}
+      <section className="section bg-white pt-16 sm:pt-20">
+        <div className="container-x">
+          <Reveal className="flex flex-col gap-6 md:flex-row md:items-end md:justify-between">
+            <SectionHeading
+              eyebrow="News & Announcements"
+              title="The latest from Pathfinders"
+              text="Placeholder announcements show how school news will appear. Official updates will replace these before launch."
+            />
+            <Link to="/news" className="btn-outline shrink-0">
+              All News & Events
+              <ArrowRight size={16} />
+            </Link>
+          </Reveal>
+
+          <div className="mt-11 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+            {NEWS.slice(0, 3).map((item, index) => (
+              <Reveal key={item.slug} delay={index * 80}>
+                <NewsCard item={item} />
+              </Reveal>
+            ))}
+          </div>
+        </div>
+      </section>
+    </>
+  )
+}
