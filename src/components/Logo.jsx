@@ -9,7 +9,7 @@ export default function Logo({ light = false, compact = false, onClick }) {
       className="group flex shrink-0 items-center gap-3"
       aria-label="Pathfinders Islamic College — home"
     >
-      <Crest className={compact ? 'h-10 w-10' : 'h-11 w-11 sm:h-12 sm:w-12'} />
+      <Crest className={compact ? 'h-11 w-11' : 'h-12 w-12 sm:h-14 sm:w-14'} />
       <span className="flex flex-col leading-none">
         <span
           className="font-display text-[17px] font-semibold tracking-tight text-white sm:text-[19px]"

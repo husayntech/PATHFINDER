@@ -144,7 +144,7 @@ export default function Home() {
                 />
 
                 <div className="relative flex h-full flex-col items-center justify-center px-5 pb-24 pt-16 text-center sm:pb-28">
-                  <Crest className="h-44 w-44 shadow-[0_18px_40px_-18px_rgba(0,0,0,0.55)] sm:h-60 sm:w-60" />
+                  <Crest className="h-52 w-52 drop-shadow-[0_16px_32px_rgba(0,0,0,0.45)] sm:h-64 sm:w-64" />
 
                   <p className="mt-7 font-display text-[1.35rem] font-medium italic leading-tight text-white/80 sm:text-[1.5rem]">
                     Ilorin, Kwara State
