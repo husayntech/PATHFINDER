@@ -92,6 +92,39 @@
       0 0 70px -6px rgba(35, 115, 172, 0.45);
   }
 
+  .edit-mode main {
+    padding-bottom: 5.5rem;
+  }
+
+  .edit-mode [data-edit-id] {
+    cursor: pointer;
+  }
+
+  .edit-mode [data-edit-id]:hover {
+    outline: 2px dashed rgba(35, 115, 172, 0.9);
+    outline-offset: 3px;
+  }
+
+  .edit-mode [data-edit-id][data-selected='true'] {
+    outline: 2px solid #2373ac;
+    outline-offset: 3px;
+  }
+
+  .edit-image-tag {
+    position: absolute;
+    bottom: 0.5rem;
+    left: 0.5rem;
+    border-radius: 9999px;
+    background: rgba(26, 17, 122, 0.92);
+    padding: 0.25rem 0.6rem;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: #fff;
+    box-shadow: 0 6px 18px -8px rgba(0, 0, 0, 0.8);
+  }
+
   .prose-school p {
     @apply text-[15px] leading-[1.85] text-slate-300;
   }

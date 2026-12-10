@@ -14,6 +14,7 @@ import {
   Target,
 } from 'lucide-react'
 import Crest from '../components/Crest'
+import { Editable, EditableImage } from '../content/Editable'
 import Reveal from '../components/Reveal'
 import SectionHeading from '../components/SectionHeading'
 import GalleryGrid from '../components/GalleryGrid'
@@ -69,15 +70,17 @@ export default function Home() {
         <div className="container-x relative">
           <div className="grid items-center gap-14 lg:grid-cols-[1.02fr_0.98fr] lg:gap-10 xl:gap-16">
             <div className="animate-fade-up">
-              <p className="eyebrow-light">
-                Building Knowledge, Nurturing Faith, Shaping Tomorrow.
-              </p>
+              <Editable id="home.hero.eyebrow" as="p" className="eyebrow-light" />
 
               <h1 className="mt-6 text-balance text-[2.5rem] leading-[1.04] tracking-[-0.025em] text-white sm:text-[3.2rem] lg:text-[3.7rem] xl:text-[4.1rem]">
-                <span className="block">Welcome to</span>
-                <span className="block italic text-academic-200">Pathfinders</span>
+                <span className="block">
+                  <Editable id="home.hero.title1" />
+                </span>
+                <span className="block italic text-academic-200">
+                  <Editable id="home.hero.title2" />
+                </span>
                 <span className="relative inline-block">
-                  Islamic College
+                  <Editable id="home.hero.title3" />
                   <svg
                     viewBox="0 0 300 14"
                     preserveAspectRatio="none"
@@ -95,12 +98,11 @@ export default function Home() {
                 </span>
               </h1>
 
-              <p className="mt-7 max-w-xl text-[15px] leading-[1.85] text-white/65 sm:text-[16.5px]">
-                At Pathfinders Islamic College, we believe education should develop both the
-                mind and character. We combine quality conventional education with sound
-                Islamic upbringing to nurture knowledgeable, disciplined and responsible
-                individuals prepared for the future.
-              </p>
+              <Editable
+                id="home.hero.text"
+                as="p"
+                className="mt-7 max-w-xl text-[15px] leading-[1.85] text-white/65 sm:text-[16.5px]"
+              />
 
               <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:items-center">
                 <Link to="/admissions/apply" className="btn-white">
@@ -208,17 +210,15 @@ export default function Home() {
             <Reveal className="relative order-2 lg:order-1">
               <div className="relative mx-auto max-w-[520px] lg:mx-0">
                 <div className="overflow-hidden rounded-[28px] shadow-premium">
-                  <img
-                    src="/images/about.jpg"
-                    alt="The Pathfinders Islamic College campus courtyard with trees and covered walkways"
+                  <EditableImage
+                    id="home.about.image"
                     loading="lazy"
                     className="aspect-[4/3.6] w-full object-cover"
                   />
                 </div>
                 <div className="absolute -bottom-10 -right-2 w-40 overflow-hidden rounded-2xl border-[6px] border-royal-800 shadow-card sm:-right-6 sm:w-52">
-                  <img
-                    src="/images/library.jpg"
-                    alt="Students reading in the school library"
+                  <EditableImage
+                    id="home.about.imageSmall"
                     loading="lazy"
                     className="aspect-[4/3] w-full object-cover"
                   />
@@ -230,16 +230,16 @@ export default function Home() {
 
             <Reveal delay={100} className="order-1 lg:order-2">
               <SectionHeading
-                eyebrow="About Our School"
-                title="Discover Pathfinders"
-                text="Pathfinders Islamic College is a secondary school in Ilorin, Kwara State, bringing together quality conventional education and sound Islamic upbringing within one learning community."
+                eyebrow={<Editable id="home.about.eyebrow" />}
+                title={<Editable id="home.about.title" />}
+                text={<Editable id="home.about.text" />}
               />
 
-              <p className="mt-5 text-[14.5px] leading-[1.85] text-slate-300">
-                Our educational philosophy is simple: knowledge and character belong
-                together. Students are taught to think clearly, learn deeply and live with
-                integrity — guided by dedicated teachers who know them by name.
-              </p>
+              <Editable
+                id="home.about.body"
+                as="p"
+                className="mt-5 text-[14.5px] leading-[1.85] text-slate-300"
+              />
 
               <ul className="mt-7 space-y-3.5">
                 {[
@@ -292,10 +292,11 @@ export default function Home() {
                     </span>
                   </div>
                   <h3 className="mt-7 text-2xl text-white sm:text-[1.7rem]">Our Vision</h3>
-                  <p className="mt-4 max-w-md font-display text-lg italic leading-relaxed text-white/60">
-                    “The school’s official vision statement will be published here once
-                    approved by the school leadership.”
-                  </p>
+                  <Editable
+                    id="home.vision.statement"
+                    as="p"
+                    className="mt-4 max-w-md font-display text-lg italic leading-relaxed text-white/60"
+                  />
                   <div className="mt-8 h-px w-16 bg-academic-200/50" />
                 </div>
               </article>
@@ -314,10 +315,11 @@ export default function Home() {
                     </span>
                   </div>
                   <h3 className="mt-7 text-2xl text-white sm:text-[1.7rem]">Our Mission</h3>
-                  <p className="mt-4 max-w-md font-display text-lg italic leading-relaxed text-white/60">
-                    “The school’s official mission statement will be published here once
-                    approved by the school leadership.”
-                  </p>
+                  <Editable
+                    id="home.mission.statement"
+                    as="p"
+                    className="mt-4 max-w-md font-display text-lg italic leading-relaxed text-white/60"
+                  />
                   <div className="mt-8 h-px w-16 bg-white/40" />
                 </div>
               </article>
@@ -474,14 +476,16 @@ export default function Home() {
             <div className="relative grid items-center gap-10 lg:grid-cols-[1.15fr_0.85fr]">
               <div>
                 <span className="eyebrow-light">Admissions</span>
-                <h2 className="mt-5 max-w-2xl text-balance text-3xl leading-[1.12] text-white sm:text-4xl lg:text-[2.9rem]">
-                  Give your child a foundation for knowledge, faith and excellence.
-                </h2>
-                <p className="mt-5 max-w-xl text-[14.5px] leading-relaxed text-white/65">
-                  Begin your child’s educational journey with Pathfinders Islamic College.
-                  We welcome parents and guardians seeking quality secondary education
-                  combined with Islamic upbringing.
-                </p>
+                <Editable
+                  id="home.admissions.title"
+                  as="h2"
+                  className="mt-5 max-w-2xl text-balance text-3xl leading-[1.12] text-white sm:text-4xl lg:text-[2.9rem]"
+                />
+                <Editable
+                  id="home.admissions.text"
+                  as="p"
+                  className="mt-5 max-w-xl text-[14.5px] leading-relaxed text-white/65"
+                />
 
                 <div className="mt-7 flex flex-wrap gap-2">
                   {ADMISSION_CLASSES.map((name) => (
@@ -514,9 +518,8 @@ export default function Home() {
                   aria-hidden="true"
                 />
                 <div className="relative aspect-[3/3.7] overflow-hidden rounded-t-[140px] rounded-b-[20px]">
-                  <img
-                    src="/images/student.jpg"
-                    alt="A Pathfinders student in uniform holding a book on campus"
+                  <EditableImage
+                    id="home.admissions.image"
                     loading="lazy"
                     className="h-full w-full object-cover object-top"
                   />

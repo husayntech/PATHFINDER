@@ -10,11 +10,15 @@ import News from './pages/News'
 import NewsArticle from './pages/NewsArticle'
 import Contact from './pages/Contact'
 import NotFound from './pages/NotFound'
+import Admin from './pages/Admin'
+import EditorChrome from './content/EditorChrome'
 
 export default function App() {
   return (
-    <Routes>
-      <Route element={<Layout />}>
+    <>
+      <Routes>
+        <Route path="admin" element={<Admin />} />
+        <Route element={<Layout />}>
         <Route index element={<Home />} />
         <Route path="about" element={<About />} />
         <Route path="academics" element={<Academics />} />
@@ -24,8 +28,10 @@ export default function App() {
         <Route path="news" element={<News />} />
         <Route path="news/:slug" element={<NewsArticle />} />
         <Route path="contact" element={<Contact />} />
-        <Route path="*" element={<NotFound />} />
-      </Route>
-    </Routes>
+          <Route path="*" element={<NotFound />} />
+        </Route>
+      </Routes>
+      <EditorChrome />
+    </>
   )
 }
