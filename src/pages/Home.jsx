@@ -9,11 +9,11 @@ import {
   GraduationCap,
   HeartHandshake,
   Layers,
-  MapPin,
   ShieldCheck,
   Sparkles,
   Target,
 } from 'lucide-react'
+import Crest from '../components/Crest'
 import Reveal from '../components/Reveal'
 import SectionHeading from '../components/SectionHeading'
 import GalleryGrid from '../components/GalleryGrid'
@@ -51,7 +51,7 @@ export default function Home() {
   return (
     <>
       {/* Hero */}
-      <section className="relative overflow-hidden bg-gradient-to-br from-royal via-royal to-royal-800 pb-16 pt-[112px] text-white sm:pb-24 sm:pt-[150px] lg:pb-28">
+      <section className="relative overflow-hidden bg-gradient-to-br from-royal via-royal to-royal-800 pb-16 pt-[128px] text-white sm:pb-24 sm:pt-[174px] lg:pb-28">
         <div className="pointer-events-none absolute inset-0 pattern-arch opacity-60" aria-hidden="true" />
         <div
           className="pointer-events-none absolute -left-32 top-24 h-[26rem] w-[26rem] rounded-full bg-academic/25 blur-[110px]"
@@ -69,13 +69,15 @@ export default function Home() {
         <div className="container-x relative">
           <div className="grid items-center gap-14 lg:grid-cols-[1.02fr_0.98fr] lg:gap-10 xl:gap-16">
             <div className="animate-fade-up">
-              <span className="eyebrow-light">Welcome to Pathfinders Islamic College</span>
+              <p className="eyebrow-light">
+                Building Knowledge, Nurturing Faith, Shaping Tomorrow.
+              </p>
 
-              <h1 className="mt-6 text-balance text-[2.3rem] leading-[1.05] tracking-[-0.02em] text-white sm:text-5xl lg:text-[3.5rem] xl:text-[3.9rem]">
-                <span className="block">Building Knowledge,</span>
-                <span className="block italic text-academic-200">Nurturing Faith,</span>
+              <h1 className="mt-6 text-balance text-[2.5rem] leading-[1.04] tracking-[-0.025em] text-white sm:text-[3.2rem] lg:text-[3.7rem] xl:text-[4.1rem]">
+                <span className="block">Welcome to</span>
+                <span className="block italic text-academic-200">Pathfinders</span>
                 <span className="relative inline-block">
-                  Shaping Tomorrow.
+                  Islamic College
                   <svg
                     viewBox="0 0 300 14"
                     preserveAspectRatio="none"
@@ -123,8 +125,8 @@ export default function Home() {
               </div>
             </div>
 
-            {/* Hero image */}
-            <div className="relative mx-auto w-full max-w-[540px] animate-fade-in lg:mx-0">
+            {/* Hero logo panel */}
+            <div className="relative mx-auto w-full max-w-[520px] animate-fade-in lg:mx-0">
               <div
                 className="absolute -inset-x-3 -top-3 bottom-5 rounded-t-[230px] rounded-b-[32px] border border-white/25 sm:-inset-x-4 sm:-top-4"
                 aria-hidden="true"
@@ -134,23 +136,34 @@ export default function Home() {
                 aria-hidden="true"
               />
 
-              <div className="relative aspect-[4/4.4] overflow-hidden rounded-t-[220px] rounded-b-[28px] bg-royal-750 shadow-float sm:aspect-[4/4.6]">
-                <img
-                  src="/images/hero.jpg"
-                  alt="Students in uniform writing attentively in a bright Pathfinders Islamic College classroom"
-                  className="h-full w-full object-cover"
-                  fetchpriority="high"
+              <div className="relative aspect-[4/4.1] overflow-hidden rounded-t-[220px] rounded-b-[28px] bg-gradient-to-b from-royal-750 via-royal to-royal-800 shadow-float ring-1 ring-inset ring-white/10 sm:aspect-[4/4.3]">
+                <div className="pointer-events-none absolute inset-0 pattern-arch opacity-70" aria-hidden="true" />
+                <div
+                  className="pointer-events-none absolute -top-10 left-1/2 h-64 w-64 -translate-x-1/2 rounded-full bg-academic/30 blur-[90px]"
+                  aria-hidden="true"
                 />
-                <div className="absolute inset-0 bg-gradient-to-t from-royal-900/45 via-transparent to-transparent" />
-                <div className="absolute inset-x-0 bottom-0 flex items-end justify-between gap-3 p-5">
-                  <span className="inline-flex items-center gap-1.5 rounded-full bg-white/15 px-3 py-1.5 text-[10.5px] font-semibold tracking-wide text-white backdrop-blur-md ring-1 ring-white/25">
-                    <MapPin size={12} className="text-academic-200" />
+
+                <div className="relative flex h-full flex-col items-center justify-center px-5 pb-24 pt-16 text-center sm:pb-28">
+                  <span className="flex h-32 w-32 items-center justify-center rounded-full bg-white/[0.07] ring-1 ring-academic/40 backdrop-blur sm:h-40 sm:w-40">
+                    <Crest className="h-24 w-24 sm:h-28 sm:w-28" />
+                  </span>
+
+                  <p className="mt-6 font-display text-[1.85rem] font-semibold leading-none tracking-tight text-white sm:text-[2.15rem]">
+                    Pathfinders
+                  </p>
+                  <p className="mt-2.5 text-[10.5px] font-bold uppercase tracking-[0.32em] text-academic-200 sm:text-[11.5px]">
+                    Islamic College
+                  </p>
+                  <p className="mt-2 text-[11px] font-medium tracking-[0.12em] text-white/50">
                     Ilorin, Kwara State
-                  </span>
-                  <span className="inline-flex items-center gap-1.5 rounded-full bg-white/15 px-3 py-1.5 text-[10.5px] font-semibold tracking-wide text-white backdrop-blur-md ring-1 ring-white/25">
-                    <Sparkles size={12} className="text-academic-200" />
-                    Knowledge · Faith
-                  </span>
+                  </p>
+
+                  <div className="mt-6 flex flex-wrap items-center justify-center gap-2">
+                    <span className="inline-flex items-center gap-1.5 rounded-full bg-white/10 px-3 py-1.5 text-[10.5px] font-semibold tracking-wide text-white ring-1 ring-white/20">
+                      <Sparkles size={12} className="text-academic-200" />
+                      Knowledge · Faith · Excellence
+                    </span>
+                  </div>
                 </div>
               </div>
 

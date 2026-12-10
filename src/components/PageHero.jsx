@@ -3,7 +3,7 @@ import { ChevronRight } from 'lucide-react'
 
 export default function PageHero({ eyebrow, title, text, breadcrumb, image, children }) {
   return (
-    <section className="relative overflow-hidden bg-royal pb-16 pt-[122px] text-white sm:pb-20 sm:pt-[160px]">
+    <section className="relative overflow-hidden bg-royal pb-16 pt-[136px] text-white sm:pb-20 sm:pt-[178px]">
       <div className="pointer-events-none absolute inset-0 pattern-arch opacity-70" aria-hidden="true" />
       <div
         className="pointer-events-none absolute -left-40 top-0 h-[28rem] w-[28rem] rounded-full bg-academic/30 blur-[120px]"

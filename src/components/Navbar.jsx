@@ -34,35 +34,6 @@ export default function Navbar() {
 
   return (
     <header className="fixed inset-x-0 top-0 z-50">
-      {/* Utility bar */}
-      <div
-        className={`overflow-hidden bg-royal-800 text-white transition-all duration-500 ${
-          scrolled || open ? 'max-h-0 opacity-0' : 'max-h-12 opacity-100'
-        }`}
-      >
-        <div className="container-x hidden items-center justify-between gap-6 py-2.5 text-[11px] font-medium tracking-wide text-white/80 sm:flex">
-          <div className="flex min-w-0 items-center gap-5">
-            <span className="flex min-w-0 items-center gap-1.5">
-              <MapPin size={12} className="shrink-0 text-academic-200" />
-              <span className="truncate">{SCHOOL.address}</span>
-            </span>
-          </div>
-          <div className="flex shrink-0 items-center gap-5">
-            <span className="flex items-center gap-1.5">
-              <Clock size={12} className="text-academic-200" />
-              Mon – Sat · 7:40 AM – 4:00 PM
-            </span>
-            <a
-              href={`tel:${PHONE.tel}`}
-              className="flex items-center gap-1.5 transition-colors hover:text-white"
-            >
-              <Phone size={12} className="text-academic-200" />
-              {PHONE.display}
-            </a>
-          </div>
-        </div>
-      </div>
-
       <div
         className={`border-b border-white/10 transition-all duration-300 ${
           scrolled
@@ -113,6 +84,33 @@ export default function Navbar() {
             >
               {open ? <X size={20} /> : <Menu size={20} />}
             </button>
+          </div>
+        </div>
+      </div>
+
+      {/* Utility bar — address, hours and phone, kept below the main navigation */}
+      <div
+        className={`overflow-hidden border-b border-white/10 bg-royal-800 text-white transition-all duration-500 ${
+          scrolled || open ? 'max-h-0 opacity-0' : 'max-h-20 opacity-100'
+        }`}
+      >
+        <div className="container-x hidden flex-wrap items-center justify-between gap-x-6 gap-y-1 py-2.5 text-[11px] font-medium tracking-wide text-white/75 sm:flex">
+          <span className="flex min-w-0 items-center gap-1.5">
+            <MapPin size={12} className="shrink-0 text-academic-200" />
+            <span>{SCHOOL.address}</span>
+          </span>
+          <div className="flex shrink-0 items-center gap-5">
+            <span className="flex items-center gap-1.5">
+              <Clock size={12} className="text-academic-200" />
+              Mon – Sat · 7:40 AM – 4:00 PM
+            </span>
+            <a
+              href={`tel:${PHONE.tel}`}
+              className="flex items-center gap-1.5 transition-colors hover:text-white"
+            >
+              <Phone size={12} className="text-academic-200" />
+              {PHONE.display}
+            </a>
           </div>
         </div>
       </div>
