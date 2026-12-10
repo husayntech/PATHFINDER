@@ -88,30 +88,38 @@ export default function Navbar() {
         </div>
       </div>
 
-      {/* Utility bar — address, hours and phone, kept below the main navigation */}
+      {/* Utility bar — scrolling address, hours and phone, kept below the main navigation */}
       <div
         className={`overflow-hidden border-b border-white/10 bg-royal-800 text-white transition-all duration-500 ${
-          scrolled || open ? 'max-h-0 opacity-0' : 'max-h-20 opacity-100'
+          scrolled || open ? 'max-h-0 opacity-0' : 'max-h-14 opacity-100'
         }`}
       >
-        <div className="container-x hidden flex-wrap items-center justify-between gap-x-6 gap-y-1 py-2.5 text-[11px] font-medium tracking-wide text-white/75 sm:flex">
-          <span className="flex min-w-0 items-center gap-1.5">
-            <MapPin size={12} className="shrink-0 text-academic-200" />
-            <span>{SCHOOL.address}</span>
-          </span>
-          <div className="flex shrink-0 items-center gap-5">
-            <span className="flex items-center gap-1.5">
-              <Clock size={12} className="text-academic-200" />
-              Mon – Sat · 7:40 AM – 4:00 PM
-            </span>
-            <a
-              href={`tel:${PHONE.tel}`}
-              className="flex items-center gap-1.5 transition-colors hover:text-white"
-            >
-              <Phone size={12} className="text-academic-200" />
-              {PHONE.display}
-            </a>
-          </div>
+        <div className="flex w-max animate-marquee items-center gap-10 whitespace-nowrap py-2.5 text-[11px] font-medium tracking-wide text-white/75">
+          {[0, 1].map((copy) => (
+            <div key={copy} className="flex items-center gap-10" aria-hidden={copy === 1}>
+              {[0, 1].map((i) => (
+                <span key={i} className="flex items-center gap-10">
+                  <span className="flex items-center gap-1.5">
+                    <MapPin size={12} className="shrink-0 text-academic-200" />
+                    {SCHOOL.address}
+                  </span>
+                  <span className="flex items-center gap-1.5">
+                    <Clock size={12} className="text-academic-200" />
+                    Mon – Sat · 7:40 AM – 4:00 PM
+                  </span>
+                  <a
+                    href={`tel:${PHONE.tel}`}
+                    className="flex items-center gap-1.5 transition-colors hover:text-white"
+                    tabIndex={copy === 1 ? -1 : 0}
+                  >
+                    <Phone size={12} className="text-academic-200" />
+                    {PHONE.display}
+                  </a>
+                  <span className="text-academic-300">✦</span>
+                </span>
+              ))}
+            </div>
+          ))}
         </div>
       </div>
 
