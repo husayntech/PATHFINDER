@@ -144,17 +144,9 @@ export default function Home() {
                 />
 
                 <div className="relative flex h-full flex-col items-center justify-center px-5 pb-24 pt-16 text-center sm:pb-28">
-                  <span className="flex h-32 w-32 items-center justify-center rounded-full bg-white/[0.07] ring-1 ring-academic/40 backdrop-blur sm:h-40 sm:w-40">
-                    <Crest className="h-24 w-24 sm:h-28 sm:w-28" />
-                  </span>
+                  <Crest className="h-40 w-40 shadow-[0_18px_40px_-18px_rgba(0,0,0,0.55)] sm:h-52 sm:w-52" />
 
-                  <p className="mt-6 font-display text-[1.85rem] font-semibold leading-none tracking-tight text-white sm:text-[2.15rem]">
-                    Pathfinders
-                  </p>
-                  <p className="mt-2.5 text-[10.5px] font-bold uppercase tracking-[0.32em] text-academic-200 sm:text-[11.5px]">
-                    Islamic College
-                  </p>
-                  <p className="mt-2 text-[11px] font-medium tracking-[0.12em] text-white/50">
+                  <p className="mt-7 font-display text-[1.35rem] font-medium italic leading-tight text-white/80 sm:text-[1.5rem]">
                     Ilorin, Kwara State
                   </p>
 
