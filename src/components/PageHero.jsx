@@ -3,7 +3,7 @@ import { ChevronRight } from 'lucide-react'
 
 export default function PageHero({ eyebrow, title, text, breadcrumb, image, children }) {
   return (
-    <section className="relative overflow-hidden bg-royal-900 pb-16 pt-[122px] text-white sm:pb-20 sm:pt-[160px]">
+    <section className="relative overflow-hidden bg-royal pb-16 pt-[122px] text-white sm:pb-20 sm:pt-[160px]">
       <div className="pointer-events-none absolute inset-0 pattern-arch opacity-70" aria-hidden="true" />
       <div
         className="pointer-events-none absolute -left-40 top-0 h-[28rem] w-[28rem] rounded-full bg-academic/30 blur-[120px]"
@@ -16,7 +16,7 @@ export default function PageHero({ eyebrow, title, text, breadcrumb, image, chil
       {image && (
         <div className="pointer-events-none absolute inset-y-0 right-0 hidden w-[42%] lg:block">
           <img src={image} alt="" className="h-full w-full object-cover opacity-25" />
-          <div className="absolute inset-0 bg-gradient-to-r from-royal-900 via-royal-900/70 to-transparent" />
+          <div className="absolute inset-0 bg-gradient-to-r from-royal via-royal/70 to-transparent" />
         </div>
       )}
 

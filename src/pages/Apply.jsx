@@ -202,7 +202,7 @@ export default function Apply() {
         </Link>
       </PageHero>
 
-      <section className="section bg-mist">
+      <section className="section bg-porcelain">
         <div className="container-x">
           {result ? (
             <Reveal className="mx-auto max-w-3xl">

@@ -93,7 +93,7 @@ export default function SchoolLife() {
         </div>
       </section>
 
-      <section className="bg-mist py-14">
+      <section className="bg-porcelain py-14">
         <div className="container-x">
           <div className="flex flex-col items-start justify-between gap-6 rounded-3xl border border-royal/[0.07] bg-white p-7 shadow-card sm:flex-row sm:items-center sm:p-9">
             <div>

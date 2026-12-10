@@ -51,34 +51,35 @@ export default function Home() {
   return (
     <>
       {/* Hero */}
-      <section className="relative overflow-hidden bg-mist pb-16 pt-[112px] sm:pb-24 sm:pt-[150px] lg:pb-28">
+      <section className="relative overflow-hidden bg-gradient-to-br from-royal via-royal to-royal-800 pb-16 pt-[112px] text-white sm:pb-24 sm:pt-[150px] lg:pb-28">
+        <div className="pointer-events-none absolute inset-0 pattern-arch opacity-60" aria-hidden="true" />
         <div
-          className="pointer-events-none absolute -left-32 top-24 h-[26rem] w-[26rem] rounded-full bg-academic/[0.07] blur-[100px]"
+          className="pointer-events-none absolute -left-32 top-24 h-[26rem] w-[26rem] rounded-full bg-academic/25 blur-[110px]"
           aria-hidden="true"
         />
         <div
-          className="pointer-events-none absolute -right-24 -top-24 h-[30rem] w-[30rem] rounded-full bg-royal/[0.06] blur-[110px]"
+          className="pointer-events-none absolute -right-24 -top-24 h-[30rem] w-[30rem] rounded-full bg-royal-400/25 blur-[110px]"
           aria-hidden="true"
         />
         <div
-          className="pointer-events-none absolute right-8 top-40 hidden h-56 w-56 pattern-dots opacity-40 lg:block"
+          className="pointer-events-none absolute right-8 top-40 hidden h-56 w-56 pattern-dots opacity-30 lg:block"
           aria-hidden="true"
         />
 
         <div className="container-x relative">
           <div className="grid items-center gap-14 lg:grid-cols-[1.02fr_0.98fr] lg:gap-10 xl:gap-16">
             <div className="animate-fade-up">
-              <span className="eyebrow">Welcome to Pathfinders Islamic College</span>
+              <span className="eyebrow-light">Welcome to Pathfinders Islamic College</span>
 
-              <h1 className="mt-6 text-balance text-[2.3rem] leading-[1.05] tracking-[-0.02em] text-royal-900 sm:text-5xl lg:text-[3.5rem] xl:text-[3.9rem]">
+              <h1 className="mt-6 text-balance text-[2.3rem] leading-[1.05] tracking-[-0.02em] text-white sm:text-5xl lg:text-[3.5rem] xl:text-[3.9rem]">
                 <span className="block">Building Knowledge,</span>
-                <span className="block italic text-royal">Nurturing Faith,</span>
+                <span className="block italic text-academic-200">Nurturing Faith,</span>
                 <span className="relative inline-block">
                   Shaping Tomorrow.
                   <svg
                     viewBox="0 0 300 14"
                     preserveAspectRatio="none"
-                    className="absolute -bottom-1.5 left-0 h-2.5 w-full text-academic/50"
+                    className="absolute -bottom-1.5 left-0 h-2.5 w-full text-academic-300/70"
                     aria-hidden="true"
                   >
                     <path
@@ -92,7 +93,7 @@ export default function Home() {
                 </span>
               </h1>
 
-              <p className="mt-7 max-w-xl text-[15px] leading-[1.85] text-ink/65 sm:text-[16.5px]">
+              <p className="mt-7 max-w-xl text-[15px] leading-[1.85] text-white/65 sm:text-[16.5px]">
                 At Pathfinders Islamic College, we believe education should develop both the
                 mind and character. We combine quality conventional education with sound
                 Islamic upbringing to nurture knowledgeable, disciplined and responsible
@@ -100,26 +101,23 @@ export default function Home() {
               </p>
 
               <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:items-center">
-                <Link to="/admissions/apply" className="btn-primary">
+                <Link to="/admissions/apply" className="btn-white">
                   Apply for Admission
                   <ArrowUpRight size={17} />
                 </Link>
-                <Link to="/about" className="btn-outline">
+                <Link to="/about" className="btn-ghost-light">
                   Discover Our School
                   <ArrowRight size={17} />
                 </Link>
               </div>
 
-              <div className="mt-10 flex flex-wrap items-center gap-x-7 gap-y-4 border-t border-royal/10 pt-6">
-                {heroHighlights.map(({ icon: Icon, label }, index) => (
+              <div className="mt-10 flex flex-wrap items-center gap-x-6 gap-y-4 border-t border-white/10 pt-6">
+                {heroHighlights.map(({ icon: Icon, label }) => (
                   <div key={label} className="flex items-center gap-2.5">
-                    <span className="flex h-8 w-8 items-center justify-center rounded-full bg-academic/10 text-academic">
+                    <span className="flex h-8 w-8 items-center justify-center rounded-full bg-white/10 text-academic-200 ring-1 ring-white/10">
                       <Icon size={15} />
                     </span>
-                    <span className="text-[12.5px] font-semibold text-royal-900">{label}</span>
-                    {index < heroHighlights.length - 1 && (
-                      <span className="ml-4 hidden h-4 w-px bg-royal/10 sm:block" aria-hidden="true" />
-                    )}
+                    <span className="text-[12px] font-semibold text-white/85">{label}</span>
                   </div>
                 ))}
               </div>
@@ -128,7 +126,7 @@ export default function Home() {
             {/* Hero image */}
             <div className="relative mx-auto w-full max-w-[540px] animate-fade-in lg:mx-0">
               <div
-                className="absolute -inset-x-3 -top-3 bottom-5 rounded-t-[230px] rounded-b-[32px] border border-academic/30 sm:-inset-x-4 sm:-top-4"
+                className="absolute -inset-x-3 -top-3 bottom-5 rounded-t-[230px] rounded-b-[32px] border border-white/25 sm:-inset-x-4 sm:-top-4"
                 aria-hidden="true"
               />
               <div
@@ -200,7 +198,7 @@ export default function Home() {
       </div>
 
       {/* About */}
-      <section className="section relative overflow-hidden bg-white">
+      <section className="section relative overflow-hidden bg-porcelain">
         <div className="container-x">
           <div className="grid items-center gap-14 lg:grid-cols-2 lg:gap-20">
             <Reveal className="relative order-2 lg:order-1">
@@ -264,7 +262,7 @@ export default function Home() {
       </section>
 
       {/* Vision & Mission */}
-      <section className="section bg-mist">
+      <section className="section bg-porcelain">
         <div className="container-x">
           <Reveal>
             <SectionHeading
@@ -366,8 +364,12 @@ export default function Home() {
       </section>
 
       {/* Programmes */}
-      <section className="section relative overflow-hidden bg-royal-50/60">
-        <div className="pointer-events-none absolute inset-0 pattern-arch opacity-[0.04]" aria-hidden="true" />
+      <section className="section relative overflow-hidden bg-royal">
+        <div className="pointer-events-none absolute inset-0 pattern-arch opacity-50" aria-hidden="true" />
+        <div
+          className="pointer-events-none absolute -left-24 top-1/3 h-80 w-80 rounded-full bg-academic/25 blur-[100px]"
+          aria-hidden="true"
+        />
         <div className="container-x relative">
           <div className="grid gap-10 lg:grid-cols-[0.9fr_1.1fr] lg:items-center lg:gap-16">
             <Reveal>
@@ -375,18 +377,19 @@ export default function Home() {
                 eyebrow="Academic Programmes"
                 title="A clear path from foundation to focus"
                 text="Our secondary programme is organised into junior and senior levels, with each class building knowledge, confidence and discipline."
+                light
               />
               <div className="mt-8 flex flex-wrap gap-2">
                 {ADMISSION_CLASSES.map((name) => (
                   <span
                     key={name}
-                    className="rounded-full border border-royal/10 bg-white px-3.5 py-1.5 text-[11.5px] font-bold text-royal"
+                    className="rounded-full border border-white/15 bg-white/5 px-3.5 py-1.5 text-[11.5px] font-bold text-white/80"
                   >
                     {name}
                   </span>
                 ))}
               </div>
-              <Link to="/academics" className="btn-outline mt-8">
+              <Link to="/academics" className="btn-ghost-light mt-8">
                 View Academic Programmes
                 <ArrowRight size={16} />
               </Link>
@@ -455,7 +458,7 @@ export default function Home() {
       </section>
 
       {/* Admissions CTA */}
-      <section className="relative overflow-hidden bg-royal-900 py-4 sm:py-6">
+      <section className="relative overflow-hidden bg-porcelain py-4 sm:py-6">
         <div className="container-x">
           <div className="relative overflow-hidden rounded-[32px] bg-royal px-6 py-12 text-white sm:px-10 sm:py-14 lg:px-16">
             <div className="pointer-events-none absolute inset-0 pattern-arch opacity-80" aria-hidden="true" />
@@ -522,7 +525,7 @@ export default function Home() {
       </section>
 
       {/* News */}
-      <section className="section bg-white pt-16 sm:pt-20">
+      <section className="section bg-porcelain pt-16 sm:pt-20">
         <div className="container-x">
           <Reveal className="flex flex-col gap-6 md:flex-row md:items-end md:justify-between">
             <SectionHeading

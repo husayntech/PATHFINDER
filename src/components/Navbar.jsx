@@ -29,14 +29,14 @@ export default function Navbar() {
 
   const linkClass = ({ isActive }) =>
     `relative px-3 py-2 text-[13px] font-semibold transition-colors ${
-      isActive ? 'text-royal' : 'text-ink/65 hover:text-royal'
+      isActive ? 'text-white' : 'text-white/60 hover:text-white'
     }`
 
   return (
     <header className="fixed inset-x-0 top-0 z-50">
       {/* Utility bar */}
       <div
-        className={`overflow-hidden bg-royal text-white transition-all duration-500 ${
+        className={`overflow-hidden bg-royal-800 text-white transition-all duration-500 ${
           scrolled || open ? 'max-h-0 opacity-0' : 'max-h-12 opacity-100'
         }`}
       >
@@ -64,14 +64,14 @@ export default function Navbar() {
       </div>
 
       <div
-        className={`border-b transition-all duration-300 ${
+        className={`border-b border-white/10 transition-all duration-300 ${
           scrolled
-            ? 'border-royal/10 bg-white/90 shadow-[0_10px_40px_-24px_rgba(26,17,122,0.35)] backdrop-blur-xl'
-            : 'border-white/50 bg-white/80 backdrop-blur-lg'
+            ? 'bg-royal/95 shadow-[0_18px_40px_-24px_rgba(14,9,66,0.8)] backdrop-blur-xl'
+            : 'bg-royal/90 backdrop-blur-lg'
         }`}
       >
         <div className="container-x flex h-[74px] items-center justify-between gap-4 lg:h-[84px]">
-          <Logo onClick={() => setOpen(false)} />
+          <Logo light onClick={() => setOpen(false)} />
 
           <nav className="hidden items-center gap-0.5 xl:flex" aria-label="Main navigation">
             {NAV_LINKS.map((link) => (
@@ -80,7 +80,7 @@ export default function Navbar() {
                   <>
                     {link.label}
                     <span
-                      className={`absolute inset-x-3 -bottom-0.5 h-[2px] rounded-full bg-academic transition-transform duration-300 ${
+                      className={`absolute inset-x-3 -bottom-0.5 h-[2px] rounded-full bg-academic-300 transition-transform duration-300 ${
                         isActive ? 'scale-x-100' : 'scale-x-0'
                       }`}
                     />
@@ -93,13 +93,13 @@ export default function Navbar() {
           <div className="flex items-center gap-2.5">
             <Link
               to="/admissions/apply"
-              className="btn-primary !px-4 !py-2.5 !text-[11.5px] sm:hidden"
+              className="btn-white !px-4 !py-2.5 !text-[11.5px] sm:hidden"
             >
               Apply
             </Link>
             <Link
               to="/admissions/apply"
-              className="btn-primary hidden !px-5 !py-2.5 !text-[12px] sm:inline-flex"
+              className="btn-white hidden !px-5 !py-2.5 !text-[12px] sm:inline-flex"
             >
               Apply for Admission
               <ArrowUpRight size={15} />
@@ -109,7 +109,7 @@ export default function Navbar() {
               onClick={() => setOpen((v) => !v)}
               aria-label={open ? 'Close menu' : 'Open menu'}
               aria-expanded={open}
-              className="inline-flex h-11 w-11 items-center justify-center rounded-full border border-royal/15 text-royal transition-colors hover:bg-royal hover:text-white xl:hidden"
+              className="inline-flex h-11 w-11 items-center justify-center rounded-full border border-white/25 text-white transition-colors hover:bg-white hover:text-royal xl:hidden"
             >
               {open ? <X size={20} /> : <Menu size={20} />}
             </button>

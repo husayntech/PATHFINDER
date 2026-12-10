@@ -61,7 +61,7 @@ export default function Contact() {
       />
 
       {/* Contact cards */}
-      <section className="bg-white pb-4 pt-16 sm:pt-20">
+      <section className="bg-porcelain pb-4 pt-16 sm:pt-20">
         <div className="container-x">
           <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
             {cards.map(({ icon: Icon, label, value, href, action, external }, index) => (
@@ -188,7 +188,7 @@ export default function Contact() {
       </section>
 
       {/* Admissions prompt */}
-      <section className="bg-mist py-14">
+      <section className="bg-porcelain py-14">
         <div className="container-x">
           <div className="grid gap-6 rounded-3xl bg-white p-7 shadow-card ring-1 ring-royal/[0.05] sm:p-9 lg:grid-cols-[1fr_auto] lg:items-center">
             <div>

@@ -40,6 +40,7 @@ Node.js 18+ is required.
 | `academic` | `#2373AC` | Accents, active states, icons, secondary buttons |
 | `ink` | `#19182B` | Body text |
 | `mist` | `#F7F8FC` | Light section background |
+| `porcelain` | `#F3F1FB` | Lavender-tinted section background |
 | `softgrey` | `#E9EBF3` | Borders and field outlines |
 
 Reusable classes such as `.btn-primary`, `.btn-outline`, `.field`, `.eyebrow` and

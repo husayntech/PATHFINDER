@@ -136,7 +136,7 @@ export default function Academics() {
       </section>
 
       {/* Approach */}
-      <section className="section bg-mist">
+      <section className="section bg-porcelain">
         <div className="container-x">
           <Reveal>
             <SectionHeading

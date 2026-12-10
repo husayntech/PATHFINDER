@@ -116,7 +116,7 @@ export default function About() {
       </section>
 
       {/* Pillars */}
-      <section className="section bg-mist">
+      <section className="section bg-porcelain">
         <div className="container-x">
           <Reveal>
             <SectionHeading
@@ -194,7 +194,7 @@ export default function About() {
       </section>
 
       {/* Values + image */}
-      <section className="section bg-mist">
+      <section className="section bg-porcelain">
         <div className="container-x">
           <div className="grid items-center gap-14 lg:grid-cols-2 lg:gap-20">
             <Reveal className="order-2 lg:order-1">

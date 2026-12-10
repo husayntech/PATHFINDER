@@ -29,7 +29,7 @@ export default function News() {
         text="School updates, admissions notices and stories from the life of the college."
       />
 
-      <section className="section bg-white">
+      <section className="section bg-porcelain">
         <div className="container-x">
           <Reveal>
             <div className="flex items-start gap-3 rounded-2xl border border-academic/15 bg-academic/[0.04] p-4 sm:items-center sm:p-5">

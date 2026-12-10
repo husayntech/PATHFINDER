@@ -158,7 +158,7 @@ export default function Admissions() {
       </section>
 
       {/* Process */}
-      <section className="section bg-mist">
+      <section className="section bg-porcelain">
         <div className="container-x">
           <Reveal>
             <SectionHeading

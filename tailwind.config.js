@@ -32,6 +32,7 @@ export default {
         },
         ink: '#19182B',
         mist: '#F7F8FC',
+        porcelain: '#F3F1FB',
         softgrey: '#E9EBF3',
       },
       fontFamily: {
