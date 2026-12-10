@@ -48,7 +48,7 @@ export default function Admissions() {
       </PageHero>
 
       {/* What is offered */}
-      <section className="section bg-white">
+      <section className="section bg-royal">
         <div className="container-x">
           <div className="grid gap-12 lg:grid-cols-[0.9fr_1.1fr] lg:gap-16">
             <Reveal>
@@ -62,17 +62,17 @@ export default function Admissions() {
                 {PROGRAMMES.map((programme) => (
                   <div
                     key={programme.level}
-                    className="flex flex-col gap-3 rounded-2xl border border-royal/[0.07] bg-mist/60 p-5 sm:flex-row sm:items-center sm:justify-between"
+                    className="flex flex-col gap-3 rounded-2xl border border-white/10 bg-white/[0.04] p-5 sm:flex-row sm:items-center sm:justify-between"
                   >
                     <div className="flex items-center gap-3">
-                      <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-white text-academic ring-1 ring-royal/[0.05]">
+                      <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-white/[0.04] text-academic-200 ring-1 ring-white/10">
                         <School size={18} />
                       </span>
                       <div>
-                        <p className="text-[10px] font-bold uppercase tracking-[0.16em] text-academic">
+                        <p className="text-[10px] font-bold uppercase tracking-[0.16em] text-academic-200">
                           {programme.levelShort}
                         </p>
-                        <p className="mt-0.5 text-[14px] font-semibold text-royal-900">
+                        <p className="mt-0.5 text-[14px] font-semibold text-white">
                           {programme.level}
                         </p>
                       </div>
@@ -81,7 +81,7 @@ export default function Admissions() {
                       {programme.classes.map((name) => (
                         <span
                           key={name}
-                          className="rounded-lg bg-white px-3 py-1.5 text-[11.5px] font-bold text-royal ring-1 ring-royal/[0.08]"
+                          className="rounded-lg bg-white/[0.04] px-3 py-1.5 text-[11.5px] font-bold text-academic-200 ring-1 ring-white/10"
                         >
                           {name}
                         </span>
@@ -92,8 +92,8 @@ export default function Admissions() {
               </div>
 
               <div className="mt-7 flex items-start gap-3 rounded-2xl border border-academic/15 bg-academic/[0.04] p-4">
-                <CalendarCheck size={17} className="mt-0.5 shrink-0 text-academic" />
-                <p className="text-[12.5px] leading-relaxed text-ink/60">
+                <CalendarCheck size={17} className="mt-0.5 shrink-0 text-academic-200" />
+                <p className="text-[12.5px] leading-relaxed text-slate-300">
                   Submitting an application does not mean admission has been granted.
                   Every application is reviewed, and the admissions office will contact
                   the family directly.
@@ -103,7 +103,7 @@ export default function Admissions() {
 
             {/* Apply card */}
             <Reveal delay={100}>
-              <div className="relative overflow-hidden rounded-[28px] bg-royal p-8 text-white shadow-premium sm:p-10">
+              <div className="relative overflow-hidden rounded-[28px] bg-royal-750 p-8 text-white shadow-premium ring-1 ring-academic/30 sm:p-10">
                 <div className="pointer-events-none absolute inset-0 pattern-arch opacity-70" aria-hidden="true" />
                 <div className="relative">
                   <span className="flex h-12 w-12 items-center justify-center rounded-2xl bg-white/10 text-academic-200 ring-1 ring-white/15">
@@ -158,7 +158,7 @@ export default function Admissions() {
       </section>
 
       {/* Process */}
-      <section className="section bg-porcelain">
+      <section className="section bg-royal-800">
         <div className="container-x">
           <Reveal>
             <SectionHeading
@@ -177,27 +177,27 @@ export default function Admissions() {
             />
             {ADMISSION_STEPS.map((step, index) => (
               <Reveal key={step.number} delay={index * 110}>
-                <article className="relative h-full rounded-3xl border border-royal/[0.07] bg-white p-7 shadow-card transition-all duration-300 hover:-translate-y-1.5 hover:shadow-premium sm:p-8">
+                <article className="relative h-full rounded-3xl border border-white/10 bg-white/[0.04] p-7 shadow-card transition-all duration-300 hover:-translate-y-1.5 hover:shadow-premium sm:p-8">
                   <div className="relative flex items-center justify-between">
-                    <span className="flex h-[52px] w-[52px] items-center justify-center rounded-2xl bg-royal font-display text-lg font-semibold text-white shadow-[0_12px_26px_-14px_rgba(26,17,122,0.8)]">
+                    <span className="flex h-[52px] w-[52px] items-center justify-center rounded-2xl bg-academic font-display text-lg font-semibold text-white shadow-[0_12px_26px_-14px_rgba(26,17,122,0.8)]">
                       {step.number}
                     </span>
                     {index < ADMISSION_STEPS.length - 1 && (
-                      <ArrowRight size={18} className="text-academic/40 lg:hidden" />
+                      <ArrowRight size={18} className="text-academic-200/40 lg:hidden" />
                     )}
                   </div>
                   <h3 className="mt-6 text-xl">{step.title}</h3>
-                  <p className="mt-3 text-[13.5px] leading-relaxed text-ink/60">{step.text}</p>
+                  <p className="mt-3 text-[13.5px] leading-relaxed text-slate-300">{step.text}</p>
                 </article>
               </Reveal>
             ))}
           </div>
 
           <Reveal delay={200}>
-            <div className="mx-auto mt-10 flex max-w-2xl items-start gap-3 rounded-2xl bg-white p-5 ring-1 ring-royal/[0.06]">
-              <CheckCircle2 size={18} className="mt-0.5 shrink-0 text-academic" />
-              <p className="text-[12.5px] leading-relaxed text-ink/60">
-                <strong className="font-semibold text-royal-900">Please note:</strong>{' '}
+            <div className="mx-auto mt-10 flex max-w-2xl items-start gap-3 rounded-2xl bg-white/[0.04] p-5 ring-1 ring-white/10">
+              <CheckCircle2 size={18} className="mt-0.5 shrink-0 text-academic-200" />
+              <p className="text-[12.5px] leading-relaxed text-slate-300">
+                <strong className="font-semibold text-white">Please note:</strong>{' '}
                 an application is a request for consideration, not an offer of admission.
                 Admission is confirmed only after the school has reviewed the application
                 and communicated its decision to the family.
@@ -208,23 +208,23 @@ export default function Admissions() {
       </section>
 
       {/* Enquiries */}
-      <section className="bg-white py-16 sm:py-20">
+      <section className="bg-royal py-16 sm:py-20">
         <div className="container-x">
-          <div className="grid gap-8 rounded-[28px] border border-royal/[0.07] bg-mist/60 p-7 sm:p-10 lg:grid-cols-[1fr_auto] lg:items-center">
+          <div className="grid gap-8 rounded-[28px] border border-white/10 bg-white/[0.04] p-7 sm:p-10 lg:grid-cols-[1fr_auto] lg:items-center">
             <div>
-              <p className="text-[10px] font-bold uppercase tracking-[0.18em] text-academic">
+              <p className="text-[10px] font-bold uppercase tracking-[0.18em] text-academic-200">
                 Admissions Enquiries
               </p>
               <h2 className="mt-3 text-2xl sm:text-[1.9rem]">Speak with the admissions office</h2>
-              <p className="mt-3 max-w-xl text-[14px] leading-relaxed text-ink/60">
+              <p className="mt-3 max-w-xl text-[14px] leading-relaxed text-slate-300">
                 If you would like to discuss your child’s application before submitting it,
                 call or message the admissions line. We are available Monday to Saturday,
                 7:40 AM – 4:00 PM.
               </p>
-              <div className="mt-6 flex flex-wrap gap-3 text-[13px] font-semibold text-royal-900">
+              <div className="mt-6 flex flex-wrap gap-3 text-[13px] font-semibold text-white">
                 <a
                   href={`tel:${ADMISSIONS_PHONE.tel}`}
-                  className="flex items-center gap-2 rounded-full bg-white px-4 py-2.5 ring-1 ring-royal/10 transition-colors hover:bg-royal hover:text-white"
+                  className="flex items-center gap-2 rounded-full bg-white/[0.04] px-4 py-2.5 ring-1 ring-white/10 transition-colors hover:bg-academic hover:text-white"
                 >
                   <Phone size={15} />
                   {ADMISSIONS_PHONE.display}
@@ -233,7 +233,7 @@ export default function Admissions() {
                   href={whatsappLink(ADMISSIONS_PHONE.whatsapp)}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="flex items-center gap-2 rounded-full bg-white px-4 py-2.5 ring-1 ring-royal/10 transition-colors hover:bg-academic hover:text-white"
+                  className="flex items-center gap-2 rounded-full bg-white/[0.04] px-4 py-2.5 ring-1 ring-white/10 transition-colors hover:bg-academic hover:text-white"
                 >
                   <MessageCircle size={15} />
                   WhatsApp admissions

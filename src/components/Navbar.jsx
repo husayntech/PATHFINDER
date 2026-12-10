@@ -109,7 +109,7 @@ export default function Navbar() {
               onClick={() => setOpen((v) => !v)}
               aria-label={open ? 'Close menu' : 'Open menu'}
               aria-expanded={open}
-              className="inline-flex h-11 w-11 items-center justify-center rounded-full border border-white/25 text-white transition-colors hover:bg-white hover:text-royal xl:hidden"
+              className="inline-flex h-11 w-11 items-center justify-center rounded-full border border-white/25 text-white transition-colors hover:bg-white/10 hover:text-white xl:hidden"
             >
               {open ? <X size={20} /> : <Menu size={20} />}
             </button>
@@ -119,12 +119,12 @@ export default function Navbar() {
 
       {/* Mobile navigation */}
       <div
-        className={`fixed inset-x-0 bottom-0 top-[74px] z-40 overflow-y-auto bg-white transition-all duration-300 lg:top-[84px] xl:hidden ${
+        className={`fixed inset-x-0 bottom-0 top-[74px] z-40 overflow-y-auto bg-royal-900 transition-all duration-300 lg:top-[84px] xl:hidden ${
           open ? 'visible translate-y-0 opacity-100' : 'invisible -translate-y-2 opacity-0'
         }`}
       >
         <div className="container-x flex min-h-full flex-col pb-10 pt-6">
-          <nav className="flex flex-col divide-y divide-softgrey/80" aria-label="Mobile navigation">
+          <nav className="flex flex-col divide-y divide-white/10" aria-label="Mobile navigation">
             {NAV_LINKS.map((link, i) => (
               <NavLink
                 key={link.to}
@@ -133,13 +133,13 @@ export default function Navbar() {
                 onClick={() => setOpen(false)}
                 className={({ isActive }) =>
                   `flex items-center justify-between py-4 text-lg font-semibold transition-colors ${
-                    isActive ? 'text-academic' : 'text-royal-900'
+                    isActive ? 'text-academic-200' : 'text-white'
                   }`
                 }
                 style={{ transitionDelay: `${i * 20}ms` }}
               >
                 {link.label}
-                <ArrowUpRight size={18} className="text-academic/60" />
+                <ArrowUpRight size={18} className="text-academic-200/60" />
               </NavLink>
             ))}
           </nav>
@@ -169,7 +169,7 @@ export default function Navbar() {
             </a>
           </div>
 
-          <div className="mt-auto pt-10 text-center text-[11px] leading-relaxed text-ink/45">
+          <div className="mt-auto pt-10 text-center text-[11px] leading-relaxed text-slate-400">
             {SCHOOL.address}
           </div>
         </div>

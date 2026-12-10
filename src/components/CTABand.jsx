@@ -8,7 +8,7 @@ export default function CTABand({
   text = 'Admission applications are open for JSS 1–2 and SSS 1–2. Begin the process online, or speak with our admissions team directly.',
 }) {
   return (
-    <section className="bg-porcelain pb-20 sm:pb-24">
+    <section className="bg-royal-800 pb-20 sm:pb-24">
       <div className="container-x">
         <div className="relative overflow-hidden rounded-[32px] bg-royal px-6 py-12 text-white sm:px-12 sm:py-14">
           <div className="pointer-events-none absolute inset-0 pattern-arch opacity-80" aria-hidden="true" />

@@ -36,12 +36,15 @@ Node.js 18+ is required.
 
 | Token | Value | Use |
 | --- | --- | --- |
-| `royal` | `#1A117A` | Primary brand, headings, dark sections, footer |
-| `academic` | `#2373AC` | Accents, active states, icons, secondary buttons |
-| `ink` | `#19182B` | Body text |
-| `mist` | `#F7F8FC` | Light section background |
-| `porcelain` | `#F3F1FB` | Lavender-tinted section background |
-| `softgrey` | `#E9EBF3` | Borders and field outlines |
+| `royal` | `#1A117A` | Primary background for every page section and surface |
+| `royal-800` / `royal-900` | `#140D5E` / `#0E0942` | Alternating sections, mobile menu, footer |
+| `academic` | `#2373AC` | Accent: CTAs, active states, icons, card borders and glows |
+| White | `#FFFFFF` | Headings, nav links and primary text |
+| `slate-300` / `slate-400` | Tailwind greys | Supporting copy and metadata |
+
+The site uses a single dark indigo theme from navbar to footer. Light page
+sections have been removed; cards use translucent white (`bg-white/[0.04]`) over
+`#1A117A` with `#2373AC` borders and accents.
 
 Reusable classes such as `.btn-primary`, `.btn-outline`, `.field`, `.eyebrow` and
 `.container-x` live in `src/index.css`.

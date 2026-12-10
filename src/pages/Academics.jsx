@@ -58,7 +58,7 @@ export default function Academics() {
       />
 
       {/* Programmes */}
-      <section className="section bg-white">
+      <section className="section bg-royal">
         <div className="container-x">
           <Reveal>
             <SectionHeading
@@ -73,32 +73,32 @@ export default function Academics() {
               const Icon = programmeIcons[programme.icon]
               return (
                 <Reveal key={programme.level} delay={index * 100}>
-                  <article className="group relative h-full overflow-hidden rounded-[28px] border border-royal/[0.08] bg-white p-8 transition-all duration-300 hover:-translate-y-1.5 hover:border-academic/30 hover:shadow-premium sm:p-10">
+                  <article className="group relative h-full overflow-hidden rounded-[28px] border border-white/10 bg-white/[0.04] p-8 transition-all duration-300 hover:-translate-y-1.5 hover:border-academic/30 hover:shadow-premium sm:p-10">
                     <div className="pointer-events-none absolute -right-6 -top-6 h-32 w-32 rounded-full bg-academic/[0.05] transition-transform duration-500 group-hover:scale-150" aria-hidden="true" />
                     <div className="relative">
                       <div className="flex items-center justify-between gap-4">
                         <span className="flex h-14 w-14 items-center justify-center rounded-2xl bg-gradient-to-br from-royal to-academic text-white shadow-[0_12px_26px_-14px_rgba(26,17,122,0.8)]">
                           <Icon size={24} />
                         </span>
-                        <span className="rounded-full bg-mist px-3 py-1.5 text-[9.5px] font-bold uppercase tracking-[0.16em] text-academic ring-1 ring-royal/[0.05]">
+                        <span className="rounded-full bg-white/[0.05] px-3 py-1.5 text-[9.5px] font-bold uppercase tracking-[0.16em] text-academic-200 ring-1 ring-white/10">
                           {programme.levelShort}
                         </span>
                       </div>
 
                       <h2 className="mt-7 text-2xl">{programme.level}</h2>
-                      <p className="mt-3 max-w-md text-[14px] leading-relaxed text-ink/60">
+                      <p className="mt-3 max-w-md text-[14px] leading-relaxed text-slate-300">
                         {programme.description}
                       </p>
 
                       <div className="mt-7">
-                        <p className="text-[10px] font-bold uppercase tracking-[0.18em] text-ink/40">
+                        <p className="text-[10px] font-bold uppercase tracking-[0.18em] text-slate-400">
                           Classes
                         </p>
                         <div className="mt-3 flex flex-wrap gap-2.5">
                           {programme.classes.map((name) => (
                             <span
                               key={name}
-                              className="rounded-xl border border-royal/10 bg-mist px-4 py-2.5 text-[13px] font-bold text-royal-900"
+                              className="rounded-xl border border-white/10 bg-white/[0.05] px-4 py-2.5 text-[13px] font-bold text-white"
                             >
                               {name}
                             </span>
@@ -108,7 +108,7 @@ export default function Academics() {
 
                       <Link
                         to="/admissions/apply"
-                        className="mt-8 inline-flex items-center gap-1.5 text-[12px] font-bold uppercase tracking-[0.12em] text-royal transition-colors hover:text-academic"
+                        className="mt-8 inline-flex items-center gap-1.5 text-[12px] font-bold uppercase tracking-[0.12em] text-academic-200 transition-colors hover:text-academic-200"
                       >
                         Apply for {programme.classes[0]}
                         <ArrowUpRight size={14} />
@@ -122,10 +122,10 @@ export default function Academics() {
 
           <Reveal delay={120}>
             <div className="mt-8 flex items-start gap-3 rounded-2xl border border-academic/15 bg-academic/[0.04] p-5 sm:items-center">
-              <span className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-academic/10 text-academic">
+              <span className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-academic/10 text-academic-200">
                 <BookMarked size={16} />
               </span>
-              <p className="text-[13px] leading-relaxed text-ink/60">
+              <p className="text-[13px] leading-relaxed text-slate-300">
                 Examination affiliations, subject offerings and qualifications will be
                 published here only after they are confirmed by the school. No academic
                 claims are made on this website beyond the classes currently offered.
@@ -136,7 +136,7 @@ export default function Academics() {
       </section>
 
       {/* Approach */}
-      <section className="section bg-porcelain">
+      <section className="section bg-royal-800">
         <div className="container-x">
           <Reveal>
             <SectionHeading
@@ -151,13 +151,13 @@ export default function Academics() {
           <div className="mt-12 grid gap-5 sm:grid-cols-2">
             {approach.map(({ icon: Icon, title, text }, index) => (
               <Reveal key={title} delay={index * 70}>
-                <article className="group flex h-full gap-5 rounded-3xl bg-white p-6 shadow-card ring-1 ring-royal/[0.05] transition-all duration-300 hover:-translate-y-1 hover:shadow-premium sm:p-7">
-                  <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-royal-50 text-royal transition-colors group-hover:bg-royal group-hover:text-white">
+                <article className="group flex h-full gap-5 rounded-3xl bg-white/[0.04] p-6 shadow-card ring-1 ring-white/10 transition-all duration-300 hover:-translate-y-1 hover:shadow-premium sm:p-7">
+                  <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-academic/15 text-academic-200 transition-colors group-hover:bg-academic group-hover:text-white">
                     <Icon size={21} />
                   </span>
                   <div>
                     <h3 className="text-[1.08rem] leading-snug">{title}</h3>
-                    <p className="mt-2 text-[13px] leading-relaxed text-ink/60">{text}</p>
+                    <p className="mt-2 text-[13px] leading-relaxed text-slate-300">{text}</p>
                   </div>
                 </article>
               </Reveal>
@@ -167,7 +167,7 @@ export default function Academics() {
       </section>
 
       {/* Islamic learning */}
-      <section className="section bg-white">
+      <section className="section bg-royal">
         <div className="container-x">
           <div className="grid items-center gap-12 lg:grid-cols-2 lg:gap-20">
             <Reveal>
@@ -180,11 +180,11 @@ export default function Academics() {
                     className="aspect-[4/3.4] w-full object-cover"
                   />
                 </div>
-                <div className="absolute -bottom-5 -right-3 rounded-2xl bg-white px-5 py-4 shadow-premium ring-1 ring-royal/[0.06]">
-                  <p className="text-[10px] font-bold uppercase tracking-[0.16em] text-academic">
+                <div className="absolute -bottom-5 -right-3 rounded-2xl bg-royal-800 px-5 py-4 shadow-premium ring-1 ring-academic/30">
+                  <p className="text-[10px] font-bold uppercase tracking-[0.16em] text-academic-200">
                     Integrated into school life
                   </p>
-                  <p className="mt-1 font-display text-[17px] text-royal-900">
+                  <p className="mt-1 font-display text-[17px] text-white">
                     Islamic upbringing
                   </p>
                 </div>
@@ -204,7 +204,7 @@ export default function Academics() {
                   'An environment where Islamic values shape relationships and discipline.',
                   'Teachers who model the character they seek to build.',
                 ].map((item) => (
-                  <li key={item} className="flex gap-3 text-[14px] leading-relaxed text-ink/70">
+                  <li key={item} className="flex gap-3 text-[14px] leading-relaxed text-slate-200">
                     <span className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-academic" />
                     {item}
                   </li>

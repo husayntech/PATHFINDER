@@ -14,6 +14,7 @@ export default {
           500: '#4C3EB2',
           600: '#352B95',
           700: '#1A117A',
+          750: '#22188C',
           800: '#140D5E',
           900: '#0E0942',
         },
@@ -40,9 +41,9 @@ export default {
         sans: ['"Plus Jakarta Sans"', 'system-ui', 'sans-serif'],
       },
       boxShadow: {
-        premium: '0 24px 60px -24px rgba(26, 17, 122, 0.28)',
-        card: '0 12px 32px -16px rgba(25, 24, 43, 0.18)',
-        float: '0 30px 80px -30px rgba(26, 17, 122, 0.45)',
+        premium: '0 24px 60px -24px rgba(0, 0, 0, 0.55)',
+        card: '0 12px 32px -16px rgba(0, 0, 0, 0.45)',
+        float: '0 30px 80px -30px rgba(0, 0, 0, 0.65)',
       },
       keyframes: {
         'fade-up': {

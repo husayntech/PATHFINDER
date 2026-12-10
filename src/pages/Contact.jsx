@@ -61,23 +61,23 @@ export default function Contact() {
       />
 
       {/* Contact cards */}
-      <section className="bg-porcelain pb-4 pt-16 sm:pt-20">
+      <section className="bg-royal-800 pb-4 pt-16 sm:pt-20">
         <div className="container-x">
           <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
             {cards.map(({ icon: Icon, label, value, href, action, external }, index) => (
               <Reveal key={label} delay={index * 80}>
-                <div className="group flex h-full flex-col rounded-3xl border border-royal/[0.08] bg-white p-7 shadow-card transition-all duration-300 hover:-translate-y-1 hover:border-academic/30 hover:shadow-premium">
-                  <span className="flex h-12 w-12 items-center justify-center rounded-2xl bg-royal-50 text-royal transition-colors group-hover:bg-royal group-hover:text-white">
+                <div className="group flex h-full flex-col rounded-3xl border border-white/10 bg-white/[0.04] p-7 shadow-card transition-all duration-300 hover:-translate-y-1 hover:border-academic/30 hover:shadow-premium">
+                  <span className="flex h-12 w-12 items-center justify-center rounded-2xl bg-academic/15 text-academic-200 transition-colors group-hover:bg-academic group-hover:text-white">
                     <Icon size={21} />
                   </span>
-                  <p className="mt-6 text-[10px] font-bold uppercase tracking-[0.18em] text-academic">
+                  <p className="mt-6 text-[10px] font-bold uppercase tracking-[0.18em] text-academic-200">
                     {label}
                   </p>
-                  <p className="mt-2 text-[17px] font-semibold text-royal-900">{value}</p>
+                  <p className="mt-2 text-[17px] font-semibold text-white">{value}</p>
                   <a
                     href={href}
                     {...(external ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
-                    className="mt-5 inline-flex items-center gap-1.5 text-[12px] font-bold uppercase tracking-[0.1em] text-royal transition-colors hover:text-academic"
+                    className="mt-5 inline-flex items-center gap-1.5 text-[12px] font-bold uppercase tracking-[0.1em] text-academic-200 transition-colors hover:text-academic-200"
                   >
                     {action}
                     <span aria-hidden="true">→</span>
@@ -90,7 +90,7 @@ export default function Contact() {
       </section>
 
       {/* Address + map */}
-      <section className="section bg-white">
+      <section className="section bg-royal">
         <div className="container-x">
           <div className="grid gap-12 lg:grid-cols-[0.85fr_1.15fr] lg:items-center lg:gap-16">
             <Reveal>
@@ -102,28 +102,28 @@ export default function Contact() {
 
               <div className="mt-8 space-y-5">
                 <div className="flex gap-4">
-                  <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-mist text-academic">
+                  <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-white/[0.05] text-academic-200">
                     <MapPin size={19} />
                   </span>
                   <div>
-                    <p className="text-[10px] font-bold uppercase tracking-[0.16em] text-ink/40">
+                    <p className="text-[10px] font-bold uppercase tracking-[0.16em] text-slate-400">
                       Address
                     </p>
-                    <p className="mt-1.5 max-w-sm text-[14px] leading-relaxed text-ink/75">
+                    <p className="mt-1.5 max-w-sm text-[14px] leading-relaxed text-slate-200">
                       {SCHOOL.address}
                     </p>
                   </div>
                 </div>
 
                 <div className="flex gap-4">
-                  <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-mist text-academic">
+                  <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-white/[0.05] text-academic-200">
                     <Clock size={19} />
                   </span>
                   <div>
-                    <p className="text-[10px] font-bold uppercase tracking-[0.16em] text-ink/40">
+                    <p className="text-[10px] font-bold uppercase tracking-[0.16em] text-slate-400">
                       School Hours
                     </p>
-                    <p className="mt-1.5 text-[14px] text-ink/75">{SCHOOL.hours}</p>
+                    <p className="mt-1.5 text-[14px] text-slate-200">{SCHOOL.hours}</p>
                   </div>
                 </div>
               </div>
@@ -147,7 +147,7 @@ export default function Contact() {
                 href={MAP_DIRECTIONS_URL}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="mt-3 inline-flex items-center gap-2 text-[12.5px] font-bold uppercase tracking-[0.1em] text-royal transition-colors hover:text-academic"
+                className="mt-3 inline-flex items-center gap-2 text-[12.5px] font-bold uppercase tracking-[0.1em] text-academic-200 transition-colors hover:text-academic-200"
               >
                 <Navigation size={14} />
                 Get Directions
@@ -155,7 +155,7 @@ export default function Contact() {
             </Reveal>
 
             <Reveal delay={100}>
-              <div className="relative overflow-hidden rounded-[28px] shadow-premium ring-1 ring-royal/10">
+              <div className="relative overflow-hidden rounded-[28px] shadow-premium ring-1 ring-white/10">
                 <iframe
                   title="Google Map showing the location of Pathfinders Islamic College, Ilorin"
                   src={MAP_EMBED_SRC}
@@ -175,7 +175,7 @@ export default function Contact() {
                     href={MAP_DIRECTIONS_URL}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="pointer-events-auto inline-flex items-center gap-1.5 rounded-full bg-white px-4 py-2 text-[11px] font-bold text-royal transition-colors hover:bg-mist"
+                    className="pointer-events-auto inline-flex items-center gap-1.5 rounded-full bg-academic px-4 py-2 text-[11px] font-bold text-white transition-colors hover:bg-academic-400"
                   >
                     <Navigation size={13} />
                     Directions
@@ -188,15 +188,15 @@ export default function Contact() {
       </section>
 
       {/* Admissions prompt */}
-      <section className="bg-porcelain py-14">
+      <section className="bg-royal-800 py-14">
         <div className="container-x">
-          <div className="grid gap-6 rounded-3xl bg-white p-7 shadow-card ring-1 ring-royal/[0.05] sm:p-9 lg:grid-cols-[1fr_auto] lg:items-center">
+          <div className="grid gap-6 rounded-3xl bg-white/[0.04] p-7 shadow-card ring-1 ring-white/10 sm:p-9 lg:grid-cols-[1fr_auto] lg:items-center">
             <div>
-              <p className="text-[10px] font-bold uppercase tracking-[0.18em] text-academic">
+              <p className="text-[10px] font-bold uppercase tracking-[0.18em] text-academic-200">
                 Admissions
               </p>
               <h2 className="mt-2 text-2xl sm:text-[1.8rem]">Ready to apply?</h2>
-              <p className="mt-2 max-w-xl text-[13.5px] leading-relaxed text-ink/55">
+              <p className="mt-2 max-w-xl text-[13.5px] leading-relaxed text-slate-400">
                 Applications are open for JSS 1–2 and SSS 1–2. Complete the online application
                 form, or call the admissions line if you would prefer to speak with us first.
               </p>

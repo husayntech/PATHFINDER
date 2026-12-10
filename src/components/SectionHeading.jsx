@@ -25,7 +25,7 @@ export default function SectionHeading({
       {text && (
         <p
           className={`mt-5 max-w-xl text-[15px] leading-relaxed sm:text-base ${
-            light ? 'text-white/70' : 'text-ink/65'
+            light ? 'text-white/70' : 'text-slate-300'
           }`}
         >
           {text}

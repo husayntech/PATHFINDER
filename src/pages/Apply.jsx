@@ -77,20 +77,20 @@ function Field({ label, name, error, hint, required = true, children }) {
       <label htmlFor={name} className="field-label">
         {label}
         {required ? (
-          <span className="ml-1 text-academic" aria-hidden="true">*</span>
+          <span className="ml-1 text-academic-200" aria-hidden="true">*</span>
         ) : (
-          <span className="ml-2 text-[10px] font-medium uppercase tracking-wide text-ink/35">
+          <span className="ml-2 text-[10px] font-medium uppercase tracking-wide text-slate-400">
             Optional
           </span>
         )}
       </label>
       {children}
       {error ? (
-        <p id={`${name}-error`} role="alert" className="mt-1.5 text-[11.5px] font-medium text-rose-600">
+        <p id={`${name}-error`} role="alert" className="mt-1.5 text-[11.5px] font-medium text-rose-300">
           {error}
         </p>
       ) : hint ? (
-        <p id={`${name}-hint`} className="mt-1.5 text-[11.5px] text-ink/40">
+        <p id={`${name}-hint`} className="mt-1.5 text-[11.5px] text-slate-400">
           {hint}
         </p>
       ) : null}
@@ -100,14 +100,14 @@ function Field({ label, name, error, hint, required = true, children }) {
 
 function FormSection({ number, title, description, children }) {
   return (
-    <section className="border-b border-softgrey/80 pb-8 last:border-0 last:pb-0">
+    <section className="border-b border-white/10 pb-8 last:border-0 last:pb-0">
       <div className="mb-6 flex items-start gap-4">
-        <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-royal-50 font-display text-[13px] font-semibold text-royal">
+        <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-academic/15 font-display text-[13px] font-semibold text-academic-200">
           {number}
         </span>
         <div>
           <h2 className="text-[1.2rem] leading-tight">{title}</h2>
-          {description && <p className="mt-1.5 text-[12.5px] text-ink/50">{description}</p>}
+          {description && <p className="mt-1.5 text-[12.5px] text-slate-400">{description}</p>}
         </div>
       </div>
       <div className="grid gap-5 sm:grid-cols-2">{children}</div>
@@ -202,11 +202,11 @@ export default function Apply() {
         </Link>
       </PageHero>
 
-      <section className="section bg-porcelain">
+      <section className="section bg-royal-800">
         <div className="container-x">
           {result ? (
             <Reveal className="mx-auto max-w-3xl">
-              <div ref={summaryRef} className="overflow-hidden rounded-[28px] bg-white shadow-premium ring-1 ring-royal/[0.06]">
+              <div ref={summaryRef} className="overflow-hidden rounded-[28px] bg-white/[0.04] shadow-premium ring-1 ring-white/10">
                 <div className="relative overflow-hidden bg-royal px-6 py-9 text-white sm:px-10">
                   <div className="pointer-events-none absolute inset-0 pattern-arch opacity-70" aria-hidden="true" />
                   <div className="relative flex items-start gap-4">
@@ -231,10 +231,10 @@ export default function Apply() {
                 <div className="px-6 py-8 sm:px-10">
                   <div className="flex flex-col gap-4 rounded-2xl border border-academic/15 bg-academic/[0.04] p-5 sm:flex-row sm:items-center sm:justify-between">
                     <div>
-                      <p className="text-[10px] font-bold uppercase tracking-[0.16em] text-ink/45">
+                      <p className="text-[10px] font-bold uppercase tracking-[0.16em] text-slate-400">
                         Application reference
                       </p>
-                      <p className="mt-1.5 font-mono text-lg font-bold tracking-[0.08em] text-royal sm:text-xl">
+                      <p className="mt-1.5 font-mono text-lg font-bold tracking-[0.08em] text-academic-200 sm:text-xl">
                         {result.reference}
                       </p>
                     </div>
@@ -253,25 +253,25 @@ export default function Apply() {
                       ['Email', result.values.email],
                       ['Status', 'Pending review'],
                     ].map(([label, value]) => (
-                      <div key={label} className="border-b border-softgrey/70 pb-3">
-                        <dt className="text-[10px] font-bold uppercase tracking-[0.14em] text-ink/40">
+                      <div key={label} className="border-b border-white/10 pb-3">
+                        <dt className="text-[10px] font-bold uppercase tracking-[0.14em] text-slate-400">
                           {label}
                         </dt>
-                        <dd className="mt-1 break-words text-[13.5px] font-medium text-royal-900">
+                        <dd className="mt-1 break-words text-[13.5px] font-medium text-white">
                           {value}
                         </dd>
                       </div>
                     ))}
                   </dl>
 
-                  <div className="mt-6 flex items-start gap-3 rounded-2xl bg-mist p-4">
-                    <Info size={17} className="mt-0.5 shrink-0 text-academic" />
-                    <p className="text-[12px] leading-relaxed text-ink/60">
-                      This application is <strong className="font-semibold text-royal-900">not yet an offer of admission</strong>.
+                  <div className="mt-6 flex items-start gap-3 rounded-2xl bg-white/[0.05] p-4">
+                    <Info size={17} className="mt-0.5 shrink-0 text-academic-200" />
+                    <p className="text-[12px] leading-relaxed text-slate-300">
+                      This application is <strong className="font-semibold text-white">not yet an offer of admission</strong>.
                       The admissions office will review it and contact you on the phone
                       number provided. Submitting an application does not guarantee a place.
                       You may also call{' '}
-                      <a href={`tel:${ADMISSIONS_PHONE.tel}`} className="whitespace-nowrap font-semibold text-academic underline-offset-2 hover:underline">
+                      <a href={`tel:${ADMISSIONS_PHONE.tel}`} className="whitespace-nowrap font-semibold text-academic-200 underline-offset-2 hover:underline">
                         {ADMISSIONS_PHONE.display}
                       </a>{' '}
                       to confirm receipt.
@@ -288,10 +288,10 @@ export default function Apply() {
                     </Link>
                   </div>
 
-                  <div className="no-print mt-8 border-t border-softgrey pt-6">
-                    <p className="text-[11.5px] leading-relaxed text-ink/40">
+                  <div className="no-print mt-8 border-t border-white/10 pt-6">
+                    <p className="text-[11.5px] leading-relaxed text-slate-400">
                       Need help? Call the admissions line on{' '}
-                      <a href={`tel:${ADMISSIONS_PHONE.tel}`} className="font-semibold text-academic">
+                      <a href={`tel:${ADMISSIONS_PHONE.tel}`} className="font-semibold text-academic-200">
                         {ADMISSIONS_PHONE.display}
                       </a>{' '}
                       or message us on{' '}
@@ -299,7 +299,7 @@ export default function Apply() {
                         href={whatsappLink(ADMISSIONS_PHONE.whatsapp)}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="font-semibold text-academic"
+                        className="font-semibold text-academic-200"
                       >
                         WhatsApp
                       </a>
@@ -315,15 +315,15 @@ export default function Apply() {
                 <form
                   noValidate
                   onSubmit={handleSubmit}
-                  className="rounded-[28px] bg-white p-6 shadow-card ring-1 ring-royal/[0.06] sm:p-9"
+                  className="rounded-[28px] bg-white/[0.04] p-6 shadow-card ring-1 ring-white/10 sm:p-9"
                 >
                   <div className="mb-8 flex items-center gap-3">
-                    <span className="flex h-11 w-11 items-center justify-center rounded-2xl bg-royal text-white">
+                    <span className="flex h-11 w-11 items-center justify-center rounded-2xl bg-academic text-white">
                       <ClipboardList size={20} />
                     </span>
                     <div>
                       <h1 className="text-[1.35rem] leading-tight">Application Form</h1>
-                      <p className="mt-1 text-[12px] text-ink/50">
+                      <p className="mt-1 text-[12px] text-slate-400">
                         Pathfinders Islamic College · {SCHOOL.location}
                       </p>
                     </div>
@@ -333,12 +333,12 @@ export default function Apply() {
                     <div
                       id="application-errors"
                       role="alert"
-                      className="mb-7 rounded-2xl border border-rose-200 bg-rose-50 p-4"
+                      className="mb-7 rounded-2xl border border-rose-500/30 bg-rose-500/10 p-4"
                     >
-                      <p className="text-[12.5px] font-semibold text-rose-700">
+                      <p className="text-[12.5px] font-semibold text-rose-200">
                         Please check {errorCount === 1 ? 'one field' : `${errorCount} fields`} before submitting.
                       </p>
-                      <ul className="mt-2 list-inside list-disc space-y-1 text-[12px] text-rose-600">
+                      <ul className="mt-2 list-inside list-disc space-y-1 text-[12px] text-rose-300">
                         {Object.values(errors).map((message) => (
                           <li key={message}>{message}</li>
                         ))}
@@ -347,7 +347,7 @@ export default function Apply() {
                   )}
 
                   {submitError && (
-                    <div role="alert" className="mb-7 rounded-2xl border border-rose-200 bg-rose-50 p-4 text-[12.5px] text-rose-700">
+                    <div role="alert" className="mb-7 rounded-2xl border border-rose-500/30 bg-rose-500/10 p-4 text-[12.5px] text-rose-200">
                       {submitError}
                     </div>
                   )}
@@ -398,7 +398,7 @@ export default function Apply() {
                           aria-invalid={Boolean(errors.gender)}
                           aria-describedby={errors.gender ? 'gender-error' : undefined}
                           className={`field ${errors.gender ? 'field-error' : ''} ${
-                            values.gender ? '' : 'text-ink/40'
+                            values.gender ? '' : 'text-slate-400'
                           }`}
                         >
                           <option value="">Select gender</option>
@@ -424,7 +424,7 @@ export default function Apply() {
                               errors.classApplying ? 'classApplying-error' : 'classApplying-hint'
                             }
                             className={`field ${errors.classApplying ? 'field-error' : ''} ${
-                              values.classApplying ? '' : 'text-ink/40'
+                              values.classApplying ? '' : 'text-slate-400'
                             }`}
                           >
                             <option value="">Select a class</option>
@@ -554,7 +554,7 @@ export default function Apply() {
                     </FormSection>
                   </div>
 
-                  <div className="mt-9 rounded-2xl bg-mist p-5">
+                  <div className="mt-9 rounded-2xl bg-white/[0.05] p-5">
                     <label htmlFor="declaration" className="flex cursor-pointer items-start gap-3">
                       <input
                         id="declaration"
@@ -564,23 +564,23 @@ export default function Apply() {
                         onChange={update}
                         aria-invalid={Boolean(errors.declaration)}
                         aria-describedby={errors.declaration ? 'declaration-error' : undefined}
-                        className="mt-0.5 h-4 w-4 shrink-0 rounded border-royal/30 text-royal accent-royal"
+                        className="mt-0.5 h-4 w-4 shrink-0 rounded border-white/30 text-academic-200 accent-academic"
                       />
-                      <span className="text-[12.5px] leading-relaxed text-ink/65">
+                      <span className="text-[12.5px] leading-relaxed text-slate-300">
                         I confirm that the information provided in this application is
                         accurate, and I understand that submitting this form does not
                         guarantee admission.
                       </span>
                     </label>
                     {errors.declaration && (
-                      <p id="declaration-error" role="alert" className="mt-2 pl-7 text-[11.5px] font-medium text-rose-600">
+                      <p id="declaration-error" role="alert" className="mt-2 pl-7 text-[11.5px] font-medium text-rose-300">
                         {errors.declaration}
                       </p>
                     )}
                   </div>
 
                   <div className="mt-7 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-                    <p className="text-[11.5px] leading-relaxed text-ink/40">
+                    <p className="text-[11.5px] leading-relaxed text-slate-400">
                       Your details are used only to process this application.
                     </p>
                     <button type="submit" disabled={submitting} className="btn-primary shrink-0 disabled:cursor-not-allowed disabled:opacity-60">
@@ -593,7 +593,7 @@ export default function Apply() {
               {/* Sidebar */}
               <aside className="space-y-5">
                 <Reveal delay={80}>
-                  <div className="rounded-3xl bg-royal p-6 text-white">
+                  <div className="rounded-3xl bg-royal-750 p-6 text-white ring-1 ring-academic/30">
                     <p className="text-[10px] font-bold uppercase tracking-[0.18em] text-academic-200">
                       Need help?
                     </p>
@@ -621,8 +621,8 @@ export default function Apply() {
                 </Reveal>
 
                 <Reveal delay={140}>
-                  <div className="rounded-3xl border border-royal/[0.07] bg-white p-6">
-                    <h2 className="text-[15px] text-royal-900">Before you submit</h2>
+                  <div className="rounded-3xl border border-white/10 bg-white/[0.04] p-6">
+                    <h2 className="text-[15px] text-white">Before you submit</h2>
                     <ul className="mt-4 space-y-3">
                       {[
                         'Use the student’s name exactly as it appears on official records.',
@@ -630,8 +630,8 @@ export default function Apply() {
                         'Include the previous school, or write “None” if not applicable.',
                         'Keep your application reference safe after submitting.',
                       ].map((item) => (
-                        <li key={item} className="flex gap-2.5 text-[12px] leading-relaxed text-ink/55">
-                          <Check size={14} className="mt-0.5 shrink-0 text-academic" strokeWidth={3} />
+                        <li key={item} className="flex gap-2.5 text-[12px] leading-relaxed text-slate-400">
+                          <Check size={14} className="mt-0.5 shrink-0 text-academic-200" strokeWidth={3} />
                           {item}
                         </li>
                       ))}
@@ -641,8 +641,8 @@ export default function Apply() {
 
                 <Reveal delay={200}>
                   <div className="flex items-start gap-3 rounded-2xl border border-academic/15 bg-academic/[0.04] p-4">
-                    <Info size={16} className="mt-0.5 shrink-0 text-academic" />
-                    <p className="text-[11.5px] leading-relaxed text-ink/55">
+                    <Info size={16} className="mt-0.5 shrink-0 text-academic-200" />
+                    <p className="text-[11.5px] leading-relaxed text-slate-400">
                       Applications are only for the classes currently offered: JSS 1–2 and
                       SSS 1–2.
                     </p>

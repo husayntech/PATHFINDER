@@ -29,14 +29,14 @@ export default function News() {
         text="School updates, admissions notices and stories from the life of the college."
       />
 
-      <section className="section bg-porcelain">
+      <section className="section bg-royal-800">
         <div className="container-x">
           <Reveal>
             <div className="flex items-start gap-3 rounded-2xl border border-academic/15 bg-academic/[0.04] p-4 sm:items-center sm:p-5">
-              <span className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-academic/10 text-academic">
+              <span className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-academic/10 text-academic-200">
                 <Info size={16} />
               </span>
-              <p className="text-[12.5px] leading-relaxed text-ink/60">
+              <p className="text-[12.5px] leading-relaxed text-slate-300">
                 The articles below are demonstration content, included so the school can
                 review the news layout before official announcements are published.
               </p>
@@ -54,8 +54,8 @@ export default function News() {
                   aria-pressed={isActive}
                   className={`rounded-full px-4 py-2 text-[12px] font-semibold transition-all ${
                     isActive
-                      ? 'bg-royal text-white'
-                      : 'border border-royal/10 bg-white text-ink/60 hover:border-academic/40 hover:text-royal'
+                      ? 'bg-academic text-white'
+                      : 'border border-white/10 bg-white/[0.04] text-slate-300 hover:border-academic/40 hover:text-academic-200'
                   }`}
                 >
                   {item}
@@ -73,7 +73,7 @@ export default function News() {
           </div>
 
           {items.length === 0 && (
-            <p className="mt-12 text-center text-sm text-ink/50">
+            <p className="mt-12 text-center text-sm text-slate-400">
               There are no announcements in this category yet.
             </p>
           )}

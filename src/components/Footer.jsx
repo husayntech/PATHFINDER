@@ -24,7 +24,7 @@ export default function Footer() {
   const year = new Date().getFullYear()
 
   return (
-    <footer className="relative overflow-hidden bg-royal text-white">
+    <footer className="relative overflow-hidden border-t border-white/10 bg-royal-900 text-white">
       <div className="pointer-events-none absolute inset-0 pattern-arch opacity-60" aria-hidden="true" />
       <div
         className="pointer-events-none absolute -right-24 -top-24 h-80 w-80 rounded-full bg-academic/25 blur-3xl"

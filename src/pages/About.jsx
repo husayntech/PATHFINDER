@@ -55,7 +55,7 @@ export default function About() {
       />
 
       {/* Introduction */}
-      <section className="section bg-white">
+      <section className="section bg-royal">
         <div className="container-x">
           <div className="grid items-center gap-14 lg:grid-cols-[1.05fr_0.95fr] lg:gap-20">
             <Reveal>
@@ -103,7 +103,7 @@ export default function About() {
                     className="aspect-[4/4.2] w-full object-cover"
                   />
                 </div>
-                <div className="absolute -bottom-6 -left-4 max-w-[220px] rounded-2xl bg-royal p-5 text-white shadow-premium sm:-left-8">
+                <div className="absolute -bottom-6 -left-4 max-w-[220px] rounded-2xl bg-royal-750 p-5 text-white shadow-premium ring-1 ring-academic/30 sm:-left-8">
                   <p className="font-display text-[17px] leading-snug">
                     Building Knowledge. Nurturing Faith. Shaping Tomorrow.
                   </p>
@@ -116,7 +116,7 @@ export default function About() {
       </section>
 
       {/* Pillars */}
-      <section className="section bg-porcelain">
+      <section className="section bg-royal-800">
         <div className="container-x">
           <Reveal>
             <SectionHeading
@@ -131,12 +131,12 @@ export default function About() {
           <div className="mt-12 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
             {pillars.map(({ icon: Icon, title, text }, index) => (
               <Reveal key={title} delay={index * 70}>
-                <article className="group h-full rounded-3xl bg-white p-7 shadow-card ring-1 ring-royal/[0.05] transition-all duration-300 hover:-translate-y-1.5 hover:shadow-premium">
-                  <span className="flex h-12 w-12 items-center justify-center rounded-2xl bg-royal-50 text-royal transition-colors duration-300 group-hover:bg-royal group-hover:text-white">
+                <article className="group h-full rounded-3xl bg-white/[0.04] p-7 shadow-card ring-1 ring-white/10 transition-all duration-300 hover:-translate-y-1.5 hover:shadow-premium">
+                  <span className="flex h-12 w-12 items-center justify-center rounded-2xl bg-academic/15 text-academic-200 transition-colors duration-300 group-hover:bg-academic group-hover:text-white">
                     <Icon size={22} />
                   </span>
                   <h3 className="mt-6 text-[1.1rem] leading-snug">{title}</h3>
-                  <p className="mt-3 text-[13px] leading-relaxed text-ink/60">{text}</p>
+                  <p className="mt-3 text-[13px] leading-relaxed text-slate-300">{text}</p>
                 </article>
               </Reveal>
             ))}
@@ -145,11 +145,11 @@ export default function About() {
       </section>
 
       {/* Vision & Mission */}
-      <section className="section bg-white">
+      <section className="section bg-royal">
         <div className="container-x">
           <div className="grid gap-6 lg:grid-cols-2">
             <Reveal>
-              <article className="relative h-full overflow-hidden rounded-[28px] bg-royal p-8 text-white shadow-premium sm:p-11">
+              <article className="relative h-full overflow-hidden rounded-[28px] bg-royal-750 p-8 text-white shadow-premium ring-1 ring-academic/30 sm:p-11">
                 <div className="pointer-events-none absolute inset-0 pattern-arch opacity-70" aria-hidden="true" />
                 <div className="relative">
                   <span className="flex h-12 w-12 items-center justify-center rounded-2xl bg-white/10 text-academic-200 ring-1 ring-white/15">
@@ -194,7 +194,7 @@ export default function About() {
       </section>
 
       {/* Values + image */}
-      <section className="section bg-porcelain">
+      <section className="section bg-royal-800">
         <div className="container-x">
           <div className="grid items-center gap-14 lg:grid-cols-2 lg:gap-20">
             <Reveal className="order-2 lg:order-1">
@@ -221,13 +221,13 @@ export default function About() {
                 {VALUES.map((value) => (
                   <div
                     key={value.title}
-                    className="rounded-2xl border border-royal/[0.07] bg-white p-5"
+                    className="rounded-2xl border border-white/10 bg-white/[0.04] p-5"
                   >
-                    <div className="flex items-center gap-2 text-academic">
+                    <div className="flex items-center gap-2 text-academic-200">
                       <Check size={15} strokeWidth={3} />
-                      <h3 className="text-[15px] text-royal-900">{value.title}</h3>
+                      <h3 className="text-[15px] text-white">{value.title}</h3>
                     </div>
-                    <p className="mt-2 text-[12.5px] leading-relaxed text-ink/55">{value.text}</p>
+                    <p className="mt-2 text-[12.5px] leading-relaxed text-slate-400">{value.text}</p>
                   </div>
                 ))}
               </div>

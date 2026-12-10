@@ -134,7 +134,7 @@ export default function Home() {
                 aria-hidden="true"
               />
 
-              <div className="relative aspect-[4/4.4] overflow-hidden rounded-t-[220px] rounded-b-[28px] bg-royal-100 shadow-float sm:aspect-[4/4.6]">
+              <div className="relative aspect-[4/4.4] overflow-hidden rounded-t-[220px] rounded-b-[28px] bg-royal-750 shadow-float sm:aspect-[4/4.6]">
                 <img
                   src="/images/hero.jpg"
                   alt="Students in uniform writing attentively in a bright Pathfinders Islamic College classroom"
@@ -154,13 +154,13 @@ export default function Home() {
                 </div>
               </div>
 
-              <div className="absolute -bottom-6 left-3 flex items-center gap-3.5 rounded-2xl bg-white p-4 pr-6 shadow-premium ring-1 ring-royal/[0.06] sm:-left-6">
-                <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-royal text-white">
+              <div className="absolute -bottom-6 left-3 flex items-center gap-3.5 rounded-2xl bg-royal-800/95 p-4 pr-6 shadow-premium ring-1 ring-academic/40 backdrop-blur sm:-left-6">
+                <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-academic text-white">
                   <GraduationCap size={20} />
                 </span>
                 <div>
-                  <p className="text-[13px] font-bold text-royal-900">JSS 1 – 2 &amp; SSS 1 – 2</p>
-                  <p className="mt-0.5 flex items-center gap-1.5 text-[10.5px] font-semibold uppercase tracking-wide text-academic">
+                  <p className="text-[13px] font-bold text-white">JSS 1 – 2 &amp; SSS 1 – 2</p>
+                  <p className="mt-0.5 flex items-center gap-1.5 text-[10.5px] font-semibold uppercase tracking-wide text-academic-200">
                     <span className="h-1.5 w-1.5 rounded-full bg-academic" />
                     Admission applications open
                   </p>
@@ -198,7 +198,7 @@ export default function Home() {
       </div>
 
       {/* About */}
-      <section className="section relative overflow-hidden bg-porcelain">
+      <section className="section relative overflow-hidden bg-royal-800">
         <div className="container-x">
           <div className="grid items-center gap-14 lg:grid-cols-2 lg:gap-20">
             <Reveal className="relative order-2 lg:order-1">
@@ -211,7 +211,7 @@ export default function Home() {
                     className="aspect-[4/3.6] w-full object-cover"
                   />
                 </div>
-                <div className="absolute -bottom-10 -right-2 w-40 overflow-hidden rounded-2xl border-[6px] border-white shadow-card sm:-right-6 sm:w-52">
+                <div className="absolute -bottom-10 -right-2 w-40 overflow-hidden rounded-2xl border-[6px] border-royal-800 shadow-card sm:-right-6 sm:w-52">
                   <img
                     src="/images/library.jpg"
                     alt="Students reading in the school library"
@@ -231,7 +231,7 @@ export default function Home() {
                 text="Pathfinders Islamic College is a secondary school in Ilorin, Kwara State, bringing together quality conventional education and sound Islamic upbringing within one learning community."
               />
 
-              <p className="mt-5 text-[14.5px] leading-[1.85] text-ink/60">
+              <p className="mt-5 text-[14.5px] leading-[1.85] text-slate-300">
                 Our educational philosophy is simple: knowledge and character belong
                 together. Students are taught to think clearly, learn deeply and live with
                 integrity — guided by dedicated teachers who know them by name.
@@ -244,10 +244,10 @@ export default function Home() {
                   'Character formation and moral discipline',
                 ].map((item) => (
                   <li key={item} className="flex items-start gap-3">
-                    <span className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-academic/10 text-academic">
+                    <span className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-academic/10 text-academic-200">
                       <Check size={12} strokeWidth={3} />
                     </span>
-                    <span className="text-[14px] font-medium text-ink/75">{item}</span>
+                    <span className="text-[14px] font-medium text-slate-200">{item}</span>
                   </li>
                 ))}
               </ul>
@@ -262,7 +262,7 @@ export default function Home() {
       </section>
 
       {/* Vision & Mission */}
-      <section className="section bg-porcelain">
+      <section className="section bg-royal">
         <div className="container-x">
           <Reveal>
             <SectionHeading
@@ -276,7 +276,7 @@ export default function Home() {
 
           <div className="mt-12 grid gap-6 lg:grid-cols-2">
             <Reveal>
-              <article className="relative h-full overflow-hidden rounded-[28px] bg-royal p-8 text-white shadow-premium sm:p-10">
+              <article className="relative h-full overflow-hidden rounded-[28px] bg-royal-750 p-8 text-white shadow-premium ring-1 ring-academic/30 sm:p-10">
                 <div className="pointer-events-none absolute inset-0 pattern-arch opacity-70" aria-hidden="true" />
                 <div className="relative">
                   <div className="flex items-start justify-between gap-4">
@@ -323,7 +323,7 @@ export default function Home() {
       </section>
 
       {/* Why choose */}
-      <section className="section bg-white">
+      <section className="section bg-royal-800">
         <div className="container-x">
           <Reveal className="flex flex-col gap-6 md:flex-row md:items-end md:justify-between">
             <SectionHeading
@@ -333,7 +333,7 @@ export default function Home() {
             />
             <Link
               to="/academics"
-              className="group hidden shrink-0 items-center gap-2 text-[12.5px] font-bold uppercase tracking-[0.12em] text-royal transition-colors hover:text-academic md:inline-flex"
+              className="group hidden shrink-0 items-center gap-2 text-[12.5px] font-bold uppercase tracking-[0.12em] text-academic-200 transition-colors hover:text-white md:inline-flex"
             >
               Explore academics
               <ArrowRight size={15} className="transition-transform group-hover:translate-x-1" />
@@ -345,15 +345,15 @@ export default function Home() {
               const Icon = iconMap[feature.icon]
               return (
                 <Reveal key={feature.title} delay={index * 80}>
-                  <article className="group relative h-full overflow-hidden rounded-3xl border border-royal/[0.08] bg-white p-7 transition-all duration-300 hover:-translate-y-1.5 hover:border-academic/30 hover:shadow-premium">
-                    <span className="absolute right-5 top-4 font-display text-5xl font-semibold text-royal/[0.05] transition-colors group-hover:text-academic/10">
+                  <article className="group relative h-full overflow-hidden rounded-3xl border border-white/10 bg-white/[0.04] p-7 transition-all duration-300 hover:-translate-y-1.5 hover:border-academic/30 hover:shadow-premium">
+                    <span className="absolute right-5 top-4 font-display text-5xl font-semibold text-white/[0.08] transition-colors group-hover:text-white/15">
                       0{index + 1}
                     </span>
-                    <span className="flex h-12 w-12 items-center justify-center rounded-2xl bg-royal-50 text-royal transition-all duration-300 group-hover:bg-royal group-hover:text-white">
+                    <span className="flex h-12 w-12 items-center justify-center rounded-2xl bg-academic/15 text-academic-200 transition-all duration-300 group-hover:bg-academic group-hover:text-white">
                       <Icon size={22} />
                     </span>
                     <h3 className="mt-6 text-[1.15rem] leading-snug">{feature.title}</h3>
-                    <p className="mt-3 text-[13px] leading-relaxed text-ink/60">{feature.text}</p>
+                    <p className="mt-3 text-[13px] leading-relaxed text-slate-300">{feature.text}</p>
                     <div className="mt-6 h-px w-full bg-gradient-to-r from-academic/40 to-transparent opacity-0 transition-opacity duration-300 group-hover:opacity-100" />
                   </article>
                 </Reveal>
@@ -400,7 +400,7 @@ export default function Home() {
                 const Icon = iconMap[programme.icon]
                 return (
                   <Reveal key={programme.level} delay={index * 100}>
-                    <article className="group relative overflow-hidden rounded-3xl bg-white p-6 shadow-card ring-1 ring-royal/[0.05] transition-all duration-300 hover:-translate-y-1 hover:shadow-premium sm:p-8">
+                    <article className="group relative overflow-hidden rounded-3xl bg-white/[0.04] p-6 shadow-card ring-1 ring-white/10 transition-all duration-300 hover:-translate-y-1 hover:shadow-premium sm:p-8">
                       <div className="flex flex-col gap-5 sm:flex-row sm:items-start sm:gap-6">
                         <span className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-royal to-academic text-white shadow-[0_10px_24px_-12px_rgba(26,17,122,0.7)]">
                           <Icon size={24} />
@@ -408,18 +408,18 @@ export default function Home() {
                         <div className="min-w-0 flex-1">
                           <div className="flex flex-wrap items-center gap-2.5">
                             <h3 className="text-[1.3rem]">{programme.level}</h3>
-                            <span className="rounded-full bg-academic/10 px-2.5 py-1 text-[9.5px] font-bold uppercase tracking-[0.14em] text-academic">
+                            <span className="rounded-full bg-academic/10 px-2.5 py-1 text-[9.5px] font-bold uppercase tracking-[0.14em] text-academic-200">
                               {programme.levelShort}
                             </span>
                           </div>
-                          <p className="mt-2.5 text-[13.5px] leading-relaxed text-ink/60">
+                          <p className="mt-2.5 text-[13.5px] leading-relaxed text-slate-300">
                             {programme.description}
                           </p>
                           <div className="mt-4 flex flex-wrap gap-2">
                             {programme.classes.map((name) => (
                               <span
                                 key={name}
-                                className="rounded-lg bg-mist px-3 py-1.5 text-[11.5px] font-bold text-royal-900 ring-1 ring-royal/[0.06]"
+                                className="rounded-lg bg-white/[0.05] px-3 py-1.5 text-[11.5px] font-bold text-white ring-1 ring-white/10"
                               >
                                 {name}
                               </span>
@@ -437,7 +437,7 @@ export default function Home() {
       </section>
 
       {/* Gallery */}
-      <section className="section bg-white">
+      <section className="section bg-royal-800">
         <div className="container-x">
           <Reveal className="flex flex-col gap-6 md:flex-row md:items-end md:justify-between">
             <SectionHeading
@@ -458,9 +458,9 @@ export default function Home() {
       </section>
 
       {/* Admissions CTA */}
-      <section className="relative overflow-hidden bg-porcelain py-4 sm:py-6">
+      <section className="relative overflow-hidden bg-royal py-4 sm:py-6">
         <div className="container-x">
-          <div className="relative overflow-hidden rounded-[32px] bg-royal px-6 py-12 text-white sm:px-10 sm:py-14 lg:px-16">
+          <div className="relative overflow-hidden rounded-[32px] bg-royal-750 px-6 py-12 text-white ring-1 ring-academic/30 sm:px-10 sm:py-14 lg:px-16">
             <div className="pointer-events-none absolute inset-0 pattern-arch opacity-80" aria-hidden="true" />
             <div
               className="pointer-events-none absolute -right-24 -top-24 h-80 w-80 rounded-full bg-academic/30 blur-[90px]"
@@ -525,7 +525,7 @@ export default function Home() {
       </section>
 
       {/* News */}
-      <section className="section bg-porcelain pt-16 sm:pt-20">
+      <section className="section bg-royal-800 pt-16 sm:pt-20">
         <div className="container-x">
           <Reveal className="flex flex-col gap-6 md:flex-row md:items-end md:justify-between">
             <SectionHeading

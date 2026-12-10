@@ -9,20 +9,24 @@
   }
 
   body {
-    @apply bg-white font-sans text-ink antialiased;
+    @apply bg-royal font-sans text-slate-200 antialiased;
     overflow-x: hidden;
   }
 
   ::selection {
-    @apply bg-royal text-white;
+    @apply bg-academic text-white;
   }
 
   h1, h2, h3, h4 {
-    @apply font-display font-medium tracking-tight text-royal-900;
+    @apply font-display font-medium tracking-tight text-white;
+  }
+
+  select option {
+    @apply bg-royal-900 text-white;
   }
 
   :focus-visible {
-    @apply outline-none ring-2 ring-academic ring-offset-2 ring-offset-white;
+    @apply outline-none ring-2 ring-academic-300 ring-offset-2 ring-offset-royal;
   }
 }
 
@@ -36,32 +40,32 @@
   }
 
   .btn-primary {
-    @apply btn bg-royal text-white shadow-[0_14px_30px_-14px_rgba(26,17,122,0.8)] hover:-translate-y-0.5 hover:bg-royal-800 hover:shadow-[0_18px_36px_-14px_rgba(26,17,122,0.9)];
+    @apply btn bg-academic text-white shadow-[0_14px_30px_-14px_rgba(35,115,172,0.85)] hover:-translate-y-0.5 hover:bg-academic-400 hover:shadow-[0_18px_36px_-14px_rgba(35,115,172,0.95)];
   }
 
   .btn-secondary {
-    @apply btn bg-academic text-white hover:-translate-y-0.5 hover:bg-academic-600;
+    @apply btn border border-academic-300/50 bg-academic/15 text-white hover:-translate-y-0.5 hover:border-academic-200 hover:bg-academic/30;
   }
 
   .btn-outline {
-    @apply btn border border-royal/20 bg-white/60 text-royal hover:-translate-y-0.5 hover:border-royal hover:bg-white;
+    @apply btn border border-white/20 bg-white/[0.04] text-white hover:-translate-y-0.5 hover:border-academic-200/70 hover:bg-white/10;
   }
 
   .btn-ghost-light {
-    @apply btn border border-white/35 text-white hover:-translate-y-0.5 hover:border-white hover:bg-white/10;
+    @apply btn border border-white/30 text-white hover:-translate-y-0.5 hover:border-academic-200 hover:bg-white/10;
   }
 
   .btn-white {
-    @apply btn bg-white text-royal hover:-translate-y-0.5 hover:bg-mist;
+    @apply btn bg-academic text-white shadow-[0_14px_30px_-14px_rgba(35,115,172,0.85)] hover:-translate-y-0.5 hover:bg-academic-400;
   }
 
   .eyebrow {
-    @apply flex items-center gap-3 text-[11px] font-bold uppercase tracking-[0.22em] text-academic;
+    @apply flex items-center gap-3 text-[11px] font-bold uppercase tracking-[0.22em] text-academic-200;
   }
 
   .eyebrow::before {
     content: '';
-    @apply h-px w-8 bg-academic;
+    @apply h-px w-8 bg-academic-200/60;
   }
 
   .eyebrow-light {
@@ -70,7 +74,7 @@
 
   .eyebrow-light::before {
     content: '';
-    @apply h-px w-8 bg-academic-200/70;
+    @apply h-px w-8 bg-academic-200/60;
   }
 
   .section {
@@ -78,23 +82,24 @@
   }
 
   .card {
-    @apply rounded-3xl bg-white p-7 shadow-card ring-1 ring-royal/[0.06] transition-all duration-300;
+    @apply rounded-3xl border border-white/10 bg-white/[0.04] p-7 shadow-card transition-all duration-300;
   }
 
   .prose-school p {
-    @apply text-[15px] leading-[1.85] text-ink/70;
+    @apply text-[15px] leading-[1.85] text-slate-300;
   }
 
   .field-label {
-    @apply mb-2 block text-[13px] font-semibold text-royal-900;
+    @apply mb-2 block text-[13px] font-semibold text-white/85;
   }
 
   .field {
-    @apply w-full rounded-xl border border-softgrey bg-white px-4 py-3 text-[15px] text-ink placeholder:text-ink/35 transition-colors focus:border-academic focus:outline-none focus:ring-2 focus:ring-academic/20;
+    @apply w-full rounded-xl border border-white/15 bg-white/5 px-4 py-3 text-[15px] text-white placeholder:text-white/35 transition-colors focus:border-academic-300 focus:outline-none focus:ring-2 focus:ring-academic/30;
+    color-scheme: dark;
   }
 
   .field-error {
-    @apply border-rose-400 focus:border-rose-400 focus:ring-rose-200;
+    @apply border-rose-400 focus:border-rose-400 focus:ring-rose-400/30;
   }
 }
 
@@ -104,7 +109,7 @@
   }
 
   .pattern-dots {
-    background-image: radial-gradient(rgba(35, 115, 172, 0.22) 1px, transparent 1px);
+    background-image: radial-gradient(rgba(35, 115, 172, 0.35) 1px, transparent 1px);
     background-size: 16px 16px;
   }
 
@@ -147,10 +152,20 @@
 
     body {
       background: #ffffff;
+      color: #111111;
     }
 
     main {
       padding-top: 0 !important;
+    }
+
+    main,
+    main * {
+      color: #111111 !important;
+    }
+
+    main * {
+      background-color: transparent !important;
     }
   }
 

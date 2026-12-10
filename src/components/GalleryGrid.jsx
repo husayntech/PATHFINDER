@@ -60,8 +60,8 @@ export default function GalleryGrid({
                 aria-pressed={isActive}
                 className={`shrink-0 rounded-full px-4 py-2 text-[12.5px] font-semibold transition-all ${
                   isActive
-                    ? 'bg-royal text-white shadow-[0_10px_24px_-12px_rgba(26,17,122,0.8)]'
-                    : 'border border-royal/10 bg-white text-ink/60 hover:border-academic/40 hover:text-royal'
+                    ? 'bg-academic text-white shadow-[0_10px_24px_-12px_rgba(35,115,172,0.8)]'
+                    : 'border border-white/10 bg-white/[0.04] text-slate-300 hover:border-academic/40 hover:text-academic-200'
                 }`}
               >
                 {item}
@@ -77,7 +77,7 @@ export default function GalleryGrid({
             key={`${item.src}-${index}`}
             type="button"
             onClick={() => setActiveIndex(index)}
-            className="group relative mb-5 block w-full break-inside-avoid overflow-hidden rounded-2xl bg-royal-100 text-left"
+            className="group relative mb-5 block w-full break-inside-avoid overflow-hidden rounded-2xl bg-royal-750 text-left"
             aria-label={`View image: ${item.title}`}
           >
             <div

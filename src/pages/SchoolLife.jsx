@@ -42,7 +42,7 @@ export default function SchoolLife() {
         image="/images/assembly.jpg"
       />
 
-      <section className="section bg-white">
+      <section className="section bg-royal">
         <div className="container-x">
           <div className="grid gap-10 lg:grid-cols-[0.95fr_1.05fr] lg:items-end lg:gap-16">
             <Reveal>
@@ -56,24 +56,24 @@ export default function SchoolLife() {
             <div className="grid gap-4 sm:grid-cols-3">
               {lifeAreas.map(({ icon: Icon, title, text }, index) => (
                 <Reveal key={title} delay={index * 80}>
-                  <div className="h-full rounded-2xl border border-royal/[0.07] bg-mist/70 p-5">
-                    <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-white text-academic shadow-sm ring-1 ring-royal/[0.05]">
+                  <div className="h-full rounded-2xl border border-white/10 bg-white/[0.04] p-5">
+                    <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-white/[0.04] text-academic-200 shadow-sm ring-1 ring-white/10">
                       <Icon size={18} />
                     </span>
-                    <h3 className="mt-4 text-[14px] text-royal-900">{title}</h3>
-                    <p className="mt-2 text-[12px] leading-relaxed text-ink/55">{text}</p>
+                    <h3 className="mt-4 text-[14px] text-white">{title}</h3>
+                    <p className="mt-2 text-[12px] leading-relaxed text-slate-400">{text}</p>
                   </div>
                 </Reveal>
               ))}
             </div>
           </div>
 
-          <Reveal className="mt-14 flex items-center gap-3 border-t border-softgrey pt-10">
-            <span className="flex h-10 w-10 items-center justify-center rounded-full bg-royal-50 text-royal">
+          <Reveal className="mt-14 flex items-center gap-3 border-t border-white/10 pt-10">
+            <span className="flex h-10 w-10 items-center justify-center rounded-full bg-academic/15 text-academic-200">
               <Camera size={18} />
             </span>
             <div>
-              <p className="text-[10px] font-bold uppercase tracking-[0.18em] text-academic">
+              <p className="text-[10px] font-bold uppercase tracking-[0.18em] text-academic-200">
                 Photo Gallery
               </p>
               <h2 className="mt-1 text-2xl sm:text-[1.8rem]">Moments from around the school</h2>
@@ -85,7 +85,7 @@ export default function SchoolLife() {
           </Reveal>
 
           <Reveal delay={120}>
-            <p className="mt-8 text-center text-[12px] leading-relaxed text-ink/40">
+            <p className="mt-8 text-center text-[12px] leading-relaxed text-slate-400">
               Gallery images are representative placeholders and will be replaced with
               authentic school photographs supplied by the school.
             </p>
@@ -93,15 +93,15 @@ export default function SchoolLife() {
         </div>
       </section>
 
-      <section className="bg-porcelain py-14">
+      <section className="bg-royal-800 py-14">
         <div className="container-x">
-          <div className="flex flex-col items-start justify-between gap-6 rounded-3xl border border-royal/[0.07] bg-white p-7 shadow-card sm:flex-row sm:items-center sm:p-9">
+          <div className="flex flex-col items-start justify-between gap-6 rounded-3xl border border-white/10 bg-white/[0.04] p-7 shadow-card sm:flex-row sm:items-center sm:p-9">
             <div>
-              <p className="text-[10px] font-bold uppercase tracking-[0.18em] text-academic">
+              <p className="text-[10px] font-bold uppercase tracking-[0.18em] text-academic-200">
                 Stay Updated
               </p>
               <h2 className="mt-2 text-2xl">See what is happening at school</h2>
-              <p className="mt-2 max-w-xl text-[13.5px] leading-relaxed text-ink/55">
+              <p className="mt-2 max-w-xl text-[13.5px] leading-relaxed text-slate-400">
                 School events, activities and announcements are shared in our news section.
               </p>
             </div>

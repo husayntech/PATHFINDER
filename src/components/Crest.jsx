@@ -8,8 +8,8 @@ export default function Crest({ className = 'h-12 w-12' }) {
     >
       <defs>
         <linearGradient id="crest-fill" x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0%" stopColor="#1A117A" />
-          <stop offset="100%" stopColor="#2A1E9E" />
+          <stop offset="0%" stopColor="#2A1E9E" />
+          <stop offset="100%" stopColor="#2373AC" />
         </linearGradient>
       </defs>
       <path
