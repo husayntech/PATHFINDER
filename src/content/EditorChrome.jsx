@@ -394,10 +394,10 @@ export default function EditorChrome() {
             className={`flex items-center gap-1.5 rounded-full px-3 py-1.5 text-[11.5px] font-semibold hover:bg-white/10 hover:text-white disabled:opacity-40 ${
               dirtyCount ? 'bg-amber-400/15 text-amber-200' : 'text-white/80'
             }`}
-            title={dirtyCount ? 'Your changes are not saved yet' : 'All changes saved'}
+            title={dirtyCount ? 'Your changes are not saved yet' : 'No unsaved changes'}
           >
             <Save size={13} />
-            {dirtyCount ? `Unsaved (${dirtyCount}) — Save` : 'Save changes'}
+            {dirtyCount ? `Unsaved (${dirtyCount}) — Save` : 'No unsaved changes'}
           </button>
 
           <button

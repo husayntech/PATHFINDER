@@ -275,7 +275,6 @@ export default function Home() {
             <SectionHeading
               eyebrow="Our Direction"
               title="Vision & Mission"
-              text="The school's approved statements will guide everything we do. Until they are formally supplied, these spaces are reserved for the school's official wording."
               align="center"
               className="mx-auto text-center"
             />
@@ -289,9 +288,6 @@ export default function Home() {
                   <div className="flex items-start justify-between gap-4">
                     <span className="flex h-12 w-12 items-center justify-center rounded-2xl bg-white/10 text-academic-200 ring-1 ring-white/15">
                       <Eye size={24} />
-                    </span>
-                    <span className="rounded-full border border-white/15 bg-white/5 px-3 py-1.5 text-[9.5px] font-bold uppercase tracking-[0.16em] text-white/60">
-                      Awaiting official statement
                     </span>
                   </div>
                   <h3 className="mt-7 text-2xl text-white sm:text-[1.7rem]">Our Vision</h3>
@@ -312,9 +308,6 @@ export default function Home() {
                   <div className="flex items-start justify-between gap-4">
                     <span className="flex h-12 w-12 items-center justify-center rounded-2xl bg-white/10 text-white ring-1 ring-white/15">
                       <Target size={24} />
-                    </span>
-                    <span className="rounded-full border border-white/15 bg-white/5 px-3 py-1.5 text-[9.5px] font-bold uppercase tracking-[0.16em] text-white/60">
-                      Awaiting official statement
                     </span>
                   </div>
                   <h3 className="mt-7 text-2xl text-white sm:text-[1.7rem]">Our Mission</h3>

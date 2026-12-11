@@ -315,7 +315,7 @@ export default function Admin() {
               className="btn-outline !justify-start !px-4 !py-3 !text-[12.5px] disabled:opacity-40"
             >
               <Save size={15} />
-              Save current changes as draft
+              {dirtyCount ? 'Save current changes as draft' : 'No unsaved changes to save'}
             </button>
             <button
               type="button"

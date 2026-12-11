@@ -76,9 +76,9 @@ All editable site content lives in **`src/data/site.js`**:
 
 ### Placeholders that must be replaced before launch
 
-1. **Vision and mission statements.** The site deliberately shows "awaiting official
-   statement" placeholders rather than invented wording. Add the approved statements in
-   `src/pages/Home.jsx` and `src/pages/About.jsx` (search for `Awaiting official statement`).
+1. **Vision and mission statements.** No wording is invented for these. Sign in at `/admin`,
+   open the website editor, and click the vision and mission text on the homepage or About
+   page to add the approved statements (both pages share the same content).
 2. **News and announcements.** Replace the demonstration items in `NEWS` with verified
    school announcements.
 3. **Photography.** Images in `public/images/` are representative placeholders. Replace

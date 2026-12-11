@@ -93,19 +93,13 @@ export const DEFAULTS = {
     kind: 'richtext',
     section: 'Home · Vision & Mission',
     label: 'Vision statement',
-    default: {
-      value:
-        '“The school’s official vision statement will be published here once approved by the school leadership.”',
-    },
+    default: { value: '' },
   },
   'home.mission.statement': {
     kind: 'richtext',
     section: 'Home · Vision & Mission',
     label: 'Mission statement',
-    default: {
-      value:
-        '“The school’s official mission statement will be published here once approved by the school leadership.”',
-    },
+    default: { value: '' },
   },
   'home.admissions.title': {
     kind: 'text',

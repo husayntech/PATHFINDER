@@ -14,6 +14,7 @@ import Reveal from '../components/Reveal'
 import SectionHeading from '../components/SectionHeading'
 import CTABand from '../components/CTABand'
 import usePageMeta from '../hooks/usePageMeta'
+import { Editable } from '../content/Editable'
 import { VALUES } from '../data/site'
 
 const pillars = [
@@ -157,14 +158,12 @@ export default function About() {
                   </span>
                   <div className="mt-7 flex flex-wrap items-center gap-3">
                     <h2 className="text-2xl text-white sm:text-[1.75rem]">Our Vision</h2>
-                    <span className="rounded-full border border-white/15 bg-white/5 px-3 py-1 text-[9.5px] font-bold uppercase tracking-[0.14em] text-white/55">
-                      Awaiting official statement
-                    </span>
                   </div>
-                  <p className="mt-4 font-display text-[19px] italic leading-relaxed text-white/60">
-                    “The school’s official vision statement will be published here once
-                    approved by the school leadership.”
-                  </p>
+                  <Editable
+                    id="home.vision.statement"
+                    as="p"
+                    className="mt-4 font-display text-[19px] italic leading-relaxed text-white/60"
+                  />
                 </div>
               </article>
             </Reveal>
@@ -178,14 +177,12 @@ export default function About() {
                   </span>
                   <div className="mt-7 flex flex-wrap items-center gap-3">
                     <h2 className="text-2xl text-white sm:text-[1.75rem]">Our Mission</h2>
-                    <span className="rounded-full border border-white/15 bg-white/5 px-3 py-1 text-[9.5px] font-bold uppercase tracking-[0.14em] text-white/55">
-                      Awaiting official statement
-                    </span>
                   </div>
-                  <p className="mt-4 font-display text-[19px] italic leading-relaxed text-white/60">
-                    “The school’s official mission statement will be published here once
-                    approved by the school leadership.”
-                  </p>
+                  <Editable
+                    id="home.mission.statement"
+                    as="p"
+                    className="mt-4 font-display text-[19px] italic leading-relaxed text-white/60"
+                  />
                 </div>
               </article>
             </Reveal>
