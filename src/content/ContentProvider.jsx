@@ -1,5 +1,5 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react'
-import { isSupabaseConfigured, supabase } from '../lib/supabase'
+import { isSupabaseConfigured, setRememberMe, supabase } from '../lib/supabase'
 import {
   clearDrafts,
   fetchContentRows,
@@ -229,8 +229,9 @@ export function ContentProvider({ children }) {
     [session, exitEditing, flash]
   )
 
-  const signIn = useCallback(async (email, password) => {
+  const signIn = useCallback(async (email, password, rememberMe = true) => {
     if (!supabase) throw new Error('Supabase is not configured yet.')
+    setRememberMe(rememberMe)
     const { error } = await supabase.auth.signInWithPassword({ email, password })
     if (error) throw error
   }, [])

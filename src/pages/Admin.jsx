@@ -51,6 +51,7 @@ function LoginForm() {
   const { signIn } = useContent()
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
+  const [rememberMe, setRememberMe] = useState(true)
   const [error, setError] = useState(null)
   const [busy, setBusy] = useState(false)
 
@@ -59,7 +60,7 @@ function LoginForm() {
     setBusy(true)
     setError(null)
     try {
-      await signIn(email.trim(), password)
+      await signIn(email.trim(), password, rememberMe)
     } catch (signInError) {
       setError(signInError.message || 'Sign in failed.')
     } finally {
@@ -99,6 +100,15 @@ function LoginForm() {
             onChange={(event) => setPassword(event.target.value)}
             className="field"
           />
+        </label>
+        <label className="flex items-center gap-2 text-[12.5px] text-white/70">
+          <input
+            type="checkbox"
+            checked={rememberMe}
+            onChange={(event) => setRememberMe(event.target.checked)}
+            className="h-4 w-4 rounded border-white/20 bg-white/5 text-academic focus:ring-academic/40"
+          />
+          Remember me
         </label>
         {error && <p className="text-[12.5px] text-rose-300">{error}</p>}
         <button type="submit" disabled={busy} className="btn-primary w-full">

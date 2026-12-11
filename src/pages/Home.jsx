@@ -1,3 +1,4 @@
+import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import {
   ArrowRight,
@@ -44,6 +45,8 @@ const heroHighlights = [
 ]
 
 export default function Home() {
+  const [showGallery, setShowGallery] = useState(false)
+
   usePageMeta(
     'Building Knowledge, Nurturing Faith, Shaping Tomorrow',
     'Pathfinders Islamic College, Ilorin — a secondary school combining quality conventional education with sound Islamic upbringing. Admissions into JSS 1–2 and SSS 1–2.'
@@ -451,15 +454,29 @@ export default function Home() {
               title="Moments from our school community"
               text="Learning, worship, activity and friendship — a glimpse of daily life at Pathfinders."
             />
-            <Link to="/school-life" className="btn-outline shrink-0">
-              View Full Gallery
-              <ArrowRight size={16} />
-            </Link>
+            <button
+              type="button"
+              onClick={() => setShowGallery((value) => !value)}
+              aria-expanded={showGallery}
+              className="btn-outline shrink-0"
+            >
+              {showGallery ? 'Hide Gallery' : 'View Full Gallery'}
+              <ArrowRight
+                size={16}
+                className={`transition-transform ${showGallery ? 'rotate-90' : ''}`}
+              />
+            </button>
           </Reveal>
 
-          <Reveal delay={80} className="mt-11">
-            <GalleryGrid items={GALLERY} limit={6} />
-          </Reveal>
+          {showGallery ? (
+            <Reveal delay={80} className="mt-11">
+              <GalleryGrid items={GALLERY} className="animate-fade-in" />
+            </Reveal>
+          ) : (
+            <div className="mt-11 rounded-2xl border border-white/10 bg-white/[0.03] px-6 py-12 text-center text-[13px] text-slate-400">
+              Click “View Full Gallery” to reveal the photos from our school community.
+            </div>
+          )}
         </div>
       </section>
 
