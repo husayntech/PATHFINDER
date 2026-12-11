@@ -4,11 +4,26 @@
 create table if not exists public.staff (
   id uuid primary key default gen_random_uuid(),
   full_name text not null,
-  role text not null default 'Teacher',
+  roles text[] not null default '{}',
   phone text,
   email text,
   created_at timestamptz not null default now()
 );
+
+-- Existing installs used a single `role` column; migrate it to `roles`.
+alter table public.staff add column if not exists roles text[] not null default '{}';
+
+do $$
+begin
+  if exists (
+    select 1 from information_schema.columns
+    where table_schema = 'public' and table_name = 'staff' and column_name = 'role'
+  ) then
+    execute 'update public.staff set roles = array[role] where role is not null and cardinality(roles) = 0';
+    execute 'alter table public.staff drop column role';
+  end if;
+end
+$$;
 
 create table if not exists public.class_subjects (
   class_slug text not null,

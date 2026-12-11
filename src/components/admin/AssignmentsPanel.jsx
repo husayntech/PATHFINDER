@@ -20,7 +20,7 @@ export default function AssignmentsPanel() {
 
   const [staffId, setStaffId] = useState('')
   const [classSlug, setClassSlug] = useState(CLASSES[0].id)
-  const [subject, setSubject] = useState('')
+  const [subjects, setSubjects] = useState([])
 
   const load = async () => {
     setLoading(true)
@@ -55,9 +55,16 @@ export default function AssignmentsPanel() {
     [classSubjects, classSlug]
   )
 
-  useEffect(() => {
-    setSubject(subjectOptions[0] ?? '')
-  }, [subjectOptions])
+  const toggleSubject = (option) => {
+    setSubjects((current) =>
+      current.includes(option) ? current.filter((item) => item !== option) : [...current, option]
+    )
+  }
+
+  const changeClass = (slug) => {
+    setClassSlug(slug)
+    setSubjects([])
+  }
 
   const submit = async (event) => {
     event.preventDefault()
@@ -65,23 +72,37 @@ export default function AssignmentsPanel() {
       setError('Add a staff member first.')
       return
     }
-    if (!subject) {
-      setError('Choose a subject for this class.')
+    if (!subjects.length) {
+      setError('Choose at least one subject for this class.')
       return
     }
     setSaving(true)
     setError('')
     setNotice('')
+    const created = []
+    let skipped = 0
     try {
-      const created = await addAssignment({ staff_id: staffId, class_slug: classSlug, subject })
-      setAssignments((current) => [...current, created])
-      setNotice('Teaching assignment added.')
-    } catch (saveError) {
-      setError(
-        saveError.message?.includes('duplicate')
-          ? 'That teacher is already assigned to this class and subject.'
-          : saveError.message || 'Could not add this assignment.'
+      for (const subject of subjects) {
+        try {
+          created.push(await addAssignment({ staff_id: staffId, class_slug: classSlug, subject }))
+        } catch (saveError) {
+          if (saveError.message?.includes('duplicate')) {
+            skipped += 1
+          } else {
+            throw saveError
+          }
+        }
+      }
+      if (created.length) setAssignments((current) => [...current, ...created])
+      setSubjects([])
+      const addedText = `${created.length} assignment${created.length === 1 ? '' : 's'} added`
+      setNotice(
+        skipped
+          ? `${addedText} · ${skipped} already existed for this class.`
+          : `${addedText}. Add another class or more subjects for the same staff member.`
       )
+    } catch (saveError) {
+      setError(saveError.message || 'Could not add these assignments.')
     } finally {
       setSaving(false)
     }
@@ -112,8 +133,9 @@ export default function AssignmentsPanel() {
     <div className="space-y-6">
       <div>
         <h2 className="text-xl text-white">Assignment</h2>
-        <p className="mt-1 text-[12.5px] text-slate-400">
-          Assign a staff member to teach a subject in a class.
+        <p className="mt-1 max-w-2xl text-[12.5px] leading-relaxed text-slate-400">
+          Assign a staff member to one or more subjects in a class. A staff member can have as
+          many assignments as needed — repeat this form for every class they teach.
         </p>
       </div>
 
@@ -145,7 +167,7 @@ export default function AssignmentsPanel() {
               <select value={staffId} onChange={(event) => setStaffId(event.target.value)} className="field">
                 {staff.map((member) => (
                   <option key={member.id} value={member.id}>
-                    {member.full_name} — {member.role}
+                    {member.full_name} — {(member.roles ?? []).join(', ') || 'No role set'}
                   </option>
                 ))}
               </select>
@@ -154,7 +176,7 @@ export default function AssignmentsPanel() {
               <span className="field-label">Class</span>
               <select
                 value={classSlug}
-                onChange={(event) => setClassSlug(event.target.value)}
+                onChange={(event) => changeClass(event.target.value)}
                 className="field"
               >
                 {CLASSES.map((schoolClass) => (
@@ -164,14 +186,29 @@ export default function AssignmentsPanel() {
                 ))}
               </select>
             </label>
-            <label className="block">
-              <span className="field-label">Subject</span>
-              <select value={subject} onChange={(event) => setSubject(event.target.value)} className="field">
-                {subjectOptions.map((option) => (
-                  <option key={option}>{option}</option>
-                ))}
-              </select>
-            </label>
+            <div className="sm:col-span-2">
+              <span className="field-label">Subjects (select one or more)</span>
+              <div className="mt-1.5 flex flex-wrap gap-2">
+                {subjectOptions.map((option) => {
+                  const active = subjects.includes(option)
+                  return (
+                    <button
+                      key={option}
+                      type="button"
+                      onClick={() => toggleSubject(option)}
+                      aria-pressed={active}
+                      className={`rounded-full border px-3 py-1.5 text-[11px] font-semibold transition-colors ${
+                        active
+                          ? 'border-academic bg-academic text-white'
+                          : 'border-white/15 text-white/55 hover:border-white/30 hover:text-white'
+                      }`}
+                    >
+                      {option}
+                    </button>
+                  )
+                })}
+              </div>
+            </div>
             <button
               type="submit"
               disabled={saving}

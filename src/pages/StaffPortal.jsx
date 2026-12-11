@@ -220,7 +220,7 @@ export default function StaffPortal() {
         title={session && profile ? `Welcome, ${profile.staff.full_name.split(' ')[0]}` : 'Staff Portal'}
         text={
           session && profile
-            ? `${profile.staff.role} · ${profile.assignments.length} assignment${profile.assignments.length === 1 ? '' : 's'}`
+            ? `${(profile.staff.roles ?? []).join(' · ') || 'Staff'} · ${profile.assignments.length} assignment${profile.assignments.length === 1 ? '' : 's'}`
             : 'Sign in to see the classes, students and results for the classes you are assigned to.'
         }
       />

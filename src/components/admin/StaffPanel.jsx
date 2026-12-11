@@ -24,7 +24,7 @@ const ROLES = [
   'Support Staff',
 ]
 
-const EMPTY_FORM = { full_name: '', role: 'Teacher', phone: '', email: '' }
+const EMPTY_FORM = { full_name: '', roles: ['Teacher'], phone: '', email: '' }
 
 export default function StaffPanel() {
   const [staff, setStaff] = useState([])
@@ -55,10 +55,23 @@ export default function StaffPanel() {
 
   const update = (field, value) => setForm((current) => ({ ...current, [field]: value }))
 
+  const toggleRole = (role) => {
+    setForm((current) => ({
+      ...current,
+      roles: current.roles.includes(role)
+        ? current.roles.filter((item) => item !== role)
+        : [...current.roles, role],
+    }))
+  }
+
   const submit = async (event) => {
     event.preventDefault()
     if (!form.full_name.trim()) {
       setError('Enter the staff member’s full name.')
+      return
+    }
+    if (!form.roles.length) {
+      setError('Choose at least one role for this staff member.')
       return
     }
     setSaving(true)
@@ -67,7 +80,7 @@ export default function StaffPanel() {
     try {
       await addStaff({
         full_name: form.full_name.trim(),
-        role: form.role,
+        roles: form.roles,
         phone: form.phone.trim() || null,
         email: form.email.trim() || null,
       })
@@ -194,14 +207,29 @@ export default function StaffPanel() {
               className="field"
             />
           </label>
-          <label className="block">
-            <span className="field-label">Role</span>
-            <select value={form.role} onChange={(event) => update('role', event.target.value)} className="field">
-              {ROLES.map((role) => (
-                <option key={role}>{role}</option>
-              ))}
-            </select>
-          </label>
+          <div className="sm:col-span-2">
+            <span className="field-label">Roles (select one or more)</span>
+            <div className="mt-1.5 flex flex-wrap gap-2">
+              {ROLES.map((role) => {
+                const active = form.roles.includes(role)
+                return (
+                  <button
+                    key={role}
+                    type="button"
+                    onClick={() => toggleRole(role)}
+                    aria-pressed={active}
+                    className={`rounded-full border px-3 py-1.5 text-[11.5px] font-semibold transition-colors ${
+                      active
+                        ? 'border-academic bg-academic text-white'
+                        : 'border-white/15 text-white/55 hover:border-white/30 hover:text-white'
+                    }`}
+                  >
+                    {role}
+                  </button>
+                )
+              })}
+            </div>
+          </div>
           <label className="block">
             <span className="field-label">Phone</span>
             <input
@@ -262,7 +290,7 @@ export default function StaffPanel() {
                     )}
                   </p>
                   <p className="text-[11px] text-white/45">
-                    {member.role}
+                    {member.roles?.length ? member.roles.join(' · ') : 'No role set'}
                     {member.phone ? ` · ${member.phone}` : ''}
                     {member.email ? ` · ${member.email}` : ''}
                   </p>

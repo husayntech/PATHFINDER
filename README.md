@@ -111,7 +111,9 @@ and `quiz_attempts`, with RLS policies and security-definer functions.
 
 **`supabase/staff-schema.sql`** adds `staff`, `class_subjects` and `teaching_assignments`,
 which power the **Staff**, **Classes** and **Assignment** sections of the admin dashboard.
-Class subject lists edited there replace the built-in curriculum on the public class pages.
+Staff records can hold several roles, and one staff member can hold any number of class and
+subject assignments. Class subject lists edited there replace the built-in curriculum on the
+public class pages.
 
 **`supabase/portal-schema.sql`** adds the `staff` role, staff login accounts and
 class-scoped RLS. A staff account sees only students and results in the classes it is
