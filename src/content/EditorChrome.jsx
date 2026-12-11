@@ -391,10 +391,13 @@ export default function EditorChrome() {
             type="button"
             onClick={saveDraft}
             disabled={busy || !dirtyCount}
-            className="flex items-center gap-1.5 rounded-full px-3 py-1.5 text-[11.5px] font-semibold text-white/80 hover:bg-white/10 hover:text-white disabled:opacity-40"
+            className={`flex items-center gap-1.5 rounded-full px-3 py-1.5 text-[11.5px] font-semibold hover:bg-white/10 hover:text-white disabled:opacity-40 ${
+              dirtyCount ? 'bg-amber-400/15 text-amber-200' : 'text-white/80'
+            }`}
+            title={dirtyCount ? 'Your changes are not saved yet' : 'All changes saved'}
           >
             <Save size={13} />
-            Save changes{dirtyCount ? ` (${dirtyCount})` : ''}
+            {dirtyCount ? `Unsaved (${dirtyCount}) — Save` : 'Save changes'}
           </button>
 
           <button

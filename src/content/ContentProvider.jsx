@@ -106,6 +106,17 @@ export function ContentProvider({ children }) {
     return () => document.body.classList.remove('edit-mode')
   }, [editingActive])
 
+  // Warn before closing or reloading the tab with edits that were never saved.
+  useEffect(() => {
+    if (!dirtyKeys.length) return undefined
+    const warn = (event) => {
+      event.preventDefault()
+      event.returnValue = ''
+    }
+    window.addEventListener('beforeunload', warn)
+    return () => window.removeEventListener('beforeunload', warn)
+  }, [dirtyKeys.length])
+
   const getValue = useCallback(
     (key) => {
       const base = DEFAULTS[key]?.default ?? {}
@@ -160,13 +171,25 @@ export function ContentProvider({ children }) {
 
   const publish = useCallback(async () => {
     if (!session?.user) return
-    if (dirtyKeys.length && !window.confirm(`Publish ${dirtyKeys.length} change(s) to the live website?`)) {
+    const unsaved = buildItems()
+    // Drafts that were saved earlier but not edited again still need publishing.
+    const savedDrafts = Object.keys(rows)
+      .filter((key) => rows[key]?.draft && !edits[key])
+      .map((key) => ({
+        key,
+        section: DEFAULTS[key]?.section ?? 'General',
+        kind: DEFAULTS[key]?.kind ?? 'text',
+        label: DEFAULTS[key]?.label ?? key,
+        value: rows[key].draft,
+      }))
+    const items = [...unsaved, ...savedDrafts]
+    if (!items.length) return
+    if (!window.confirm(`Publish ${items.length} change(s) to the live website?`)) {
       return
     }
     setBusy(true)
     try {
-      const items = buildItems()
-      if (items.length) await publishItems(items, session.user)
+      await publishItems(items, session.user)
       setEdits({})
       setSelected(null)
       await refreshContent()
@@ -177,7 +200,7 @@ export function ContentProvider({ children }) {
     } finally {
       setBusy(false)
     }
-  }, [session, buildItems, dirtyKeys.length, refreshContent, flash])
+  }, [session, rows, edits, buildItems, refreshContent, flash])
 
   const discardDrafts = useCallback(async () => {
     if (!session?.user) return
@@ -199,10 +222,13 @@ export function ContentProvider({ children }) {
   }, [session, rows, refreshContent, flash])
 
   const exitEditing = useCallback(() => {
+    if (Object.keys(edits).length && !window.confirm('You have unsaved changes. Exit without saving them?')) {
+      return
+    }
     setEditing(false)
     setSelected(null)
     sessionStorage.setItem(EDITING_KEY, '0')
-  }, [])
+  }, [edits])
 
   const startEditing = useCallback(() => {
     setEditing(true)
