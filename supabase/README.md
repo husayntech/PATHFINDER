@@ -27,7 +27,15 @@ Run [`staff-schema.sql`](./staff-schema.sql) next. It creates `staff`,
 `class_subjects` and `teaching_assignments`, the tables behind the **Staff**,
 **Classes** and **Assignment** admin sections.
 
-## 4. Create the administrator account
+## 4. Create the portal schema
+
+Run [`portal-schema.sql`](./portal-schema.sql) next. It adds the `staff` role,
+links staff records to login accounts, and limits a signed-in staff member to
+the classes in `teaching_assignments`. It also adds the admin-only
+`create_staff_account()` and `remove_staff()` functions used by the Staff panel,
+and `my_staff_profile()` used by the staff portal.
+
+## 5. Create the administrator account
 
 Dashboard → **Authentication** → **Users** → **Add user** → enter the school's
 email and a strong password (tick "Auto confirm user").
@@ -39,9 +47,11 @@ update public.profiles set role = 'admin' where email = 'admin@example.com';
 ```
 
 Every later sign-up starts as `viewer` and can do nothing. `editor` accounts
-can draft content; only `admin` can publish, delete or restore revisions.
+can draft content; only `admin` can publish, delete or restore revisions. Staff
+logins are created from **Dashboard → Staff → Create login**, which sets the
+`staff` role and returns a one-time temporary password.
 
-## 5. Add the keys to the site
+## 6. Add the keys to the site
 
 Dashboard → **Settings** → **API**:
 

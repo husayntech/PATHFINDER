@@ -254,8 +254,46 @@ export async function addStaff(values) {
 }
 
 export async function deleteStaff(id) {
-  const { error } = await client().from('staff').delete().eq('id', id)
+  const { error } = await client().rpc('remove_staff', { staff_uuid: id })
   if (error) fail(error)
+}
+
+export async function createStaffAccount(staffId, password) {
+  const { data, error } = await client().rpc('create_staff_account', {
+    staff_uuid: staffId,
+    portal_password: password || null,
+  })
+  if (error) fail(error)
+  return data
+}
+
+export async function fetchMyStaffProfile() {
+  const { data, error } = await client().rpc('my_staff_profile')
+  if (error) fail(error)
+  return data
+}
+
+export async function listStudentsInClasses(classIds) {
+  if (!classIds.length) return []
+  const { data, error } = await client()
+    .from('students')
+    .select('*')
+    .in('class_id', classIds)
+    .order('full_name')
+  if (error) fail(error)
+  return data ?? []
+}
+
+export async function listResultsForClasses(classIds) {
+  if (!classIds.length) return []
+  const { data, error } = await client()
+    .from('results')
+    .select('id,student_id,session,term,class_id,average,published,students(full_name,admission_no,gender)')
+    .in('class_id', classIds)
+    .order('session', { ascending: false })
+    .order('term', { ascending: false })
+  if (error) fail(error)
+  return data ?? []
 }
 
 /* ------------------------------------------------------------ classes */

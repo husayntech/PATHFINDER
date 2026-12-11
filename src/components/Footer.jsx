@@ -18,6 +18,7 @@ const academicLinks = [
   { label: 'Check Application Status', to: '/admissions/status' },
   { label: 'Check Term Results', to: '/results' },
   { label: 'Student Portal', to: '/portal' },
+  { label: 'Staff Portal', to: '/staff' },
 ]
 
 const socialIcons = { facebook: Facebook, instagram: Instagram, twitter: Twitter }

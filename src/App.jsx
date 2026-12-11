@@ -11,6 +11,7 @@ import Classes from './pages/Classes'
 import ClassDetail from './pages/ClassDetail'
 import QuizPage from './pages/QuizPage'
 import Portal from './pages/Portal'
+import StaffPortal from './pages/StaffPortal'
 import SchoolLife from './pages/SchoolLife'
 import News from './pages/News'
 import NewsArticle from './pages/NewsArticle'
@@ -37,6 +38,7 @@ export default function App() {
         <Route path="classes/:classId" element={<ClassDetail />} />
         <Route path="classes/:classId/quiz/:quizId" element={<QuizPage />} />
         <Route path="portal" element={<Portal />} />
+        <Route path="staff" element={<StaffPortal />} />
         <Route path="school-life" element={<SchoolLife />} />
         <Route path="news" element={<News />} />
         <Route path="news/:slug" element={<NewsArticle />} />

@@ -1,6 +1,17 @@
 import { useEffect, useState } from 'react'
-import { AlertCircle, CheckCircle2, Loader2, Plus, Trash2, UserRound } from 'lucide-react'
-import { addStaff, deleteStaff, listStaff } from '../../lib/schoolApi'
+import {
+  AlertCircle,
+  Check,
+  CheckCircle2,
+  ClipboardCopy,
+  KeyRound,
+  Loader2,
+  Plus,
+  ShieldCheck,
+  Trash2,
+  UserRound,
+} from 'lucide-react'
+import { addStaff, createStaffAccount, deleteStaff, listStaff } from '../../lib/schoolApi'
 
 const ROLES = [
   'Teacher',
@@ -22,6 +33,9 @@ export default function StaffPanel() {
   const [error, setError] = useState('')
   const [notice, setNotice] = useState('')
   const [form, setForm] = useState(EMPTY_FORM)
+  const [creatingId, setCreatingId] = useState(null)
+  const [credentials, setCredentials] = useState(null)
+  const [copied, setCopied] = useState(false)
 
   const load = async () => {
     setLoading(true)
@@ -68,13 +82,56 @@ export default function StaffPanel() {
   }
 
   const remove = async (member) => {
-    if (!window.confirm(`Remove ${member.full_name} from staff?`)) return
+    if (
+      !window.confirm(
+        member.user_id
+          ? `Remove ${member.full_name} and permanently delete their login account?`
+          : `Remove ${member.full_name} from staff?`
+      )
+    ) {
+      return
+    }
     try {
       await deleteStaff(member.id)
       setNotice('Staff member removed.')
+      if (credentials?.staffId === member.id) setCredentials(null)
       await load()
     } catch (deleteError) {
       setError(deleteError.message || 'Could not remove this staff member.')
+    }
+  }
+
+  const createLogin = async (member) => {
+    setCreatingId(member.id)
+    setError('')
+    setNotice('')
+    setCredentials(null)
+    try {
+      const result = await createStaffAccount(member.id)
+      setCredentials({ ...result, staffId: member.id })
+      setNotice(`${member.full_name} can now sign in to the staff portal.`)
+      await load()
+    } catch (createError) {
+      setError(createError.message || 'Could not create a login for this staff member.')
+    } finally {
+      setCreatingId(null)
+    }
+  }
+
+  const copyCredentials = async () => {
+    if (!credentials) return
+    const text = [
+      `Staff: ${credentials.fullName}`,
+      `Email: ${credentials.email}`,
+      `Temporary password: ${credentials.tempPassword}`,
+      'Staff portal: /staff',
+    ].join('\n')
+    try {
+      await navigator.clipboard.writeText(text)
+      setCopied(true)
+      setTimeout(() => setCopied(false), 2200)
+    } catch {
+      setCopied(false)
     }
   }
 
@@ -83,7 +140,8 @@ export default function StaffPanel() {
       <div>
         <h2 className="text-xl text-white">Staff</h2>
         <p className="mt-1 text-[12.5px] text-slate-400">
-          Keep a record of the teaching and support staff working in the school.
+          Keep a record of the teaching and support staff working in the school, and create their
+          staff portal logins.
         </p>
       </div>
 
@@ -96,6 +154,32 @@ export default function StaffPanel() {
         <p className="flex items-center gap-2 rounded-xl border border-emerald-400/30 bg-emerald-500/10 p-3.5 text-[12.5px] text-emerald-200">
           <CheckCircle2 size={16} /> {notice}
         </p>
+      )}
+
+      {credentials && (
+        <section className="rounded-2xl border border-academic-300/30 bg-academic/10 p-5">
+          <p className="flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-[0.14em] text-academic-200">
+            <ShieldCheck size={13} /> Staff login created
+          </p>
+          <dl className="mt-3 grid gap-2 text-[12px] sm:grid-cols-2">
+            <div>
+              <dt className="text-white/45">Email</dt>
+              <dd className="break-all font-mono font-semibold text-white">{credentials.email}</dd>
+            </div>
+            <div>
+              <dt className="text-white/45">Temporary password</dt>
+              <dd className="font-mono font-semibold text-white">{credentials.tempPassword}</dd>
+            </div>
+          </dl>
+          <p className="mt-3 text-[10.5px] leading-relaxed text-white/55">
+            Give these details to {credentials.fullName}. They sign in at <strong>/staff</strong> and
+            only see the classes they are assigned to. The password is only shown now.
+          </p>
+          <button type="button" onClick={copyCredentials} className="btn-outline mt-3 !px-3.5 !py-2 !text-[11.5px]">
+            {copied ? <Check size={13} /> : <ClipboardCopy size={13} />}
+            {copied ? 'Copied' : 'Copy credentials'}
+          </button>
+        </section>
       )}
 
       <section className="rounded-2xl border border-white/10 bg-white/[0.03] p-5">
@@ -165,21 +249,49 @@ export default function StaffPanel() {
             {staff.map((member) => (
               <li key={member.id} className="flex flex-wrap items-center justify-between gap-3 py-3">
                 <div className="min-w-0">
-                  <p className="truncate text-[12.5px] font-semibold text-white">{member.full_name}</p>
+                  <p className="flex flex-wrap items-center gap-2 truncate text-[12.5px] font-semibold text-white">
+                    {member.full_name}
+                    {member.user_id ? (
+                      <span className="rounded-full bg-emerald-400/15 px-2 py-0.5 text-[9px] font-bold uppercase tracking-[0.12em] text-emerald-200">
+                        Login active
+                      </span>
+                    ) : (
+                      <span className="rounded-full bg-white/10 px-2 py-0.5 text-[9px] font-bold uppercase tracking-[0.12em] text-white/45">
+                        No login
+                      </span>
+                    )}
+                  </p>
                   <p className="text-[11px] text-white/45">
                     {member.role}
                     {member.phone ? ` · ${member.phone}` : ''}
                     {member.email ? ` · ${member.email}` : ''}
                   </p>
                 </div>
-                <button
-                  type="button"
-                  onClick={() => remove(member)}
-                  aria-label={`Remove ${member.full_name}`}
-                  className="text-white/35 hover:text-rose-300"
-                >
-                  <Trash2 size={14} />
-                </button>
+                <div className="flex items-center gap-3">
+                  {!member.user_id && (
+                    <button
+                      type="button"
+                      onClick={() => createLogin(member)}
+                      disabled={creatingId === member.id}
+                      className="inline-flex items-center gap-1.5 rounded-full border border-white/15 px-3 py-1.5 text-[10.5px] font-semibold text-white/70 hover:border-academic-300/50 hover:text-white disabled:opacity-50"
+                    >
+                      {creatingId === member.id ? (
+                        <Loader2 size={12} className="animate-spin" />
+                      ) : (
+                        <KeyRound size={12} />
+                      )}
+                      {creatingId === member.id ? 'Creating…' : 'Create login'}
+                    </button>
+                  )}
+                  <button
+                    type="button"
+                    onClick={() => remove(member)}
+                    aria-label={`Remove ${member.full_name}`}
+                    className="text-white/35 hover:text-rose-300"
+                  >
+                    <Trash2 size={14} />
+                  </button>
+                </div>
               </li>
             ))}
           </ul>

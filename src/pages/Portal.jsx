@@ -143,6 +143,10 @@ function LoginCard() {
           Not a student yet?{' '}
           <Link to="/apply" className="font-semibold text-academic-200">Apply for admission</Link>.
         </p>
+        <p>
+          Member of staff?{' '}
+          <Link to="/staff" className="font-semibold text-academic-200">Sign in to the staff portal</Link>.
+        </p>
       </div>
     </div>
   )

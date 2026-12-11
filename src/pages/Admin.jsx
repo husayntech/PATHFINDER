@@ -18,6 +18,7 @@ import {
   Save,
   ShieldCheck,
   Users,
+  UsersRound,
 } from 'lucide-react'
 import Crest from '../components/Crest'
 import AdmissionsPanel from '../components/admin/AdmissionsPanel'
@@ -26,11 +27,13 @@ import ClassesPanel from '../components/admin/ClassesPanel'
 import ResultsPanel from '../components/admin/ResultsPanel'
 import QuizzesPanel from '../components/admin/QuizzesPanel'
 import StaffPanel from '../components/admin/StaffPanel'
+import StudentsPanel from '../components/admin/StudentsPanel'
 import { useContent } from '../content/ContentProvider'
 
 const ADMIN_TABS = [
   { id: 'admissions', label: 'Admissions', icon: GraduationCap },
   { id: 'staff', label: 'Staff', icon: Users },
+  { id: 'students', label: 'Students', icon: UsersRound },
   { id: 'classes', label: 'Classes', icon: BookOpen },
   { id: 'assignments', label: 'Assignment', icon: ClipboardCheck },
   { id: 'results', label: 'Resultsheet', icon: ClipboardList },
@@ -361,6 +364,7 @@ export default function Admin() {
 
         {tab === 'admissions' && <AdmissionsPanel />}
         {tab === 'staff' && <StaffPanel />}
+        {tab === 'students' && <StudentsPanel />}
         {tab === 'classes' && <ClassesPanel />}
         {tab === 'assignments' && <AssignmentsPanel />}
         {tab === 'results' && <ResultsPanel />}

@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { Link, NavLink, useLocation } from 'react-router-dom'
-import { ArrowUpRight, Clock, MapPin, Menu, MessageCircle, Phone, UserRound, X } from 'lucide-react'
+import { ArrowUpRight, Clock, MapPin, Menu, MessageCircle, Phone, ShieldCheck, UserRound, X } from 'lucide-react'
 import Logo from './Logo'
 import { NAV_LINKS, PHONE, SCHOOL, whatsappLink } from '../data/site'
 
@@ -172,6 +172,14 @@ export default function Navbar() {
             className="mt-2.5 flex w-full items-center justify-center gap-2 rounded-full border border-white/20 px-4 py-3 text-[12.5px] font-semibold text-white/75"
           >
             <UserRound size={15} /> Student Portal
+          </Link>
+
+          <Link
+            to="/staff"
+            onClick={() => setOpen(false)}
+            className="mt-2.5 flex w-full items-center justify-center gap-2 rounded-full border border-white/20 px-4 py-3 text-[12.5px] font-semibold text-white/75"
+          >
+            <ShieldCheck size={15} /> Staff Portal
           </Link>
 
           <div className="mt-8 grid grid-cols-2 gap-3">

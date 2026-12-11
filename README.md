@@ -66,8 +66,9 @@ Reusable classes such as `.btn-primary`, `.btn-outline`, `.field`, `.eyebrow` an
 | `/classes` | Class pages for JSS 1–2 and SSS 1–2 |
 | `/classes/:classId` | Subjects, study guidance and CBT practice quizzes |
 | `/classes/:classId/quiz/:quizId` | Timed or self-paced CBT quiz with instant review |
-| `/portal` | Student portal: profile, quizzes, analytics and results |
-| `/admin` | Website editor plus admissions, results and CBT administration |
+| `/portal` | Student portal: profile, quizzes, analytics and term results |
+| `/staff` | Staff portal: sign in and see only assigned classes, students and results |
+| `/admin` | Website editor plus admissions, staff, students, classes, assignments, results and CBT administration |
 | `/school-life` | School life and filterable gallery with lightbox |
 | `/news` | News and announcements (demonstration content) |
 | `/news/:slug` | Individual announcement |
@@ -112,6 +113,10 @@ and `quiz_attempts`, with RLS policies and security-definer functions.
 which power the **Staff**, **Classes** and **Assignment** sections of the admin dashboard.
 Class subject lists edited there replace the built-in curriculum on the public class pages.
 
+**`supabase/portal-schema.sql`** adds the `staff` role, staff login accounts and
+class-scoped RLS. A staff account sees only students and results in the classes it is
+assigned to; the restrictions are enforced in Postgres, not just hidden in the UI.
+
 ### Admissions and onboarding
 
 - `/apply` validates the form and writes to `applications` through `submit_application()`.
@@ -144,13 +149,23 @@ Class subject lists edited there replace the built-in curriculum on the public c
   server-side, returns a full review and stores an attempt when the user is a signed-in
   student. Results appear in the student portal as a score trend and per-subject accuracy bars.
 
-### Student portal and permissions
+### Admin, staff and student portals
 
-- `/portal` signs in with admission number + password (mapped to the provisioned student
-  email), and shows the student profile, class quizzes, quiz analytics and report sheets.
-- Roles remain `admin` / `editor` / `viewer`. Students are `viewer` accounts linked through
-  `students.user_id`; RLS limits them to their own student record, results and attempts.
-  Only `admin` can approve applications; `admin` and `editor` manage results and quizzes.
+- **Admin** (`/admin`) has vertical sections for Admissions, Staff, Students, Classes,
+  Assignment, Resultsheet, CBT Quizzes and Website. Staff can be added and given a login
+  from the Staff panel; every student record and result is readable from the Students
+  panel. Only `admin` can approve applications or create/remove staff logins.
+- **Staff** (`/staff`) signs in with the email and temporary password issued in the Staff
+  panel. `my_staff_profile()` returns the staff record and assignments, and RLS limits
+  students and results to the classes the teacher is assigned to. Class and subject lists
+  come from **Dashboard → Assignment**.
+- **Student** (`/portal`) signs in with admission number + password (mapped to the
+  provisioned student email), and shows the profile, class quizzes, quiz analytics and
+  term results with printable report sheets.
+- Roles are `admin` / `editor` / `viewer` / `staff`. Students are `viewer` accounts linked
+  through `students.user_id`; RLS limits them to their own record, published results and
+  attempts. `admin` and `editor` manage results and quizzes; `staff` only reads their
+  assigned classes.
 
 Submitting an application still does **not** imply admission has been granted, and the form
 copy reflects that.
@@ -191,5 +206,5 @@ src/
 3. Build command `npm run build`, output directory `dist`.
 4. Add `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY` in the Vercel project environment
    variables (Production + Preview).
-5. Run `supabase/schema.sql`, `supabase/school-schema.sql` and `supabase/staff-schema.sql` in the Supabase SQL editor.
+5. Run `supabase/schema.sql`, `supabase/school-schema.sql`, `supabase/staff-schema.sql` and `supabase/portal-schema.sql` in the Supabase SQL editor.
 6. The included `vercel.json` rewrites client-side routes to `index.html`.
