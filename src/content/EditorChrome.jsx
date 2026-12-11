@@ -4,6 +4,8 @@ import {
   AlignLeft,
   AlignRight,
   Bold,
+  CaseLower,
+  CaseUpper,
   Check,
   Eye,
   Italic,
@@ -19,6 +21,12 @@ import {
 import { useContent } from './ContentProvider'
 import { DEFAULTS } from './defaults'
 import { sanitizeHtml } from './sanitize'
+
+function transformCase(text, mode) {
+  if (mode === 'upper') return text.toUpperCase()
+  if (mode === 'lower') return text.toLowerCase()
+  return text
+}
 
 function ToolButton({ onClick, label, active = false, children }) {
   return (
@@ -49,6 +57,31 @@ function RichField({ html, onChange }) {
     ref.current?.focus()
     document.execCommand(command, false, value)
     if (ref.current) onChange(sanitizeHtml(ref.current.innerHTML))
+  }
+
+  const changeCase = (mode) => {
+    const element = ref.current
+    if (!element) return
+    element.focus()
+    const selection = window.getSelection()
+    const hasSelection =
+      selection && !selection.isCollapsed && element.contains(selection.anchorNode)
+
+    if (hasSelection) {
+      document.execCommand('insertText', false, transformCase(selection.toString(), mode))
+    } else {
+      const walk = (node) => {
+        node.childNodes.forEach((child) => {
+          if (child.nodeType === Node.TEXT_NODE) {
+            child.nodeValue = transformCase(child.nodeValue, mode)
+          } else if (child.nodeType === Node.ELEMENT_NODE) {
+            walk(child)
+          }
+        })
+      }
+      walk(element)
+    }
+    onChange(sanitizeHtml(element.innerHTML))
   }
 
   const addLink = () => {
@@ -82,6 +115,13 @@ function RichField({ html, onChange }) {
         </ToolButton>
         <ToolButton label="Align right" onClick={() => exec('justifyRight')}>
           <AlignRight size={15} />
+        </ToolButton>
+        <span className="mx-1 h-5 w-px bg-white/15" />
+        <ToolButton label="UPPERCASE" onClick={() => changeCase('upper')}>
+          <CaseUpper size={16} />
+        </ToolButton>
+        <ToolButton label="lowercase" onClick={() => changeCase('lower')}>
+          <CaseLower size={16} />
         </ToolButton>
         <span className="mx-1 h-5 w-px bg-white/15" />
         <ToolButton label="Add link" onClick={addLink}>
@@ -193,18 +233,70 @@ function TextPanel({ id }) {
   const { getValue, setField } = useContent()
   const value = getValue(id)
   const kind = DEFAULTS[id]?.kind ?? 'text'
+  const ref = useRef(null)
 
   if (kind === 'richtext') {
     return <RichField html={value.value ?? ''} onChange={(next) => setField(id, { value: next })} />
   }
 
+  const applyCase = (mode) => {
+    const element = ref.current
+    const text = value.value ?? ''
+    const start = element?.selectionStart ?? 0
+    const end = element?.selectionEnd ?? 0
+
+    if (element && end > start) {
+      const replaced = transformCase(text.slice(start, end), mode)
+      setField(id, { value: text.slice(0, start) + replaced + text.slice(end) })
+      requestAnimationFrame(() => {
+        element.focus()
+        element.setSelectionRange(start, start + replaced.length)
+      })
+      return
+    }
+
+    setField(id, { value: transformCase(text, mode) })
+  }
+
   return (
-    <textarea
-      value={value.value ?? ''}
-      onChange={(event) => setField(id, { value: event.target.value })}
-      rows={3}
-      className="field !text-[13px]"
-    />
+    <div>
+      <div className="mb-2 flex items-center gap-1">
+        <span className="mr-auto text-[10px] font-bold uppercase tracking-[0.14em] text-white/40">
+          Letter case
+        </span>
+        <button
+          type="button"
+          onMouseDown={(event) => event.preventDefault()}
+          onClick={() => applyCase('upper')}
+          title="UPPERCASE"
+          className="flex items-center gap-1 rounded-lg border border-white/15 px-2 py-1 text-[11px] font-semibold text-white/75 hover:bg-white/10 hover:text-white"
+        >
+          <CaseUpper size={14} />
+          Uppercase
+        </button>
+        <button
+          type="button"
+          onMouseDown={(event) => event.preventDefault()}
+          onClick={() => applyCase('lower')}
+          title="lowercase"
+          className="flex items-center gap-1 rounded-lg border border-white/15 px-2 py-1 text-[11px] font-semibold text-white/75 hover:bg-white/10 hover:text-white"
+        >
+          <CaseLower size={14} />
+          lowercase
+        </button>
+      </div>
+      <textarea
+        ref={ref}
+        value={value.value ?? ''}
+        onChange={(event) => setField(id, { value: event.target.value })}
+        rows={3}
+        className="field !text-[13px]"
+      />
+      <p className="mt-1.5 text-[11px] leading-relaxed text-white/40">
+        Select part of the text to change only that part, or leave nothing selected to change the
+        whole field.
+      </p>
+    </div>
   )
 }
 
