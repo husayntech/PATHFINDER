@@ -3,8 +3,12 @@ import { Link, useNavigate } from 'react-router-dom'
 import {
   AlertTriangle,
   ArrowLeft,
+  ClipboardList,
   Eye,
+  GraduationCap,
   History,
+  LayoutDashboard,
+  ListChecks,
   Loader2,
   Lock,
   LogOut,
@@ -14,13 +18,23 @@ import {
   ShieldCheck,
 } from 'lucide-react'
 import Crest from '../components/Crest'
+import AdmissionsPanel from '../components/admin/AdmissionsPanel'
+import ResultsPanel from '../components/admin/ResultsPanel'
+import QuizzesPanel from '../components/admin/QuizzesPanel'
 import { useContent } from '../content/ContentProvider'
 import { fetchRevisions, restoreRevision } from '../lib/contentApi'
 
-function Shell({ children }) {
+const ADMIN_TABS = [
+  { id: 'content', label: 'Website', icon: LayoutDashboard },
+  { id: 'admissions', label: 'Admissions', icon: GraduationCap },
+  { id: 'results', label: 'Results', icon: ClipboardList },
+  { id: 'quizzes', label: 'CBT Quizzes', icon: ListChecks },
+]
+
+function Shell({ children, wide = false }) {
   return (
     <div className="min-h-screen bg-royal-900 px-4 py-10 text-white sm:py-14">
-      <div className="mx-auto w-full max-w-3xl">
+      <div className={`mx-auto w-full ${wide ? 'max-w-6xl' : 'max-w-3xl'}`}>
         <div className="mb-8 flex items-center justify-between gap-4">
           <Link to="/" className="flex items-center gap-3">
             <Crest className="h-11 w-11" />
@@ -165,6 +179,7 @@ export default function Admin() {
     flash,
   } = useContent()
 
+  const [tab, setTab] = useState('content')
   const [revisions, setRevisions] = useState([])
   const [loadingHistory, setLoadingHistory] = useState(false)
 
@@ -238,7 +253,7 @@ export default function Admin() {
   }
 
   return (
-    <Shell>
+    <Shell wide>
       <div className="space-y-5">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
@@ -253,6 +268,28 @@ export default function Admin() {
           </button>
         </div>
 
+        <nav className="flex gap-1 overflow-x-auto rounded-2xl border border-white/10 bg-white/[0.03] p-1.5 no-scrollbar" aria-label="Admin sections">
+          {ADMIN_TABS.map((item) => {
+            const Icon = item.icon
+            const active = tab === item.id
+            return (
+              <button
+                key={item.id}
+                type="button"
+                onClick={() => setTab(item.id)}
+                className={`inline-flex shrink-0 items-center gap-2 rounded-xl px-3.5 py-2.5 text-[11.5px] font-semibold transition-colors ${
+                  active ? 'bg-academic text-white' : 'text-white/55 hover:bg-white/10 hover:text-white'
+                }`}
+              >
+                <Icon size={14} />
+                {item.label}
+              </button>
+            )
+          })}
+        </nav>
+
+        {tab === 'content' && (
+          <div className="space-y-5">
         <section className="rounded-3xl border border-academic/30 bg-white/[0.04] p-6 sm:p-7">
           <div className="flex flex-wrap items-start justify-between gap-4">
             <div>
@@ -389,6 +426,12 @@ export default function Admin() {
             </ul>
           </section>
         )}
+          </div>
+        )}
+
+        {tab === 'admissions' && <AdmissionsPanel />}
+        {tab === 'results' && <ResultsPanel />}
+        {tab === 'quizzes' && <QuizzesPanel />}
       </div>
     </Shell>
   )

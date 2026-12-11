@@ -209,6 +209,14 @@
     }
   }
 
+  .report-label {
+    font-size: 9px;
+    font-weight: 700;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: #64748b;
+  }
+
   @media (prefers-reduced-motion: reduce) {
     html {
       scroll-behavior: auto;
@@ -224,5 +232,52 @@
     .animate-spin-slow {
       animation: none !important;
     }
+  }
+}
+
+/* Printed report sheets — clean A4 output */
+@page {
+  size: A4 portrait;
+  margin: 12mm;
+}
+
+@media print {
+  body {
+    background: #ffffff !important;
+  }
+
+  nav,
+  footer,
+  .no-print {
+    display: none !important;
+  }
+
+  .report-sheet {
+    max-width: none !important;
+    width: 100% !important;
+    border-radius: 0 !important;
+    box-shadow: none !important;
+    padding: 0 !important;
+  }
+
+  .report-sheet,
+  .report-sheet * {
+    color: #111111 !important;
+    background-color: #ffffff !important;
+    box-shadow: none !important;
+  }
+
+  .report-sheet thead tr,
+  .report-sheet thead tr * {
+    background-color: #1a117a !important;
+    color: #ffffff !important;
+  }
+
+  .report-sheet table {
+    page-break-inside: auto;
+  }
+
+  .report-sheet tr {
+    page-break-inside: avoid;
   }
 }

@@ -4,9 +4,11 @@ The public-facing website for **Pathfinders Islamic College**, Ilorin, Kwara Sta
 
 > _Building Knowledge. Nurturing Faith. Shaping Tomorrow._
 
-Designed and built with React, Vite and Tailwind CSS. The site presents the college's
-academic programmes, Islamic upbringing, school life, news and admissions process, and
-includes an online admission application with validation and a unique reference number.
+Designed and built with React, Vite, Tailwind CSS and Supabase. The site presents the
+college's academic programmes, Islamic upbringing, school life, news and admissions process,
+and includes a complete school management suite: public result lookup, printable report
+sheets, class pages, CBT practice quizzes, online admissions with tracking, and role-based
+student and admin portals.
 
 ---
 
@@ -30,6 +32,7 @@ Node.js 18+ is required.
 | Routing | React Router 6 |
 | Icons | Lucide React |
 | Fonts | Fraunces (display) + Plus Jakarta Sans (UI) via Google Fonts |
+| Backend | Supabase (Postgres, Auth, Storage, RLS) |
 | Deployment | Vercel (`vercel.json` rewrites all routes to `index.html`) |
 
 ## Brand system
@@ -57,7 +60,14 @@ Reusable classes such as `.btn-primary`, `.btn-outline`, `.field`, `.eyebrow` an
 | `/about` | About Us, philosophy, vision & mission, values |
 | `/academics` | Academic programmes, teaching approach, Islamic education |
 | `/admissions` | Admission information and three-step process |
-| `/admissions/apply` | Online application form |
+| `/apply` (also `/admissions/apply`) | Online application form |
+| `/admissions/status` | Application status checker by reference number |
+| `/results` | Public result lookup and printable A4 report sheet |
+| `/classes` | Class pages for JSS 1–2 and SSS 1–2 |
+| `/classes/:classId` | Subjects, study guidance and CBT practice quizzes |
+| `/classes/:classId/quiz/:quizId` | Timed or self-paced CBT quiz with instant review |
+| `/portal` | Student portal: profile, quizzes, analytics and results |
+| `/admin` | Website editor plus admissions, results and CBT administration |
 | `/school-life` | School life and filterable gallery with lightbox |
 | `/news` | News and announcements (demonstration content) |
 | `/news/:slug` | Individual announcement |
@@ -92,33 +102,54 @@ All editable site content lives in **`src/data/site.js`**:
 No school history, founding date, achievements, testimonials or exam affiliations have been
 invented anywhere on the site. Academic claims are limited to the classes currently offered.
 
-## Admission application backend
+## School management suite
 
-The form validates on the client and always issues a unique reference in the format
-`PIC-<year>-<6 characters>`. Submission is handled by `src/lib/applications.js`:
+The suite runs on Supabase and is defined in **`supabase/school-schema.sql`** (run after
+`schema.sql`). It adds `applications`, `students`, `results`, `quizzes`, `quiz_questions`
+and `quiz_attempts`, with RLS policies and security-definer functions.
 
-- **If `VITE_ADMISSION_ENDPOINT` is set**, the application is `POST`ed as JSON to that URL.
-- **If it is not set**, the application is stored in the browser's `localStorage` so the
-  flow can be reviewed. **Applications are not delivered to the school in this mode.**
+### Admissions and onboarding
 
-Before going live, connect a real endpoint (for example a serverless function backed by
-Supabase/PostgreSQL and an email or dashboard notification to the admissions office).
-Copy `.env.example` to `.env` and set the endpoint:
+- `/apply` validates the form and writes to `applications` through `submit_application()`.
+  Every submission receives a reference such as `PIC-2026-AB12CD` and starts at
+  **Pending Verification**.
+- `/admissions/status` looks up only the reference, student name, class, status and
+  admission number through `application_status()` — applicants cannot list other records.
+- Admins open **Dashboard → Admissions** to correct details, verify or reject an application.
+  Approving calls `approve_application()`, which generates an admission number such as
+  `PIC/2026/001`, creates the `students` row and provisions a confirmed Supabase Auth login
+  in the form `<admission>@students.pathfinders.local`. The one-time temporary password is
+  shown to the admin for handover.
 
-```bash
-VITE_ADMISSION_ENDPOINT=https://your-endpoint.example.com/admissions
-```
+### Results and report sheets
 
-The form has been carefully worded so that submitting does **not** imply admission has been
-granted. Applications are shown as "Pending review" and families are prompted to call the
-admissions line to confirm receipt.
+- Admins open **Dashboard → Results**, look up a student by admission number, enter CA (40)
+  and exam (60) scores, and the totals, grades and average are calculated automatically.
+- Results are saved as drafts or published. `/results` uses `find_result()` to return only
+  published results and renders the shared A4 `ReportSheet` component; the **Print / Download
+  PDF** button opens the browser print dialog with dedicated `@media print` styling.
+- Students see published results in `/portal`.
 
-## Future portals
+### Class pages and CBT
 
-Student, parent and administration portals are intentionally **not** included yet, in line
-with the brief to deliver the public website first. No fake logins or non-functional portal
-buttons exist. When the backend, authentication and permissions are implemented, portals can
-be added as additional routes and a `/portal` area with role-based access.
+- `/classes` and `/classes/:classId` list the four classes offered (JSS 1–2, SSS 1–2),
+  subjects, study guidance and published quizzes.
+- Admins create quizzes per class and add multiple-choice questions in **Dashboard → CBT
+  Quizzes**, then publish them.
+- Quizzes are served by `quiz_payload()` without the answer key. `submit_quiz()` grades
+  server-side, returns a full review and stores an attempt when the user is a signed-in
+  student. Results appear in the student portal as a score trend and per-subject accuracy bars.
+
+### Student portal and permissions
+
+- `/portal` signs in with admission number + password (mapped to the provisioned student
+  email), and shows the student profile, class quizzes, quiz analytics and report sheets.
+- Roles remain `admin` / `editor` / `viewer`. Students are `viewer` accounts linked through
+  `students.user_id`; RLS limits them to their own student record, results and attempts.
+  Only `admin` can approve applications; `admin` and `editor` manage results and quizzes.
+
+Submitting an application still does **not** imply admission has been granted, and the form
+copy reflects that.
 
 ## Accessibility, SEO and performance
 
@@ -137,10 +168,12 @@ public/
   favicon.svg
   images/            school photography
 src/
-  components/        Navbar, Footer, Layout, PageHero, GalleryGrid, NewsCard, CTABand, ...
-  data/site.js       all editable content
+  components/        shared UI, ReportSheet, admin panels
+  content/           visual editor and Supabase content provider
+  data/site.js       school details, navigation and marketing copy
+  data/classes.js    class/subject definitions for class pages and CBT
   hooks/             usePageMeta
-  lib/               application submission service
+  lib/               Supabase client, content API and school management API
   pages/             one file per route
   App.jsx            routes
   index.css          Tailwind layers and design-system classes
@@ -152,5 +185,7 @@ src/
 1. Push the repository to GitHub.
 2. Import it into Vercel, or run `vercel`.
 3. Build command `npm run build`, output directory `dist`.
-4. Add `VITE_ADMISSION_ENDPOINT` in the Vercel project environment variables.
-5. The included `vercel.json` rewrites client-side routes to `index.html`.
+4. Add `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY` in the Vercel project environment
+   variables (Production + Preview).
+5. Run `supabase/schema.sql` and then `supabase/school-schema.sql` in the Supabase SQL editor.
+6. The included `vercel.json` rewrites client-side routes to `index.html`.

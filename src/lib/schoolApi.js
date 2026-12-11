@@ -1,0 +1,269 @@
+import { supabase } from './supabase'
+
+function client() {
+  if (!supabase) throw new Error('The school database is not configured yet.')
+  return supabase
+}
+
+function fail(error) {
+  const message =
+    error?.message ||
+    error?.error_description ||
+    'Something went wrong. Please check your connection and try again.'
+  throw new Error(message)
+}
+
+export function portalEmailFor(admissionNo) {
+  return `${String(admissionNo).replace(/[^a-zA-Z0-9]/g, '').toLowerCase()}@students.pathfinders.local`
+}
+
+/* ------------------------------------------------------------ admissions */
+
+export async function submitSchoolApplication(values) {
+  const { data, error } = await client().rpc('submit_application', {
+    payload: {
+      studentName: values.studentName,
+      dob: values.dob,
+      gender: values.gender,
+      classApplying: values.classApplying,
+      parentName: values.parentName,
+      parentPhone: values.parentPhone,
+      email: values.email,
+      address: values.address,
+      previousSchool: values.previousSchool,
+      additionalInfo: values.additionalInfo,
+    },
+  })
+  if (error) fail(error)
+  return data
+}
+
+export async function lookupApplication(reference) {
+  const { data, error } = await client().rpc('application_status', {
+    reference_input: reference.trim(),
+  })
+  if (error) fail(error)
+  return data
+}
+
+/* ------------------------------------------------------------ results */
+
+export async function lookupResult(admissionNo, session, term) {
+  const { data, error } = await client().rpc('find_result', {
+    admission_input: admissionNo.trim(),
+    session_input: session || null,
+    term_input: term || null,
+  })
+  if (error) fail(error)
+  return data
+}
+
+export async function fetchStudentResults(studentId) {
+  const { data, error } = await client()
+    .from('results')
+    .select('*')
+    .eq('student_id', studentId)
+    .order('session', { ascending: false })
+    .order('term', { ascending: false })
+  if (error) fail(error)
+  return data ?? []
+}
+
+export async function saveResult(row) {
+  const { data, error } = await client()
+    .from('results')
+    .upsert(row, { onConflict: 'student_id,session,term' })
+    .select()
+    .single()
+  if (error) fail(error)
+  return data
+}
+
+export async function getResult(id) {
+  const { data, error } = await client().from('results').select('*').eq('id', id).single()
+  if (error) fail(error)
+  return data
+}
+
+export async function findResultForStudent(studentId, session, term) {
+  const { data, error } = await client()
+    .from('results')
+    .select('*')
+    .eq('student_id', studentId)
+    .eq('session', session)
+    .eq('term', term)
+    .maybeSingle()
+  if (error) fail(error)
+  return data
+}
+
+export async function updateResult(id, patch) {
+  const { error } = await client().from('results').update(patch).eq('id', id)
+  if (error) fail(error)
+}
+
+export async function deleteResult(id) {
+  const { error } = await client().from('results').delete().eq('id', id)
+  if (error) fail(error)
+}
+
+export async function listResults() {
+  const { data, error } = await client()
+    .from('results')
+    .select('id,student_id,session,term,class_id,average,published,created_at,students(full_name,admission_no)')
+    .order('created_at', { ascending: false })
+    .limit(100)
+  if (error) fail(error)
+  return data ?? []
+}
+
+/* ------------------------------------------------------------ students */
+
+export async function fetchMyStudent(userId) {
+  const { data, error } = await client()
+    .from('students')
+    .select('*')
+    .eq('user_id', userId)
+    .maybeSingle()
+  if (error) fail(error)
+  return data
+}
+
+export async function findStudentByAdmission(admissionNo) {
+  const { data, error } = await client()
+    .from('students')
+    .select('*')
+    .ilike('admission_no', admissionNo.trim())
+    .maybeSingle()
+  if (error) fail(error)
+  return data
+}
+
+export async function listStudents() {
+  const { data, error } = await client()
+    .from('students')
+    .select('*')
+    .order('created_at', { ascending: false })
+    .limit(300)
+  if (error) fail(error)
+  return data ?? []
+}
+
+/* ------------------------------------------------------------ analytics */
+
+export async function fetchMyAttempts(studentId) {
+  const { data, error } = await client()
+    .from('quiz_attempts')
+    .select('id,score,total,completed_at,quiz:quizzes(id,title,subject,class_id)')
+    .eq('student_id', studentId)
+    .order('completed_at', { ascending: false })
+    .limit(60)
+  if (error) fail(error)
+  return data ?? []
+}
+
+/* ------------------------------------------------------------ quizzes */
+
+export async function listPublishedQuizzes(classId) {
+  const { data, error } = await client()
+    .from('quizzes')
+    .select('id,class_id,subject,title,description,duration_minutes,published')
+    .eq('class_id', classId)
+    .eq('published', true)
+    .order('subject')
+  if (error) fail(error)
+  return data ?? []
+}
+
+export async function fetchQuizPayload(quizId) {
+  const { data, error } = await client().rpc('quiz_payload', { quiz_input: quizId })
+  if (error) fail(error)
+  return data
+}
+
+export async function gradeQuiz(quizId, answers) {
+  const { data, error } = await client().rpc('submit_quiz', {
+    quiz_input: quizId,
+    answers,
+  })
+  if (error) fail(error)
+  return data
+}
+
+export async function listAllQuizzes() {
+  const { data, error } = await client()
+    .from('quizzes')
+    .select('*')
+    .order('created_at', { ascending: false })
+  if (error) fail(error)
+  return data ?? []
+}
+
+export async function createQuiz(values) {
+  const { data, error } = await client().from('quizzes').insert(values).select().single()
+  if (error) fail(error)
+  return data
+}
+
+export async function updateQuiz(id, patch) {
+  const { error } = await client().from('quizzes').update(patch).eq('id', id)
+  if (error) fail(error)
+}
+
+export async function deleteQuiz(id) {
+  const { error } = await client().from('quizzes').delete().eq('id', id)
+  if (error) fail(error)
+}
+
+export async function listQuizQuestions(quizId) {
+  const { data, error } = await client()
+    .from('quiz_questions')
+    .select('*')
+    .eq('quiz_id', quizId)
+    .order('order_index')
+    .order('created_at')
+  if (error) fail(error)
+  return data ?? []
+}
+
+export async function addQuizQuestion(values) {
+  const { error } = await client().from('quiz_questions').insert(values)
+  if (error) fail(error)
+}
+
+export async function deleteQuizQuestion(id) {
+  const { error } = await client().from('quiz_questions').delete().eq('id', id)
+  if (error) fail(error)
+}
+
+/* ------------------------------------------------------------ admin admissions */
+
+export async function listApplications() {
+  const { data, error } = await client()
+    .from('applications')
+    .select('*')
+    .order('created_at', { ascending: false })
+    .limit(300)
+  if (error) fail(error)
+  return data ?? []
+}
+
+export async function updateApplication(id, patch) {
+  const { data, error } = await client()
+    .from('applications')
+    .update(patch)
+    .eq('id', id)
+    .select()
+    .single()
+  if (error) fail(error)
+  return data
+}
+
+export async function approveApplication(id, password) {
+  const { data, error } = await client().rpc('approve_application', {
+    app_id: id,
+    portal_password: password || null,
+  })
+  if (error) fail(error)
+  return data
+}

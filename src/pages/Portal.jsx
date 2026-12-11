@@ -1,0 +1,520 @@
+import { useEffect, useMemo, useState } from 'react'
+import { Link } from 'react-router-dom'
+import {
+  AlertCircle,
+  BarChart3,
+  BookOpen,
+  CheckCircle2,
+  ChevronRight,
+  ClipboardList,
+  Eye,
+  EyeOff,
+  GraduationCap,
+  Loader2,
+  LogOut,
+  PlayCircle,
+  Target,
+  TrendingUp,
+  UserRound,
+} from 'lucide-react'
+import PageHero from '../components/PageHero'
+import ReportSheet from '../components/ReportSheet'
+import Reveal from '../components/Reveal'
+import usePageMeta from '../hooks/usePageMeta'
+import { useContent } from '../content/ContentProvider'
+import { classByName } from '../data/classes'
+import { formatDate } from '../lib/grades'
+import {
+  fetchMyAttempts,
+  fetchMyStudent,
+  fetchStudentResults,
+  listPublishedQuizzes,
+  portalEmailFor,
+} from '../lib/schoolApi'
+
+function LoginCard() {
+  const { signIn } = useContent()
+  const [admissionNo, setAdmissionNo] = useState('')
+  const [password, setPassword] = useState('')
+  const [remember, setRemember] = useState(true)
+  const [showPassword, setShowPassword] = useState(false)
+  const [loading, setLoading] = useState(false)
+  const [error, setError] = useState('')
+
+  const submit = async (event) => {
+    event.preventDefault()
+    setError('')
+    if (!admissionNo.trim() || !password) {
+      setError('Enter your admission number and password.')
+      return
+    }
+    setLoading(true)
+    try {
+      await signIn(portalEmailFor(admissionNo), password, remember)
+    } catch (authError) {
+      setError(
+        authError?.message === 'Invalid login credentials'
+          ? 'Those details did not match. Check your admission number and password, or contact the school office.'
+          : authError?.message || 'Could not sign in. Please try again.'
+      )
+    } finally {
+      setLoading(false)
+    }
+  }
+
+  return (
+    <div className="mx-auto max-w-md rounded-3xl border border-white/10 bg-white/[0.04] p-6 shadow-card sm:p-8">
+      <div className="flex items-center gap-3">
+        <span className="flex h-11 w-11 items-center justify-center rounded-2xl bg-academic/15 text-academic-200">
+          <GraduationCap size={21} />
+        </span>
+        <div>
+          <h2 className="text-[1.2rem] text-white">Student sign in</h2>
+          <p className="mt-0.5 text-[12px] text-slate-400">Use the details issued by the school.</p>
+        </div>
+      </div>
+
+      <form onSubmit={submit} className="mt-6 space-y-4">
+        <label className="block">
+          <span className="field-label">Admission number</span>
+          <input
+            value={admissionNo}
+            onChange={(event) => setAdmissionNo(event.target.value)}
+            placeholder="PIC/2026/001"
+            autoComplete="username"
+            className="field"
+          />
+        </label>
+
+        <label className="block">
+          <span className="field-label">Password</span>
+          <div className="relative">
+            <input
+              type={showPassword ? 'text' : 'password'}
+              value={password}
+              onChange={(event) => setPassword(event.target.value)}
+              placeholder="Your temporary password"
+              autoComplete="current-password"
+              className="field pr-11"
+            />
+            <button
+              type="button"
+              onClick={() => setShowPassword((value) => !value)}
+              aria-label={showPassword ? 'Hide password' : 'Show password'}
+              className="absolute right-3 top-1/2 -translate-y-1/2 text-white/45 hover:text-white"
+            >
+              {showPassword ? <EyeOff size={17} /> : <Eye size={17} />}
+            </button>
+          </div>
+        </label>
+
+        <label className="flex cursor-pointer items-center gap-2.5 text-[12.5px] text-slate-300">
+          <input
+            type="checkbox"
+            checked={remember}
+            onChange={(event) => setRemember(event.target.checked)}
+            className="h-4 w-4 rounded border-white/30 accent-academic"
+          />
+          Remember me on this device
+        </label>
+
+        {error && (
+          <p role="alert" className="flex items-start gap-2 rounded-xl border border-rose-400/30 bg-rose-500/10 p-3 text-[12px] leading-relaxed text-rose-200">
+            <AlertCircle size={15} className="mt-0.5 shrink-0" /> {error}
+          </p>
+        )}
+
+        <button type="submit" disabled={loading} className="btn-primary w-full disabled:opacity-60">
+          {loading ? <Loader2 size={16} className="animate-spin" /> : <LogOut size={16} className="rotate-180" />}
+          {loading ? 'Signing in…' : 'Sign in'}
+        </button>
+      </form>
+
+      <div className="mt-6 space-y-2 border-t border-white/10 pt-5 text-[11.5px] leading-relaxed text-slate-400">
+        <p>
+          Portal accounts are created when an application is approved. Your admission number and
+          temporary password are issued by the school office.
+        </p>
+        <p>
+          Forgot your password? Contact the school on{' '}
+          <a href="tel:+2348026665485" className="font-semibold text-academic-200">0802 666 5485</a>.
+        </p>
+        <p>
+          Not a student yet?{' '}
+          <Link to="/apply" className="font-semibold text-academic-200">Apply for admission</Link>.
+        </p>
+      </div>
+    </div>
+  )
+}
+
+function ProgressChart({ attempts }) {
+  const points = useMemo(() => {
+    const series = [...attempts].reverse().slice(-10)
+    if (series.length < 2) return null
+    return series
+      .map((attempt, index) => {
+        const percent = attempt.total ? (attempt.score / attempt.total) * 100 : 0
+        const x = (index / (series.length - 1)) * 280 + 10
+        const y = 90 - (percent / 100) * 80
+        return `${x.toFixed(1)},${y.toFixed(1)}`
+      })
+      .join(' ')
+  }, [attempts])
+
+  if (!points) {
+    return (
+      <div className="flex h-[120px] items-center justify-center rounded-xl border border-dashed border-white/10 text-center text-[11.5px] text-white/40">
+        Complete at least two quizzes to see your progress line.
+      </div>
+    )
+  }
+
+  return (
+    <svg viewBox="0 0 300 100" className="h-[120px] w-full" role="img" aria-label="Quiz score trend">
+      <line x1="10" y1="90" x2="290" y2="90" stroke="rgba(255,255,255,0.12)" strokeWidth="1" />
+      <line x1="10" y1="50" x2="290" y2="50" stroke="rgba(255,255,255,0.08)" strokeDasharray="3 4" />
+      <line x1="10" y1="10" x2="290" y2="10" stroke="rgba(255,255,255,0.08)" strokeDasharray="3 4" />
+      <polyline fill="none" stroke="#5aa9e6" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" points={points} />
+      {points.split(' ').map((point, index) => {
+        const [x, y] = point.split(',')
+        return <circle key={index} cx={x} cy={y} r="3" fill="#8ec9f0" />
+      })}
+    </svg>
+  )
+}
+
+export default function Portal() {
+  usePageMeta(
+    'Student Portal',
+    'Pathfinders Islamic College student portal: view your profile, CBT quizzes, results and progress.'
+  )
+
+  const { session, role, signOut } = useContent()
+  const [student, setStudent] = useState(null)
+  const [results, setResults] = useState([])
+  const [attempts, setAttempts] = useState([])
+  const [quizzes, setQuizzes] = useState([])
+  const [selectedResult, setSelectedResult] = useState(null)
+  const [loading, setLoading] = useState(false)
+  const [error, setError] = useState('')
+
+  useEffect(() => {
+    let active = true
+    if (!session?.user) {
+      setStudent(null)
+      setResults([])
+      setAttempts([])
+      setQuizzes([])
+      return undefined
+    }
+    setLoading(true)
+    setError('')
+    fetchMyStudent(session.user.id)
+      .then(async (record) => {
+        if (!active) return
+        setStudent(record)
+        if (!record) return
+        const [resultRows, attemptRows, quizRows] = await Promise.all([
+          fetchStudentResults(record.id),
+          fetchMyAttempts(record.id),
+          listPublishedQuizzes(record.class_id),
+        ])
+        if (!active) return
+        setResults(resultRows)
+        setAttempts(attemptRows)
+        setQuizzes(quizRows)
+      })
+      .catch((loadError) => {
+        if (active) setError(loadError.message || 'Could not load your portal.')
+      })
+      .finally(() => {
+        if (active) setLoading(false)
+      })
+    return () => {
+      active = false
+    }
+  }, [session])
+
+  const averagePercent = useMemo(() => {
+    if (!attempts.length) return 0
+    const totals = attempts.reduce(
+      (acc, attempt) => ({
+        score: acc.score + (attempt.score || 0),
+        total: acc.total + (attempt.total || 0),
+      }),
+      { score: 0, total: 0 }
+    )
+    return totals.total ? Math.round((totals.score / totals.total) * 100) : 0
+  }, [attempts])
+
+  const subjectAccuracy = useMemo(() => {
+    const map = new Map()
+    attempts.forEach((attempt) => {
+      const subject = attempt.quiz?.subject ?? 'General'
+      const current = map.get(subject) ?? { score: 0, total: 0 }
+      map.set(subject, {
+        score: current.score + (attempt.score || 0),
+        total: current.total + (attempt.total || 0),
+      })
+    })
+    return [...map.entries()]
+      .map(([subject, value]) => ({
+        subject,
+        percent: value.total ? Math.round((value.score / value.total) * 100) : 0,
+      }))
+      .sort((a, b) => b.percent - a.percent)
+  }, [attempts])
+
+  const schoolClass = student ? classByName(student.class_id) : null
+
+  return (
+    <>
+      <PageHero
+        breadcrumb="Portal"
+        eyebrow="Student Area"
+        title={session && student ? `Welcome, ${student.full_name.split(' ')[0]}` : 'Student Portal'}
+        text={
+          session && student
+            ? `${student.class_id} · ${student.admission_no}`
+            : 'Sign in to view your profile, practice quizzes, term results and progress.'
+        }
+      />
+
+      <section className="section bg-royal-800">
+        <div className="container-x">
+          {!session ? (
+            <Reveal>
+              <LoginCard />
+            </Reveal>
+          ) : loading ? (
+            <div className="flex items-center gap-2 text-[13px] text-white/60">
+              <Loader2 size={17} className="animate-spin" /> Loading your portal…
+            </div>
+          ) : !student ? (
+            <div className="mx-auto max-w-xl rounded-3xl border border-white/10 bg-white/[0.04] p-7 text-center">
+              <UserRound size={28} className="mx-auto text-academic-200" />
+              <h2 className="mt-3 text-xl text-white">No student record linked</h2>
+              <p className="mt-2 text-[13px] leading-relaxed text-slate-400">
+                This account is signed in but is not linked to a student record. If you are a
+                member of staff, use the admin dashboard. Otherwise contact the school office.
+              </p>
+              <div className="mt-6 flex flex-wrap justify-center gap-3">
+                {(role === 'admin' || role === 'editor') && (
+                  <Link to="/admin" className="btn-primary">Open admin dashboard</Link>
+                )}
+                <button type="button" onClick={signOut} className="btn-outline">Sign out</button>
+              </div>
+            </div>
+          ) : (
+            <div className="space-y-8">
+              {error && (
+                <p role="alert" className="flex items-start gap-2 rounded-xl border border-rose-400/30 bg-rose-500/10 p-3.5 text-[12.5px] text-rose-200">
+                  <AlertCircle size={16} className="mt-0.5 shrink-0" /> {error}
+                </p>
+              )}
+
+              <div className="grid gap-5 lg:grid-cols-[1.25fr_0.75fr]">
+                <Reveal>
+                  <div className="rounded-3xl border border-white/10 bg-white/[0.04] p-6">
+                    <div className="flex items-start justify-between gap-4">
+                      <div>
+                        <p className="text-[10px] font-bold uppercase tracking-[0.16em] text-academic-200">
+                          Student profile
+                        </p>
+                        <h2 className="mt-1.5 text-2xl text-white">{student.full_name}</h2>
+                        <p className="mt-1 font-mono text-[12.5px] text-white/55">{student.admission_no}</p>
+                      </div>
+                      <span className="flex h-12 w-12 items-center justify-center rounded-2xl bg-academic/15 text-academic-200">
+                        <GraduationCap size={24} />
+                      </span>
+                    </div>
+                    <dl className="mt-6 grid gap-x-6 gap-y-4 sm:grid-cols-2">
+                      {[
+                        ['Class', student.class_id],
+                        ['Gender', student.gender || '—'],
+                        ['Guardian', student.guardian_name || '—'],
+                        ['Guardian phone', student.guardian_phone || '—'],
+                        ['Email', student.email || '—'],
+                        ['Status', student.status],
+                      ].map(([label, value]) => (
+                        <div key={label} className="border-b border-white/10 pb-3">
+                          <dt className="text-[9.5px] font-bold uppercase tracking-[0.14em] text-slate-500">{label}</dt>
+                          <dd className="mt-1 break-words text-[13px] font-medium text-white">{value}</dd>
+                        </div>
+                      ))}
+                    </dl>
+                    <div className="mt-5 flex flex-wrap gap-2.5">
+                      {schoolClass && (
+                        <Link to={`/classes/${schoolClass.id}`} className="btn-outline !px-4 !py-2 !text-[11.5px]">
+                          <BookOpen size={13} /> Class page
+                        </Link>
+                      )}
+                      <Link to="/results" className="btn-outline !px-4 !py-2 !text-[11.5px]">
+                        <ClipboardList size={13} /> Result lookup
+                      </Link>
+                      <button type="button" onClick={signOut} className="btn-outline !px-4 !py-2 !text-[11.5px]">
+                        <LogOut size={13} /> Sign out
+                      </button>
+                    </div>
+                  </div>
+                </Reveal>
+
+                <Reveal delay={80}>
+                  <div className="grid h-full gap-4 sm:grid-cols-3 lg:grid-cols-1">
+                    {[
+                      ['Quizzes taken', attempts.length, <Target key="a" size={19} />],
+                      ['Average score', `${averagePercent}%`, <TrendingUp key="b" size={19} />],
+                      ['Results published', results.length, <CheckCircle2 key="c" size={19} />],
+                    ].map(([label, value, icon]) => (
+                      <div key={label} className="flex items-center gap-4 rounded-2xl border border-white/10 bg-white/[0.04] p-4">
+                        <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-academic/15 text-academic-200">
+                          {icon}
+                        </span>
+                        <div>
+                          <p className="text-[9.5px] font-bold uppercase tracking-[0.14em] text-white/45">{label}</p>
+                          <p className="text-xl font-semibold text-white">{value}</p>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                </Reveal>
+              </div>
+
+              <div className="grid gap-6 lg:grid-cols-2">
+                <Reveal>
+                  <div className="h-full rounded-3xl border border-white/10 bg-white/[0.04] p-6">
+                    <h2 className="flex items-center gap-2 text-lg text-white">
+                      <BarChart3 size={18} className="text-academic-200" /> Progress
+                    </h2>
+                    <p className="mt-1 text-[12px] text-slate-400">Your recent quiz scores.</p>
+                    <div className="mt-4">
+                      <ProgressChart attempts={attempts} />
+                    </div>
+                    {subjectAccuracy.length > 0 && (
+                      <div className="mt-4 space-y-3">
+                        {subjectAccuracy.slice(0, 5).map((row) => (
+                          <div key={row.subject}>
+                            <div className="flex items-center justify-between text-[11.5px]">
+                              <span className="text-white/70">{row.subject}</span>
+                              <span className="font-semibold text-academic-200">{row.percent}%</span>
+                            </div>
+                            <div className="mt-1 h-1.5 overflow-hidden rounded-full bg-white/10">
+                              <div
+                                className="h-full rounded-full bg-academic-300"
+                                style={{ width: `${row.percent}%` }}
+                              />
+                            </div>
+                          </div>
+                        ))}
+                      </div>
+                    )}
+                  </div>
+                </Reveal>
+
+                <Reveal delay={60}>
+                  <div className="h-full rounded-3xl border border-white/10 bg-white/[0.04] p-6">
+                    <h2 className="flex items-center gap-2 text-lg text-white">
+                      <PlayCircle size={18} className="text-academic-200" /> {student.class_id} quizzes
+                    </h2>
+                    {quizzes.length === 0 ? (
+                      <p className="mt-4 rounded-xl border border-dashed border-white/10 p-4 text-[12px] leading-relaxed text-slate-400">
+                        No practice quizzes have been published for your class yet.
+                      </p>
+                    ) : (
+                      <ul className="mt-4 space-y-2">
+                        {quizzes.map((quiz) => (
+                          <li key={quiz.id}>
+                            <Link
+                              to={`/classes/${schoolClass?.id ?? 'jss-1'}/quiz/${quiz.id}`}
+                              className="flex items-center justify-between gap-3 rounded-xl border border-white/10 bg-white/[0.03] px-4 py-3 transition-colors hover:bg-white/[0.07]"
+                            >
+                              <span className="min-w-0">
+                                <span className="block truncate text-[12.5px] font-semibold text-white">{quiz.title}</span>
+                                <span className="text-[10.5px] text-white/45">{quiz.subject}{quiz.duration_minutes ? ` · ${quiz.duration_minutes} min` : ''}</span>
+                              </span>
+                              <ChevronRight size={15} className="shrink-0 text-academic-200" />
+                            </Link>
+                          </li>
+                        ))}
+                      </ul>
+                    )}
+                  </div>
+                </Reveal>
+              </div>
+
+              <Reveal>
+                <div className="rounded-3xl border border-white/10 bg-white/[0.04] p-6">
+                  <div className="flex items-center justify-between gap-3">
+                    <h2 className="flex items-center gap-2 text-lg text-white">
+                      <ClipboardList size={18} className="text-academic-200" /> Term results
+                    </h2>
+                    <Link to="/results" className="text-[11.5px] font-semibold text-academic-200 hover:text-white">
+                      Public lookup →
+                    </Link>
+                  </div>
+                  {results.length === 0 ? (
+                    <p className="mt-4 rounded-xl border border-dashed border-white/10 p-4 text-[12px] text-slate-400">
+                      No results have been published for your account yet.
+                    </p>
+                  ) : (
+                    <ul className="mt-4 divide-y divide-white/10">
+                      {results.map((result) => (
+                        <li key={result.id} className="flex flex-wrap items-center justify-between gap-3 py-3">
+                          <div>
+                            <p className="text-[13px] font-semibold text-white">
+                              {result.session} · {result.term}
+                            </p>
+                            <p className="text-[11px] text-white/45">
+                              {result.class_id} · Average {result.average ?? '—'}% ·{' '}
+                              {result.published ? 'Published' : 'Not published'}
+                            </p>
+                          </div>
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setSelectedResult(result)
+                              setTimeout(() => {
+                                document.getElementById('portal-report')?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+                              }, 60)
+                            }}
+                            className="btn-outline !px-3.5 !py-2 !text-[11.5px]"
+                          >
+                            <Eye size={13} /> View report
+                          </button>
+                        </li>
+                      ))}
+                    </ul>
+                  )}
+                </div>
+              </Reveal>
+
+              {selectedResult && (
+                <div id="portal-report" className="scroll-mt-28">
+                  <ReportSheet
+                    student={{
+                      fullName: student.full_name,
+                      admissionNo: student.admission_no,
+                      classId: student.class_id,
+                      gender: student.gender,
+                    }}
+                    result={selectedResult}
+                  />
+                  <div className="no-print mt-3 text-right">
+                    <button type="button" onClick={() => setSelectedResult(null)} className="text-[12px] font-semibold text-white/55 hover:text-white">
+                      Close report
+                    </button>
+                  </div>
+                </div>
+              )}
+
+              <p className="text-[10.5px] text-white/35">
+                Signed in as {session.user.email} · Last portal load {formatDate(new Date())}
+              </p>
+            </div>
+          )}
+        </div>
+      </section>
+    </>
+  )
+}

@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { Link, NavLink, useLocation } from 'react-router-dom'
-import { ArrowUpRight, Clock, MapPin, Menu, MessageCircle, Phone, X } from 'lucide-react'
+import { ArrowUpRight, Clock, MapPin, Menu, MessageCircle, Phone, UserRound, X } from 'lucide-react'
 import Logo from './Logo'
 import { NAV_LINKS, PHONE, SCHOOL, whatsappLink } from '../data/site'
 
@@ -63,13 +63,20 @@ export default function Navbar() {
 
           <div className="flex items-center gap-2.5">
             <Link
-              to="/admissions/apply"
+              to="/portal"
+              className="hidden items-center gap-1.5 rounded-full border border-white/20 px-3.5 py-2.5 text-[11.5px] font-semibold text-white/75 transition-colors hover:bg-white/10 hover:text-white lg:inline-flex"
+            >
+              <UserRound size={14} />
+              Portal
+            </Link>
+            <Link
+              to="/apply"
               className="btn-white !px-4 !py-2.5 !text-[11.5px] sm:hidden"
             >
               Apply
             </Link>
             <Link
-              to="/admissions/apply"
+              to="/apply"
               className="btn-white hidden !px-5 !py-2.5 !text-[12px] sm:inline-flex"
             >
               Apply for Admission
@@ -151,12 +158,20 @@ export default function Navbar() {
           </nav>
 
           <Link
-            to="/admissions/apply"
+            to="/apply"
             onClick={() => setOpen(false)}
             className="btn-primary mt-7 w-full"
           >
             Apply for Admission
             <ArrowUpRight size={16} />
+          </Link>
+
+          <Link
+            to="/portal"
+            onClick={() => setOpen(false)}
+            className="mt-2.5 flex w-full items-center justify-center gap-2 rounded-full border border-white/20 px-4 py-3 text-[12.5px] font-semibold text-white/75"
+          >
+            <UserRound size={15} /> Student Portal
           </Link>
 
           <div className="mt-8 grid grid-cols-2 gap-3">

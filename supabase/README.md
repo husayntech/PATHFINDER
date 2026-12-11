@@ -11,7 +11,17 @@ Supabase dashboard → **SQL Editor** → New query → paste all of
 This creates `profiles`, `site_settings`, `content`, `content_revisions`,
 the RLS policies, and the public `site-images` storage bucket.
 
-## 2. Create the administrator account
+## 2. Create the school management schema
+
+With `schema.sql` applied, run [`school-schema.sql`](./school-schema.sql) the same
+way. It creates `applications`, `students`, `results`, `quizzes`, `quiz_questions`
+and `quiz_attempts`, plus the RPCs used by the public results lookup, CBT grading,
+application status checker and student onboarding.
+
+Approving an application creates a confirmed Supabase Auth user and links it to the
+new student record. The temporary password is shown once in the admin dashboard.
+
+## 3. Create the administrator account
 
 Dashboard → **Authentication** → **Users** → **Add user** → enter the school's
 email and a strong password (tick "Auto confirm user").
@@ -25,7 +35,7 @@ update public.profiles set role = 'admin' where email = 'admin@example.com';
 Every later sign-up starts as `viewer` and can do nothing. `editor` accounts
 can draft content; only `admin` can publish, delete or restore revisions.
 
-## 3. Add the keys to the site
+## 4. Add the keys to the site
 
 Dashboard → **Settings** → **API**:
 

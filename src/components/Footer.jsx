@@ -12,10 +12,12 @@ import {
 
 const academicLinks = [
   { label: 'Academic Programmes', to: '/academics' },
-  { label: 'Apply for Admission', to: '/admissions/apply' },
+  { label: 'Class Pages & CBT', to: '/classes' },
+  { label: 'Apply for Admission', to: '/apply' },
   { label: 'Admission Process', to: '/admissions' },
-  { label: 'School Life', to: '/school-life' },
-  { label: 'News & Events', to: '/news' },
+  { label: 'Check Application Status', to: '/admissions/status' },
+  { label: 'Check Term Results', to: '/results' },
+  { label: 'Student Portal', to: '/portal' },
 ]
 
 const socialIcons = { facebook: Facebook, instagram: Instagram, twitter: Twitter }

@@ -42,9 +42,11 @@ export const NAV_LINKS = [
   { label: 'Home', to: '/' },
   { label: 'About Us', to: '/about' },
   { label: 'Academics', to: '/academics' },
+  { label: 'Classes', to: '/classes' },
   { label: 'Admissions', to: '/admissions' },
   { label: 'School Life', to: '/school-life' },
   { label: 'News & Events', to: '/news' },
+  { label: 'Results', to: '/results' },
   { label: 'Contact', to: '/contact' },
 ]
 

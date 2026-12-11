@@ -1,0 +1,106 @@
+export const CLASSES = [
+  {
+    id: 'jss-1',
+    name: 'JSS 1',
+    level: 'Junior Secondary',
+    summary:
+      'A strong first year of secondary school, building study habits and confidence across core subjects.',
+    subjects: [
+      'English Language',
+      'Mathematics',
+      'Basic Science',
+      'Basic Technology',
+      'Islamic Studies',
+      'Arabic',
+      'Social Studies',
+      'Civic Education',
+      'Computer Studies',
+      'Business Studies',
+    ],
+  },
+  {
+    id: 'jss-2',
+    name: 'JSS 2',
+    level: 'Junior Secondary',
+    summary:
+      'Consolidating junior secondary foundations with more independent reading, practical work and revision.',
+    subjects: [
+      'English Language',
+      'Mathematics',
+      'Basic Science',
+      'Basic Technology',
+      'Islamic Studies',
+      'Arabic',
+      'Social Studies',
+      'Civic Education',
+      'Computer Studies',
+      'Business Studies',
+    ],
+  },
+  {
+    id: 'sss-1',
+    name: 'SSS 1',
+    level: 'Senior Secondary',
+    summary:
+      'Senior secondary study begins, with focused subject work and steady preparation for external examinations.',
+    subjects: [
+      'English Language',
+      'Mathematics',
+      'Civic Education',
+      'Biology',
+      'Chemistry',
+      'Physics',
+      'Economics',
+      'Government',
+      'Literature in English',
+      'Islamic Studies',
+      'Arabic',
+      'Computer Science',
+    ],
+  },
+  {
+    id: 'sss-2',
+    name: 'SSS 2',
+    level: 'Senior Secondary',
+    summary:
+      'A decisive year of senior study, with revision, practice tests and close academic mentoring.',
+    subjects: [
+      'English Language',
+      'Mathematics',
+      'Civic Education',
+      'Biology',
+      'Chemistry',
+      'Physics',
+      'Economics',
+      'Government',
+      'Literature in English',
+      'Islamic Studies',
+      'Arabic',
+      'Computer Science',
+    ],
+  },
+]
+
+export const classById = (id) => CLASSES.find((item) => item.id === id) ?? null
+export const classByName = (name) => CLASSES.find((item) => item.name === name) ?? null
+
+export const findClass = (idOrName) => classById(idOrName) ?? classByName(idOrName)
+
+export const STUDY_RESOURCES = [
+  {
+    title: 'Subject outline',
+    text: 'Ask your subject teacher for the current term outline and the topics being covered each week.',
+  },
+  {
+    title: 'Class notes and past questions',
+    text: 'Class notes are issued in school. Revision questions are available from subject teachers.',
+  },
+  {
+    title: 'Practice quizzes',
+    text: 'Use the CBT practice quizzes on this page to check your understanding before a test.',
+  },
+  {
+    title: 'Term results',
+    text: 'Check published term results with your admission number on the results page.',
+  },
+]

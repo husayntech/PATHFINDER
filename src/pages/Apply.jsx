@@ -14,7 +14,7 @@ import {
 import PageHero from '../components/PageHero'
 import Reveal from '../components/Reveal'
 import usePageMeta from '../hooks/usePageMeta'
-import { submitApplication } from '../lib/applications'
+import { submitSchoolApplication } from '../lib/schoolApi'
 import { ADMISSION_CLASSES, ADMISSIONS_PHONE, SCHOOL, whatsappLink } from '../data/site'
 
 const initialForm = {
@@ -162,8 +162,8 @@ export default function Apply() {
 
     setSubmitting(true)
     try {
-      const submission = await submitApplication(values)
-      setResult({ ...submission, values })
+      const reference = await submitSchoolApplication(values)
+      setResult({ reference, values })
       window.scrollTo({ top: 0, behavior: 'smooth' })
     } catch (error) {
       setSubmitError(
@@ -251,7 +251,7 @@ export default function Apply() {
                       ['Parent / Guardian', result.values.parentName],
                       ['Phone', result.values.parentPhone],
                       ['Email', result.values.email],
-                      ['Status', 'Pending review'],
+                      ['Status', 'Pending verification'],
                     ].map(([label, value]) => (
                       <div key={label} className="border-b border-white/10 pb-3">
                         <dt className="text-[10px] font-bold uppercase tracking-[0.14em] text-slate-400">
@@ -283,7 +283,10 @@ export default function Apply() {
                       <Printer size={16} />
                       Print Application
                     </button>
-                    <Link to="/" className="btn-outline">
+                    <Link to="/admissions/status" className="btn-outline">
+                      Check Status
+                    </Link>
+                    <Link to="/" className="btn-ghost-light">
                       Return Home
                     </Link>
                   </div>
