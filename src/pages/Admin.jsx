@@ -23,10 +23,10 @@ import QuizzesPanel from '../components/admin/QuizzesPanel'
 import { useContent } from '../content/ContentProvider'
 
 const ADMIN_TABS = [
-  { id: 'content', label: 'Website', icon: LayoutDashboard },
   { id: 'admissions', label: 'Admissions', icon: GraduationCap },
   { id: 'results', label: 'Results', icon: ClipboardList },
   { id: 'quizzes', label: 'CBT Quizzes', icon: ListChecks },
+  { id: 'content', label: 'Website', icon: LayoutDashboard },
 ]
 
 function Shell({ children, wide = false }) {
@@ -174,7 +174,7 @@ export default function Admin() {
     signOut,
   } = useContent()
 
-  const [tab, setTab] = useState('content')
+  const [tab, setTab] = useState('admissions')
 
   const openEditor = () => {
     startEditing()
