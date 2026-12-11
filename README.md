@@ -134,8 +134,10 @@ assigned to; the restrictions are enforced in Postgres, not just hidden in the U
 
 ### Results and report sheets
 
-- Admins open **Dashboard → Results**, look up a student by admission number, enter CA (40)
-  and exam (60) scores, and the totals, grades and average are calculated automatically.
+- Admins open **Dashboard → Results**, look up a student by admission number, enter the
+  scores, and the totals, grades and average are calculated automatically. Junior classes
+  use CA 40 + exam 60 with an A/C/P/F grade; senior classes use CA 30 + exam 70 with the
+  WAEC A1–F9 scale.
 - Results are saved as drafts or published. `/results` uses `find_result()` to return only
   published results and renders the shared A4 `ReportSheet` component; the **Print / Download
   PDF** button opens the browser print dialog with dedicated `@media print` styling.

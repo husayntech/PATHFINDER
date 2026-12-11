@@ -292,6 +292,19 @@
   padding-left: 8px;
 }
 
+.rs-keys-box.rs-keys-senior {
+  grid-template-columns: 1.75fr 1fr;
+  font-size: 8px;
+}
+
+.rs-keys-senior .rs-key-title {
+  font-size: 8px;
+}
+
+.rs-keys-senior .rs-k-pill {
+  padding: 1px 4px;
+}
+
 .rs-key-title {
   font-weight: 800;
   color: #0f5c73;

@@ -18,7 +18,15 @@ import {
   saveResult,
   updateResult,
 } from '../../lib/schoolApi'
-import { buildSubjectRows, currentSession, gradeFor, sessionOptions, subjectAverage, TERMS } from '../../lib/grades'
+import {
+  buildSubjectRows,
+  currentSession,
+  gradeFor,
+  scoreSplitFor,
+  sessionOptions,
+  subjectAverage,
+  TERMS,
+} from '../../lib/grades'
 import { findClass } from '../../data/classes'
 
 function blankRows(classId) {
@@ -56,7 +64,12 @@ export default function ResultsPanel() {
 
   const classOptions = useMemo(() => sessionOptions(), [])
 
-  const computed = useMemo(() => buildSubjectRows(rows.filter((row) => row.subject.trim())), [rows])
+  const classId = student?.class_id
+  const { ca: caMax, exam: examMax } = scoreSplitFor(classId)
+  const computed = useMemo(
+    () => buildSubjectRows(rows.filter((row) => row.subject.trim()), classId),
+    [rows, classId]
+  )
   const average = useMemo(() => subjectAverage(computed), [computed])
 
   const loadList = async () => {
@@ -358,8 +371,8 @@ export default function ResultsPanel() {
                 <thead>
                   <tr className="border-b border-white/10 text-left text-[10px] uppercase tracking-[0.12em] text-white/45">
                     <th className="py-2 pr-2 font-semibold">Subject</th>
-                    <th className="w-20 px-2 py-2 font-semibold">CA (40)</th>
-                    <th className="w-20 px-2 py-2 font-semibold">Exam (60)</th>
+                    <th className="w-20 px-2 py-2 font-semibold">CA ({caMax})</th>
+                    <th className="w-20 px-2 py-2 font-semibold">Exam ({examMax})</th>
                     <th className="w-16 px-2 py-2 font-semibold">Total</th>
                     <th className="w-14 px-2 py-2 font-semibold">Grade</th>
                     <th className="w-10 px-2 py-2" />
@@ -368,7 +381,7 @@ export default function ResultsPanel() {
                 <tbody>
                   {rows.map((row, index) => {
                     const total = (Number(row.ca) || 0) + (Number(row.exam) || 0)
-                    const graded = gradeFor(total)
+                    const graded = gradeFor(total, classId)
                     return (
                       <tr key={index} className="border-b border-white/5">
                         <td className="py-2 pr-2">
@@ -382,7 +395,7 @@ export default function ResultsPanel() {
                           <input
                             type="number"
                             min="0"
-                            max="40"
+                            max={caMax}
                             value={row.ca}
                             onChange={(event) => updateRow(index, 'ca', event.target.value)}
                             className="field !px-2 !py-2 !text-[12px]"
@@ -392,7 +405,7 @@ export default function ResultsPanel() {
                           <input
                             type="number"
                             min="0"
-                            max="60"
+                            max={examMax}
                             value={row.exam}
                             onChange={(event) => updateRow(index, 'exam', event.target.value)}
                             className="field !px-2 !py-2 !text-[12px]"

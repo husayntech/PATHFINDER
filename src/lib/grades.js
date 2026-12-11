@@ -1,19 +1,40 @@
 export const TERMS = ['First Term', 'Second Term', 'Third Term']
 
-export function gradeFor(total) {
+export const isSeniorClass = (classId) => String(classId ?? '').toUpperCase().startsWith('SSS')
+
+// Senior classes are scored CA 30 + exam 70; junior classes CA 40 + exam 60.
+export function scoreSplitFor(classId) {
+  return isSeniorClass(classId) ? { ca: 30, exam: 70 } : { ca: 40, exam: 60 }
+}
+
+export function gradeFor(total, classId) {
   const score = Number(total) || 0
+
+  if (isSeniorClass(classId)) {
+    if (score >= 75) return { grade: 'A1', remark: 'Excellent' }
+    if (score >= 70) return { grade: 'B2', remark: 'Very good' }
+    if (score >= 65) return { grade: 'B3', remark: 'Good' }
+    if (score >= 60) return { grade: 'C4', remark: 'Credit' }
+    if (score >= 55) return { grade: 'C5', remark: 'Credit' }
+    if (score >= 50) return { grade: 'C6', remark: 'Credit' }
+    if (score >= 45) return { grade: 'D7', remark: 'Pass' }
+    if (score >= 40) return { grade: 'E8', remark: 'Pass' }
+    return { grade: 'F9', remark: 'Fail' }
+  }
+
   if (score >= 70) return { grade: 'A', remark: 'Excellent' }
   if (score >= 50) return { grade: 'C', remark: 'Credit' }
   if (score >= 40) return { grade: 'P', remark: 'Pass' }
   return { grade: 'F', remark: 'Fail' }
 }
 
-export function buildSubjectRows(rows) {
+export function buildSubjectRows(rows, classId) {
+  const limits = scoreSplitFor(classId)
   return rows.map((row) => {
-    const ca = clamp(Number(row.ca) || 0, 0, 40)
-    const exam = clamp(Number(row.exam) || 0, 0, 60)
+    const ca = clamp(Number(row.ca) || 0, 0, limits.ca)
+    const exam = clamp(Number(row.exam) || 0, 0, limits.exam)
     const total = ca + exam
-    const { grade, remark } = gradeFor(total)
+    const { grade, remark } = gradeFor(total, classId)
     return {
       subject: row.subject.trim(),
       ca,

@@ -1,6 +1,6 @@
 import { Printer } from 'lucide-react'
 import { SCHOOL } from '../data/site'
-import { gradeFor } from '../lib/grades'
+import { gradeFor, isSeniorClass, scoreSplitFor } from '../lib/grades'
 import '../styles/report-sheet.css'
 
 const SCHOOL_PHONES = '08054508624, 08032096267, 08060391189'
@@ -46,10 +46,13 @@ function SkillRows({ items }) {
 }
 
 export default function ReportSheet({ student, result, actions = true }) {
+  const classId = result?.class_id ?? student?.classId ?? '—'
+  const senior = isSeniorClass(classId)
+  const split = scoreSplitFor(classId)
   const subjects = Array.isArray(result?.subjects) ? result.subjects : []
   const rows = subjects.map((row) => {
     const total = Number(row.total) || (Number(row.ca) || 0) + (Number(row.exam) || 0)
-    return { ...row, total, grade: gradeFor(total).grade }
+    return { ...row, total, grade: gradeFor(total, classId).grade }
   })
   const totalScore = rows.reduce((sum, row) => sum + (Number(row.total) || 0), 0)
   const average =
@@ -58,7 +61,6 @@ export default function ReportSheet({ student, result, actions = true }) {
   const passed = rows.filter((row) => Number(row.total) >= 40).length
   const failed = rows.length - passed
   const termLabel = result?.term ? String(result.term).toUpperCase() : 'TERM'
-  const classId = result?.class_id ?? student?.classId ?? '—'
   const subjectNote = String(classId).startsWith('JSS')
     ? classId === 'JSS 1'
       ? 'ICT (Information and Communication Technology), PVS (Pre-Vocational Studies), PHE (Physical and Health Education)'
@@ -133,8 +135,8 @@ export default function ReportSheet({ student, result, actions = true }) {
                 <thead>
                   <tr>
                     <th style={{ width: '28%', textAlign: 'left', paddingLeft: 6 }}>SUBJECTS</th>
-                    <th>CA<br />(40)</th>
-                    <th>EXAM<br />(60)</th>
+                    <th>CA<br />({split.ca})</th>
+                    <th>EXAM<br />({split.exam})</th>
                     <th>TOTAL<br />(100)</th>
                     <th>CLASS<br />HIGHEST<br />(100)</th>
                     <th>CLASS<br />LOWEST<br />(100)</th>
@@ -184,7 +186,7 @@ export default function ReportSheet({ student, result, actions = true }) {
                     <td className="rs-subj">TOTAL SUBJECTS FAILED:</td>
                     <td>{failed}</td>
                     <td className="rs-subj">OVERALL GRADE:</td>
-                    <td>{gradeFor(average).grade}</td>
+                    <td>{gradeFor(average, classId).grade}</td>
                   </tr>
                 </tbody>
               </table>
@@ -233,13 +235,29 @@ export default function ReportSheet({ student, result, actions = true }) {
             </div>
           </div>
 
-          <div className="rs-keys-box">
+          <div className={`rs-keys-box${senior ? ' rs-keys-senior' : ''}`}>
             <div className="rs-key-group">
               <span className="rs-key-title">Academics:</span>
-              <span className="rs-k-pill rs-g-a"><b>A</b> Exc 70–100</span>
-              <span className="rs-k-pill rs-g-c"><b>C</b> Credit 50–69</span>
-              <span className="rs-k-pill rs-g-p"><b>P</b> Pass 40–49</span>
-              <span className="rs-k-pill rs-g-f"><b>F</b> Fail 0–39</span>
+              {senior ? (
+                <>
+                  <span className="rs-k-pill rs-g-a"><b>A1</b> 75–100</span>
+                  <span className="rs-k-pill rs-g-a"><b>B2</b> 70–74</span>
+                  <span className="rs-k-pill rs-g-c"><b>B3</b> 65–69</span>
+                  <span className="rs-k-pill rs-g-c"><b>C4</b> 60–64</span>
+                  <span className="rs-k-pill rs-g-c"><b>C5</b> 55–59</span>
+                  <span className="rs-k-pill rs-g-c"><b>C6</b> 50–54</span>
+                  <span className="rs-k-pill rs-g-p"><b>D7</b> 45–49</span>
+                  <span className="rs-k-pill rs-g-p"><b>E8</b> 40–44</span>
+                  <span className="rs-k-pill rs-g-f"><b>F9</b> 0–39</span>
+                </>
+              ) : (
+                <>
+                  <span className="rs-k-pill rs-g-a"><b>A</b> Exc 70–100</span>
+                  <span className="rs-k-pill rs-g-c"><b>C</b> Credit 50–69</span>
+                  <span className="rs-k-pill rs-g-p"><b>P</b> Pass 40–49</span>
+                  <span className="rs-k-pill rs-g-f"><b>F</b> Fail 0–39</span>
+                </>
+              )}
             </div>
             <div className="rs-key-group">
               <span className="rs-key-title">Skills &amp; Behaviour:</span>
