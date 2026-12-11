@@ -1,0 +1,403 @@
+/* Printable report sheet — adapted from the school's JSS report design.
+   All rules are scoped under .rs-sheet so they never affect the rest of the site. */
+
+.report-sheet {
+  width: 100%;
+}
+
+.rs-sheet {
+  box-sizing: border-box;
+  width: 820px;
+  max-width: 100%;
+  margin: 0 auto;
+  background: #ffffff;
+  color: #111827;
+  border: 2px solid #0f5c73;
+  padding: 16px 18px 18px;
+  position: relative;
+  overflow: hidden;
+  font-family: "Segoe UI", Arial, Helvetica, sans-serif;
+  font-size: 11px;
+  line-height: 1.35;
+  box-shadow: 0 26px 60px -30px rgba(2, 16, 27, 0.65);
+}
+
+.rs-sheet *,
+.rs-sheet *::before,
+.rs-sheet *::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+.rs-watermark {
+  position: absolute;
+  top: 52%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: 310px;
+  opacity: 0.05;
+  pointer-events: none;
+  z-index: 0;
+}
+
+.rs-content {
+  position: relative;
+  z-index: 1;
+}
+
+.rs-header {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  border-bottom: 3px double #0f5c73;
+  padding-bottom: 10px;
+  margin-bottom: 10px;
+}
+
+.rs-logo-box {
+  width: 86px;
+  height: 86px;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.rs-logo-box img {
+  max-width: 100%;
+  max-height: 100%;
+  object-fit: contain;
+}
+
+.rs-school-meta {
+  flex: 1;
+  text-align: center;
+}
+
+.rs-photo-box {
+  width: 78px;
+  height: 88px;
+  flex-shrink: 0;
+  border: 1.5px dashed #0f5c73;
+  border-radius: 3px;
+  background: #f8fafc;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  color: #64748b;
+  font-size: 8.5px;
+  font-weight: 700;
+  letter-spacing: 0.3px;
+  line-height: 1.25;
+  padding: 4px;
+}
+
+.rs-photo-box svg {
+  width: 24px;
+  height: 24px;
+  stroke: #94a3b8;
+  margin-bottom: 3px;
+}
+
+.rs-school-name {
+  font-size: 21px;
+  font-weight: 800;
+  color: #0f5c73;
+  letter-spacing: 0.6px;
+  text-transform: uppercase;
+}
+
+.rs-school-motto {
+  font-size: 11px;
+  font-style: italic;
+  font-weight: 600;
+  color: #15803d;
+  margin-top: 2px;
+}
+
+.rs-school-address {
+  font-size: 11px;
+  color: #1f2937;
+  margin-top: 3px;
+  font-weight: 500;
+}
+
+.rs-school-tel {
+  font-size: 10.5px;
+  color: #374151;
+  margin-top: 1px;
+}
+
+.rs-banner {
+  background: #0f5c73;
+  color: #ffffff;
+  text-align: center;
+  font-weight: 700;
+  font-size: 12px;
+  letter-spacing: 0.5px;
+  padding: 5px 10px;
+  border-radius: 3px;
+  margin-bottom: 10px;
+}
+
+.rs-info {
+  display: grid;
+  grid-template-columns: 1.4fr 0.8fr 0.9fr;
+  gap: 6px 14px;
+  border: 1px solid #94a3b8;
+  background: #f8fafc;
+  padding: 8px 10px;
+  margin-bottom: 10px;
+  border-radius: 3px;
+}
+
+.rs-info-field {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  font-size: 11px;
+  min-width: 0;
+}
+
+.rs-info-field label {
+  font-weight: 700;
+  color: #0f5c73;
+  white-space: nowrap;
+}
+
+.rs-info-field .rs-line {
+  flex: 1;
+  min-height: 15px;
+  border-bottom: 1px dotted #475569;
+  padding: 0 3px;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.rs-main {
+  display: grid;
+  grid-template-columns: 1.95fr 1fr;
+  gap: 10px;
+  align-items: start;
+  margin-bottom: 10px;
+}
+
+.rs-sheet table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 10px;
+}
+
+.rs-sheet th,
+.rs-sheet td {
+  border: 1px solid #64748b;
+  padding: 4px;
+  text-align: center;
+}
+
+.rs-sheet th {
+  background: #e6f2f5;
+  color: #0f5c73;
+  font-weight: 700;
+  font-size: 9px;
+  line-height: 1.2;
+}
+
+.rs-sheet td.rs-subj {
+  text-align: left;
+  font-weight: 600;
+  padding-left: 6px;
+  color: #111827;
+}
+
+.rs-sheet tr.rs-total-row td {
+  background: #f1f5f9;
+  font-weight: 700;
+  color: #0f5c73;
+}
+
+.rs-sheet tr.rs-subhead td {
+  background: #0f5c73;
+  color: #ffffff;
+  font-weight: 700;
+  text-align: left;
+  padding: 3px 6px;
+  font-size: 9.5px;
+  letter-spacing: 0.3px;
+}
+
+.rs-note-line {
+  font-size: 9.5px;
+  color: #334155;
+  margin-bottom: 8px;
+  padding: 4px 8px;
+  background: #f8fafc;
+  border-left: 3px solid #0f5c73;
+}
+
+.rs-summary-row {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+  margin-bottom: 8px;
+}
+
+.rs-summary-box {
+  border: 1px solid #94a3b8;
+  padding: 6px 8px;
+  border-radius: 3px;
+  background: #ffffff;
+}
+
+.rs-summary-box .rs-summary-title {
+  font-size: 9.5px;
+  font-weight: 700;
+  color: #0f5c73;
+  margin-bottom: 3px;
+  text-transform: uppercase;
+}
+
+.rs-summary-box .rs-summary-val {
+  border-bottom: 1px dotted #64748b;
+  min-height: 16px;
+  font-weight: 600;
+}
+
+.rs-keys-box {
+  display: grid;
+  grid-template-columns: 1.05fr 1fr;
+  gap: 8px;
+  padding: 5px 8px;
+  background: #f8fafc;
+  border: 1px solid #cbd5e1;
+  border-left: 3px solid #0f5c73;
+  border-radius: 4px;
+  margin-bottom: 8px;
+  font-size: 8.5px;
+  align-items: center;
+}
+
+.rs-key-group {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 3px;
+}
+
+.rs-key-group + .rs-key-group {
+  border-left: 1px solid #cbd5e1;
+  padding-left: 8px;
+}
+
+.rs-key-title {
+  font-weight: 800;
+  color: #0f5c73;
+  font-size: 8.5px;
+  letter-spacing: 0.3px;
+  margin-right: 2px;
+  text-transform: uppercase;
+}
+
+.rs-k-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  background: #ffffff;
+  border: 1px solid #cbd5e1;
+  border-radius: 999px;
+  padding: 1px 5px;
+  color: #334155;
+  white-space: nowrap;
+  line-height: 1.25;
+}
+
+.rs-k-pill b {
+  font-weight: 800;
+}
+
+.rs-k-pill.rs-g-a b { color: #15803d; }
+.rs-k-pill.rs-g-c b { color: #0f5c73; }
+.rs-k-pill.rs-g-p b { color: #b45309; }
+.rs-k-pill.rs-g-f b { color: #b91c1c; }
+
+.rs-footer-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  margin-top: 6px;
+}
+
+.rs-remark-card {
+  border: 1px solid #94a3b8;
+  padding: 7px 10px;
+  border-radius: 3px;
+}
+
+.rs-remark-card .rs-r-label {
+  font-weight: 700;
+  color: #0f5c73;
+  font-size: 10px;
+  margin-bottom: 4px;
+}
+
+.rs-remark-card .rs-r-line {
+  border-bottom: 1px dotted #475569;
+  min-height: 18px;
+  margin-bottom: 8px;
+  overflow-wrap: anywhere;
+}
+
+.rs-sig-row {
+  display: flex;
+  justify-content: space-between;
+  font-size: 9.5px;
+  color: #475569;
+}
+
+.rs-bottom-bar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  margin-top: 10px;
+  padding-top: 7px;
+  border-top: 2px solid #0f5c73;
+  font-size: 10.5px;
+  font-weight: 700;
+  color: #0f5c73;
+}
+
+.rs-stamp-box {
+  border: 1px dashed #64748b;
+  padding: 4px 16px;
+  font-size: 9.5px;
+  color: #64748b;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.rs-empty-row td {
+  height: 17px;
+}
+
+@media print {
+  .rs-sheet {
+    width: 100% !important;
+    max-width: none !important;
+    border-radius: 0 !important;
+    box-shadow: none !important;
+  }
+
+  .rs-sheet,
+  .rs-sheet * {
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+
+  .rs-sheet tr {
+    break-inside: avoid;
+  }
+}

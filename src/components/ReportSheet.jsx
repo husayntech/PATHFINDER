@@ -1,6 +1,24 @@
 import { Printer } from 'lucide-react'
-import Crest from './Crest'
 import { SCHOOL } from '../data/site'
+import { gradeFor } from '../lib/grades'
+import '../styles/report-sheet.css'
+
+const SCHOOL_PHONES = '08054508624, 08032096267, 08060391189'
+
+const BEHAVIOUR_SKILLS = [
+  'Punctuality',
+  'Attentiveness',
+  'Neatness',
+  'Reliability & Honesty',
+  'Sense of Responsibility',
+  'Politeness',
+  'Perseverance',
+  'Relationship with others',
+  'Relationship with staff',
+  'Self Control',
+]
+
+const PRACTICAL_SKILLS = ['Handwriting', 'Fluency', 'Games & Sports', 'Drawing & Painting']
 
 function ordinal(value) {
   const number = Number(value)
@@ -14,15 +32,36 @@ function ordinal(value) {
   return `${number}th`
 }
 
+function SkillRows({ items }) {
+  return items.map((label) => (
+    <tr key={label} className="rs-empty-row">
+      <td className="rs-subj">{label}</td>
+      <td />
+      <td />
+      <td />
+      <td />
+      <td />
+    </tr>
+  ))
+}
+
 export default function ReportSheet({ student, result, actions = true }) {
   const subjects = Array.isArray(result?.subjects) ? result.subjects : []
-  const totalScore = subjects.reduce((sum, row) => sum + (Number(row.total) || 0), 0)
+  const rows = subjects.map((row) => {
+    const total = Number(row.total) || (Number(row.ca) || 0) + (Number(row.exam) || 0)
+    return { ...row, total, grade: gradeFor(total).grade }
+  })
+  const totalScore = rows.reduce((sum, row) => sum + (Number(row.total) || 0), 0)
   const average =
     result?.average ??
-    (subjects.length ? Math.round((totalScore / subjects.length) * 10) / 10 : 0)
+    (rows.length ? Math.round((totalScore / rows.length) * 10) / 10 : 0)
+  const passed = rows.filter((row) => Number(row.total) >= 40).length
+  const failed = rows.length - passed
+  const termLabel = result?.term ? String(result.term).toUpperCase() : 'TERM'
+  const classId = result?.class_id ?? student?.classId ?? '—'
 
   return (
-    <div className="report-wrap">
+    <div className="report-sheet">
       {actions && (
         <div className="no-print mb-4 flex flex-wrap items-center justify-between gap-3">
           <p className="text-[12px] text-white/55">
@@ -35,131 +74,201 @@ export default function ReportSheet({ student, result, actions = true }) {
         </div>
       )}
 
-      <article className="report-sheet mx-auto w-full max-w-[820px] rounded-2xl bg-white p-6 text-slate-900 shadow-premium sm:p-10">
-        <header className="flex items-center gap-4 border-b-2 border-[#1A117A] pb-5 sm:gap-6">
-          <Crest className="h-16 w-16 shrink-0 sm:h-20 sm:w-20" />
-          <div className="min-w-0 flex-1">
-            <h1 className="font-display text-xl font-bold uppercase tracking-[0.04em] text-[#1A117A] sm:text-2xl">
-              {SCHOOL.name}
-            </h1>
-            <p className="mt-1 text-[11.5px] leading-snug text-slate-600 sm:text-[12.5px]">
-              {SCHOOL.address}
-            </p>
-            <p className="mt-0.5 text-[11px] text-slate-500">
-              {SCHOOL.location} · Student Terminal Report
-            </p>
-          </div>
-          <div className="hidden text-right sm:block">
-            <p className="text-[9.5px] font-bold uppercase tracking-[0.18em] text-[#2373AC]">
-              Report Sheet
-            </p>
-            <p className="mt-1 text-[11px] font-semibold text-slate-700">{result?.session ?? '—'}</p>
-            <p className="text-[11px] text-slate-500">{result?.term ?? '—'}</p>
-          </div>
-        </header>
+      <article className="rs-sheet">
+        <img className="rs-watermark" src="/images/school-logo.png" alt="" aria-hidden="true" />
 
-        <section className="mt-5 grid gap-3 rounded-xl border border-slate-200 bg-slate-50 p-4 text-[12px] sm:grid-cols-3">
-          <div>
-            <p className="report-label">Student name</p>
-            <p className="font-semibold text-slate-900">{student?.fullName ?? '—'}</p>
-          </div>
-          <div>
-            <p className="report-label">Admission number</p>
-            <p className="font-mono font-semibold text-slate-900">{student?.admissionNo ?? '—'}</p>
-          </div>
-          <div>
-            <p className="report-label">Class</p>
-            <p className="font-semibold text-slate-900">{result?.class_id ?? student?.classId ?? '—'}</p>
-          </div>
-          <div>
-            <p className="report-label">Session</p>
-            <p className="font-semibold text-slate-900">{result?.session ?? '—'}</p>
-          </div>
-          <div>
-            <p className="report-label">Term</p>
-            <p className="font-semibold text-slate-900">{result?.term ?? '—'}</p>
-          </div>
-          <div>
-            <p className="report-label">Gender</p>
-            <p className="font-semibold text-slate-900">{student?.gender ?? '—'}</p>
-          </div>
-        </section>
+        <div className="rs-content">
+          <header className="rs-header">
+            <div className="rs-logo-box">
+              <img src="/images/school-logo.png" alt={`${SCHOOL.name} logo`} />
+            </div>
+            <div className="rs-school-meta">
+              <div className="rs-school-name">{SCHOOL.name}</div>
+              <div className="rs-school-motto">Motto: Illuminating The World</div>
+              <div className="rs-school-address">{SCHOOL.address}</div>
+              <div className="rs-school-tel">Tel: {SCHOOL_PHONES}</div>
+            </div>
+            <div className="rs-photo-box" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" strokeWidth="1.6" stroke="currentColor">
+                <circle cx="12" cy="8" r="4" />
+                <path d="M4 20c0-4 3.6-6 8-6s8 2 8 6" />
+              </svg>
+              STUDENT
+              <br />
+              PHOTO
+            </div>
+          </header>
 
-        <div className="mt-5 overflow-x-auto">
-          <table className="w-full border-collapse text-[11.5px] sm:text-[12.5px]">
-            <thead>
-              <tr className="bg-[#1A117A] text-white">
-                <th className="px-2 py-2 text-left font-semibold sm:px-3">Subject</th>
-                <th className="px-2 py-2 text-center font-semibold">CA<br /><span className="text-[9.5px] font-normal opacity-80">40</span></th>
-                <th className="px-2 py-2 text-center font-semibold">Exam<br /><span className="text-[9.5px] font-normal opacity-80">60</span></th>
-                <th className="px-2 py-2 text-center font-semibold">Total<br /><span className="text-[9.5px] font-normal opacity-80">100</span></th>
-                <th className="px-2 py-2 text-center font-semibold">Grade</th>
-                <th className="px-2 py-2 text-left font-semibold sm:px-3">Remark</th>
-              </tr>
-            </thead>
-            <tbody>
-              {subjects.length === 0 && (
-                <tr>
-                  <td colSpan={6} className="px-3 py-8 text-center text-slate-500">
-                    No subject scores were recorded for this term.
-                  </td>
-                </tr>
-              )}
-              {subjects.map((row, index) => (
-                <tr key={`${row.subject}-${index}`} className={index % 2 ? 'bg-slate-50' : 'bg-white'}>
-                  <td className="border-b border-slate-200 px-2 py-2 font-medium sm:px-3">{row.subject}</td>
-                  <td className="border-b border-slate-200 px-2 py-2 text-center">{row.ca ?? '—'}</td>
-                  <td className="border-b border-slate-200 px-2 py-2 text-center">{row.exam ?? '—'}</td>
-                  <td className="border-b border-slate-200 px-2 py-2 text-center font-bold">{row.total ?? '—'}</td>
-                  <td className="border-b border-slate-200 px-2 py-2 text-center font-bold">{row.grade ?? '—'}</td>
-                  <td className="border-b border-slate-200 px-2 py-2 sm:px-3">{row.remark ?? '—'}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
+          <div className="rs-banner">
+            {termLabel} REPORT SHEET — {result?.session ?? 'SESSION'} SESSION
+          </div>
+
+          <section className="rs-info">
+            {[
+              ['Name of Student:', student?.fullName ?? '—'],
+              ['Sex:', student?.gender ?? '—'],
+              ['Class:', classId],
+              ['No. in Class:', result?.total_students ?? ''],
+              ['Time Present:', result?.time_present ?? ''],
+              ['Time Absent:', result?.time_absent ?? ''],
+              ['Percentage:', `${average}%`],
+              ['Position:', result?.position ? ordinal(result.position) : ''],
+              ['Session:', result?.session ?? '—'],
+            ].map(([label, value]) => (
+              <div className="rs-info-field" key={label}>
+                <label>{label}</label>
+                <span className="rs-line">{value}</span>
+              </div>
+            ))}
+          </section>
+
+          <div className="rs-main">
+            <div>
+              <table>
+                <thead>
+                  <tr>
+                    <th style={{ width: '28%', textAlign: 'left', paddingLeft: 6 }}>SUBJECTS</th>
+                    <th>CA<br />(40)</th>
+                    <th>EXAM<br />(60)</th>
+                    <th>TOTAL<br />(100)</th>
+                    <th>CLASS<br />HIGHEST<br />(100)</th>
+                    <th>CLASS<br />LOWEST<br />(100)</th>
+                    <th>CLASS<br />AVG<br />(100)</th>
+                    <th>GRADE</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {rows.length === 0 && (
+                    <tr>
+                      <td colSpan={8} style={{ padding: '14px 6px', color: '#64748b' }}>
+                        No subject scores were recorded for this term.
+                      </td>
+                    </tr>
+                  )}
+                  {rows.map((row, index) => (
+                    <tr key={`${row.subject}-${index}`}>
+                      <td className="rs-subj">{row.subject}</td>
+                      <td>{row.ca ?? ''}</td>
+                      <td>{row.exam ?? ''}</td>
+                      <td>{row.total ?? ''}</td>
+                      <td>{row.class_highest ?? row.classHighest ?? ''}</td>
+                      <td>{row.class_lowest ?? row.classLowest ?? ''}</td>
+                      <td>{row.class_average ?? row.classAverage ?? ''}</td>
+                      <td>{row.grade}</td>
+                    </tr>
+                  ))}
+                  <tr className="rs-total-row">
+                    <td className="rs-subj">Total</td>
+                    <td>{rows.reduce((sum, row) => sum + (Number(row.ca) || 0), 0)}</td>
+                    <td>{rows.reduce((sum, row) => sum + (Number(row.exam) || 0), 0)}</td>
+                    <td>{totalScore}</td>
+                    <td colSpan={4} />
+                  </tr>
+                </tbody>
+              </table>
+
+              <table style={{ marginTop: 6 }}>
+                <tbody>
+                  <tr>
+                    <td className="rs-subj" style={{ width: '45%' }}>TOTAL NUMBER OF SUBJECTS OFFERED:</td>
+                    <td style={{ width: '15%' }}>{rows.length}</td>
+                    <td className="rs-subj" style={{ width: '28%' }}>SUBJECTS PASSED:</td>
+                    <td>{passed}</td>
+                  </tr>
+                  <tr>
+                    <td className="rs-subj">TOTAL SUBJECTS FAILED:</td>
+                    <td>{failed}</td>
+                    <td className="rs-subj">OVERALL GRADE:</td>
+                    <td>{gradeFor(average).grade}</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+
+            <div>
+              <table>
+                <thead>
+                  <tr>
+                    <th style={{ textAlign: 'left', paddingLeft: 6 }}>SKILLS &amp; BEHAVIOUR</th>
+                    <th>5</th>
+                    <th>4</th>
+                    <th>3</th>
+                    <th>2</th>
+                    <th>1</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr className="rs-subhead"><td colSpan={6}>BEHAVIOUR</td></tr>
+                  <SkillRows items={BEHAVIOUR_SKILLS} />
+                  <tr className="rs-subhead"><td colSpan={6}>SKILLS</td></tr>
+                  <SkillRows items={PRACTICAL_SKILLS} />
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <div className="rs-note-line">
+            <strong>NOTE:</strong> ICT (Information and Communication Technology), PVS
+            (Pre-Vocational Studies), PHE (Physical and Health Education)
+          </div>
+
+          <div className="rs-summary-row">
+            <div className="rs-summary-box">
+              <div className="rs-summary-title">Performance Summary — Cognitive (Academic)</div>
+              <div className="rs-summary-val">{rows.length ? `${average}%` : ''}</div>
+            </div>
+            <div className="rs-summary-box">
+              <div className="rs-summary-title">Affective (Behavioural)</div>
+              <div className="rs-summary-val" />
+            </div>
+            <div className="rs-summary-box">
+              <div className="rs-summary-title">Psychomotive (Skills)</div>
+              <div className="rs-summary-val" />
+            </div>
+          </div>
+
+          <div className="rs-keys-box">
+            <div className="rs-key-group">
+              <span className="rs-key-title">Academics:</span>
+              <span className="rs-k-pill rs-g-a"><b>A</b> Exc 70–100</span>
+              <span className="rs-k-pill rs-g-c"><b>C</b> Credit 50–69</span>
+              <span className="rs-k-pill rs-g-p"><b>P</b> Pass 40–49</span>
+              <span className="rs-k-pill rs-g-f"><b>F</b> Fail 0–39</span>
+            </div>
+            <div className="rs-key-group">
+              <span className="rs-key-title">Skills &amp; Behaviour:</span>
+              <span className="rs-k-pill rs-g-a"><b>5</b> Exc</span>
+              <span className="rs-k-pill rs-g-c"><b>4</b> Good</span>
+              <span className="rs-k-pill rs-g-p"><b>3</b> Fairly Good</span>
+              <span className="rs-k-pill rs-g-f"><b>2</b> Poor</span>
+              <span className="rs-k-pill rs-g-f"><b>1</b> V.Poor</span>
+            </div>
+          </div>
+
+          <div className="rs-footer-grid">
+            <div className="rs-remark-card">
+              <div className="rs-r-label">Class Teacher’s Remark:</div>
+              <div className="rs-r-line">{result?.teacher_comment || ''}</div>
+              <div className="rs-sig-row">
+                <span>Signature: ______________________</span>
+                <span>Date: ____________</span>
+              </div>
+            </div>
+            <div className="rs-remark-card">
+              <div className="rs-r-label">Principal’s Remark:</div>
+              <div className="rs-r-line">{result?.principal_comment || ''}</div>
+              <div className="rs-sig-row">
+                <span>Signature: ______________________</span>
+                <span>Date: ____________</span>
+              </div>
+            </div>
+          </div>
+
+          <div className="rs-bottom-bar">
+            <span>NEXT TERM BEGINS: ____________________</span>
+            <span className="rs-stamp-box">OFFICIAL SCHOOL STAMP</span>
+          </div>
         </div>
-
-        <section className="mt-4 grid gap-3 sm:grid-cols-4">
-          {[
-            ['Subjects', subjects.length],
-            ['Total score', totalScore],
-            ['Average', `${average}%`],
-            ['Position', `${ordinal(result?.position)} of ${result?.total_students ?? '—'}`],
-          ].map(([label, value]) => (
-            <div key={label} className="rounded-xl border border-slate-200 px-3 py-2.5">
-              <p className="report-label">{label}</p>
-              <p className="text-[14px] font-bold text-[#1A117A]">{value}</p>
-            </div>
-          ))}
-        </section>
-
-        <section className="mt-5 space-y-3 text-[12px]">
-          <div className="rounded-xl border border-slate-200 p-3">
-            <p className="report-label">Class teacher’s comment</p>
-            <p className="mt-1 leading-relaxed text-slate-700">
-              {result?.teacher_comment || '—'}
-            </p>
-            <div className="mt-5 flex items-end justify-between gap-4 text-[10.5px] text-slate-500">
-              <span>Class teacher’s signature</span>
-              <span className="w-32 border-b border-slate-400" />
-            </div>
-          </div>
-          <div className="rounded-xl border border-slate-200 p-3">
-            <p className="report-label">Principal’s comment</p>
-            <p className="mt-1 leading-relaxed text-slate-700">
-              {result?.principal_comment || '—'}
-            </p>
-            <div className="mt-5 flex items-end justify-between gap-4 text-[10.5px] text-slate-500">
-              <span>Principal’s signature</span>
-              <span className="w-32 border-b border-slate-400" />
-            </div>
-          </div>
-        </section>
-
-        <footer className="mt-4 flex flex-wrap items-center justify-between gap-2 border-t border-slate-200 pt-3 text-[9.5px] text-slate-500">
-          <span>This report is issued by {SCHOOL.name}.</span>
-          <span>Printed {new Date().toLocaleDateString('en-GB')}</span>
-        </footer>
       </article>
     </div>
   )

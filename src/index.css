@@ -198,15 +198,6 @@
     main {
       padding-top: 0 !important;
     }
-
-    main,
-    main * {
-      color: #111111 !important;
-    }
-
-    main * {
-      background-color: transparent !important;
-    }
   }
 
   .report-label {
@@ -252,32 +243,26 @@
     display: none !important;
   }
 
-  .report-sheet {
-    max-width: none !important;
-    width: 100% !important;
-    border-radius: 0 !important;
-    box-shadow: none !important;
-    padding: 0 !important;
+  /* Print the report sheet only, without the surrounding page. */
+  body * {
+    visibility: hidden;
   }
 
   .report-sheet,
   .report-sheet * {
-    color: #111111 !important;
-    background-color: #ffffff !important;
-    box-shadow: none !important;
+    visibility: visible;
   }
 
-  .report-sheet thead tr,
-  .report-sheet thead tr * {
-    background-color: #1a117a !important;
-    color: #ffffff !important;
-  }
-
-  .report-sheet table {
-    page-break-inside: auto;
+  .report-sheet {
+    position: absolute;
+    inset: 0 auto auto 0;
+    width: 100% !important;
+    max-width: none !important;
+    margin: 0 !important;
+    padding: 0 !important;
   }
 
   .report-sheet tr {
-    page-break-inside: avoid;
+    break-inside: avoid;
   }
 }
