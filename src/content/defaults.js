@@ -131,4 +131,22 @@ export const DEFAULTS = {
       alt: 'A Pathfinders student in uniform holding a book on campus',
     },
   },
+  'admissions.headboy.image': {
+    kind: 'image',
+    section: 'Admissions · Head Students',
+    label: 'Head Boy portrait',
+    default: {
+      src: '/images/head-boy.jpg',
+      alt: 'The Pathfinders Islamic College head boy in school uniform on campus',
+    },
+  },
+  'admissions.headgirl.image': {
+    kind: 'image',
+    section: 'Admissions · Head Students',
+    label: 'Head Girl portrait',
+    default: {
+      src: '/images/head-girl.jpg',
+      alt: 'The Pathfinders Islamic College head girl in school uniform on campus',
+    },
+  },
 }
