@@ -13,7 +13,7 @@ export default function ClassDetail() {
   usePageMeta(
     schoolClass ? `${schoolClass.name} Class Page` : 'Class Page',
     schoolClass
-      ? `${schoolClass.name} subjects, study resources and CBT practice quizzes at Pathfinders Islamic College.`
+      ? `${schoolClass.name} subjects, study resources and CBT practice quizzes at Pathfinders Islamic Model Schools.`
       : 'Class page'
   )
 

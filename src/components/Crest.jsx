@@ -3,7 +3,7 @@ export default function Crest({ className = 'h-12 w-12', glow = false }) {
     <span
       className={`relative inline-flex shrink-0 items-center justify-center overflow-hidden rounded-full bg-white ring-1 ring-academic-200/60 ${glow ? 'crest-glow' : ''} ${className}`}
       role="img"
-      aria-label="Pathfinders Islamic College crest"
+      aria-label="Pathfinders Islamic Model Schools crest"
     >
       <img
         src="/images/school-logo.png"

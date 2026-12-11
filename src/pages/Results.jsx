@@ -11,7 +11,7 @@ import { TERMS, sessionOptions } from '../lib/grades'
 export default function Results() {
   usePageMeta(
     'Check Term Results',
-    'Look up Pathfinders Islamic College term results with a student admission number and print an official report sheet.'
+    'Look up Pathfinders Islamic Model Schools term results with a student admission number and print an official report sheet.'
   )
 
   const sessions = sessionOptions()

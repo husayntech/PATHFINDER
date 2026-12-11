@@ -118,7 +118,7 @@ function FormSection({ number, title, description, children }) {
 export default function Apply() {
   usePageMeta(
     'Apply for Admission',
-    'Complete the online admission application for Pathfinders Islamic College, Ilorin. Applications are open for JSS 1–2 and SSS 1–2.'
+    'Complete the online admission application for Pathfinders Islamic Model Schools, Ilorin. Applications are open for JSS 1–2 and SSS 1–2.'
   )
 
   const [values, setValues] = useState(initialForm)
@@ -327,7 +327,7 @@ export default function Apply() {
                     <div>
                       <h1 className="text-[1.35rem] leading-tight">Application Form</h1>
                       <p className="mt-1 text-[12px] text-slate-400">
-                        Pathfinders Islamic College · {SCHOOL.location}
+                        Pathfinders Islamic Model Schools · {SCHOOL.location}
                       </p>
                     </div>
                   </div>

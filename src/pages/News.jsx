@@ -11,7 +11,7 @@ const categories = ['All', ...Array.from(new Set(NEWS.map((item) => item.categor
 export default function News() {
   usePageMeta(
     'News & Events',
-    'News, announcements and updates from Pathfinders Islamic College, Ilorin.'
+    'News, announcements and updates from Pathfinders Islamic Model Schools, Ilorin.'
   )
   const [category, setCategory] = useState('All')
 

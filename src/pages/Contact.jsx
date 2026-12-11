@@ -23,7 +23,7 @@ import {
 export default function Contact() {
   usePageMeta(
     'Contact Us',
-    'Contact Pathfinders Islamic College, Ilorin — address, telephone, admissions line, school hours and directions.'
+    'Contact Pathfinders Islamic Model Schools, Ilorin — address, telephone, admissions line, school hours and directions.'
   )
 
   const cards = [
@@ -97,7 +97,7 @@ export default function Contact() {
               <SectionHeading
                 eyebrow="Visit Us"
                 title="Find the school in Ilorin"
-                text="Pathfinders Islamic College is located off Unity Road, behind Gomola Complex, in Ilorin, Kwara State."
+                text="Pathfinders Islamic Model Schools is located off Unity Road, behind Gomola Complex, in Ilorin, Kwara State."
               />
 
               <div className="mt-8 space-y-5">
@@ -157,7 +157,7 @@ export default function Contact() {
             <Reveal delay={100}>
               <div className="relative overflow-hidden rounded-[28px] shadow-premium ring-1 ring-white/10">
                 <iframe
-                  title="Google Map showing the location of Pathfinders Islamic College, Ilorin"
+                  title="Google Map showing the location of Pathfinders Islamic Model Schools, Ilorin"
                   src={MAP_EMBED_SRC}
                   className="h-[380px] w-full border-0 sm:h-[460px]"
                   loading="lazy"
@@ -167,7 +167,7 @@ export default function Contact() {
                 <div className="pointer-events-none absolute inset-x-0 bottom-0 flex items-center justify-between gap-3 bg-gradient-to-t from-royal-900/80 to-transparent p-5">
                   <div className="pointer-events-auto">
                     <p className="text-[10px] font-bold uppercase tracking-[0.16em] text-academic-200">
-                      Pathfinders Islamic College
+                      Pathfinders Islamic Model Schools
                     </p>
                     <p className="mt-0.5 text-[12px] text-white/75">Ilorin, Kwara State</p>
                   </div>

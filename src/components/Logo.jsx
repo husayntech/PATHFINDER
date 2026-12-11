@@ -7,7 +7,7 @@ export default function Logo({ light = false, compact = false, onClick }) {
       to="/"
       onClick={onClick}
       className="group flex shrink-0 items-center gap-3"
-      aria-label="Pathfinders Islamic College — home"
+      aria-label="Pathfinders Islamic Model Schools — home"
     >
       <Crest className={compact ? 'h-11 w-11' : 'h-12 w-12 sm:h-14 sm:w-14'} />
       <span className="flex flex-col leading-none">

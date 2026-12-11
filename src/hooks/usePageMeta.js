@@ -1,6 +1,6 @@
 import { useEffect } from 'react'
 
-const BASE = 'Pathfinders Islamic College, Ilorin'
+const BASE = 'Pathfinders Islamic Model Schools, Ilorin'
 
 export default function usePageMeta(title, description) {
   useEffect(() => {

@@ -43,7 +43,7 @@ const pillars = [
 export default function About() {
   usePageMeta(
     'About Us',
-    'Discover Pathfinders Islamic College, Ilorin — a secondary school combining quality conventional education with authentic Islamic upbringing.'
+    'Discover Pathfinders Islamic Model Schools, Ilorin — a secondary school combining quality conventional education with authentic Islamic upbringing.'
   )
 
   return (
@@ -66,7 +66,7 @@ export default function About() {
               />
               <div className="prose-school mt-6 space-y-5">
                 <p>
-                  Pathfinders Islamic College is a secondary school in Ilorin, Kwara State,
+                  Pathfinders Islamic Model Schools is a group of schools in Ilorin, Kwara State,
                   bringing together quality conventional education and sound Islamic
                   upbringing within a single learning community.
                 </p>

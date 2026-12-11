@@ -158,7 +158,7 @@ export default function Footer() {
 
         <div className="flex flex-col gap-3 border-t border-white/10 py-7 text-[11.5px] text-white/40 sm:flex-row sm:items-center sm:justify-between">
           <p>
-            © {year} Pathfinders Islamic College, Ilorin. All rights reserved.
+            © {year} Pathfinders Islamic Model Schools, Ilorin. All rights reserved.
           </p>
           <p className="tracking-wide">Building Knowledge. Nurturing Faith. Shaping Tomorrow.</p>
         </div>

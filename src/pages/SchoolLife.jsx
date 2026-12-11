@@ -29,7 +29,7 @@ const lifeAreas = [
 export default function SchoolLife() {
   usePageMeta(
     'School Life & Gallery',
-    'A glimpse of daily life at Pathfinders Islamic College, Ilorin — classroom learning, Islamic education, school events and campus life.'
+    'A glimpse of daily life at Pathfinders Islamic Model Schools, Ilorin — classroom learning, Islamic education, school events and campus life.'
   )
 
   return (

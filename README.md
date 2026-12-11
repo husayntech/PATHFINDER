@@ -1,6 +1,6 @@
-# Pathfinders Islamic College — Website
+# Pathfinders Islamic Model Schools — Website
 
-The public-facing website for **Pathfinders Islamic College**, Ilorin, Kwara State, Nigeria.
+The public-facing website for **Pathfinders Islamic Model Schools**, Ilorin, Kwara State, Nigeria.
 
 > _Building Knowledge. Nurturing Faith. Shaping Tomorrow._
 

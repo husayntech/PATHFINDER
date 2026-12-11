@@ -32,7 +32,7 @@ export const DEFAULTS = {
     label: 'Hero description',
     default: {
       value:
-        'At Pathfinders Islamic College, we believe education should develop both the mind and character. We combine quality conventional education with sound Islamic upbringing to nurture knowledgeable, disciplined and responsible individuals prepared for the future.',
+        'At Pathfinders Islamic Model Schools, we believe education should develop both the mind and character. We combine quality conventional education with sound Islamic upbringing to nurture knowledgeable, disciplined and responsible individuals prepared for the future.',
     },
   },
   'home.hero.image': {
@@ -41,7 +41,7 @@ export const DEFAULTS = {
     label: 'Hero image',
     default: {
       src: '/images/school-logo.png',
-      alt: 'The Pathfinders Islamic College crest',
+      alt: 'The Pathfinders Islamic Model Schools crest',
     },
   },
   'home.about.eyebrow': {
@@ -62,7 +62,7 @@ export const DEFAULTS = {
     label: 'About introduction',
     default: {
       value:
-        'Pathfinders Islamic College is a secondary school in Ilorin, Kwara State, bringing together quality conventional education and sound Islamic upbringing within one learning community.',
+        'Pathfinders Islamic Model Schools is a group of schools in Ilorin, Kwara State, bringing together quality conventional education and sound Islamic upbringing within one learning community.',
     },
   },
   'home.about.body': {
@@ -80,7 +80,7 @@ export const DEFAULTS = {
     label: 'About photograph',
     default: {
       src: '/images/about.jpg',
-      alt: 'The Pathfinders Islamic College campus courtyard with trees and covered walkways',
+      alt: 'The Pathfinders Islamic Model Schools campus courtyard with trees and covered walkways',
     },
   },
   'home.about.imageSmall': {
@@ -113,7 +113,7 @@ export const DEFAULTS = {
     label: 'Admissions description',
     default: {
       value:
-        'Begin your child’s educational journey with Pathfinders Islamic College. We welcome parents and guardians seeking quality secondary education combined with Islamic upbringing.',
+        'Begin your child’s educational journey with Pathfinders Islamic Model Schools. We welcome parents and guardians seeking quality secondary education combined with Islamic upbringing.',
     },
   },
   'home.admissions.headboy.image': {
@@ -122,7 +122,7 @@ export const DEFAULTS = {
     label: 'Head Boy portrait',
     default: {
       src: '/images/head-boy.jpg',
-      alt: 'The Pathfinders Islamic College head boy in school uniform on campus',
+      alt: 'The Pathfinders Islamic Model Schools head boy in school uniform on campus',
     },
   },
   'home.admissions.headgirl.image': {
@@ -131,7 +131,7 @@ export const DEFAULTS = {
     label: 'Head Girl portrait',
     default: {
       src: '/images/head-girl.jpg',
-      alt: 'The Pathfinders Islamic College head girl in school uniform on campus',
+      alt: 'The Pathfinders Islamic Model Schools head girl in school uniform on campus',
     },
   },
   'news.admissions-what-parents-should-know.image': {

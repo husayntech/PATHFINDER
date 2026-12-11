@@ -24,7 +24,7 @@ import {
 export default function Admissions() {
   usePageMeta(
     'Admissions',
-    'Admissions at Pathfinders Islamic College, Ilorin. Apply online for JSS 1–2 and SSS 1–2. Submitting an application does not automatically mean admission is granted.'
+    'Admissions at Pathfinders Islamic Model Schools, Ilorin. Apply online for JSS 1–2 and SSS 1–2. Submitting an application does not automatically mean admission is granted.'
   )
 
   return (
@@ -33,7 +33,7 @@ export default function Admissions() {
         breadcrumb="Admissions"
         eyebrow="Admissions"
         title="Give Your Child a Foundation for Knowledge, Faith and Excellence."
-        text="Begin your child’s educational journey with Pathfinders Islamic College. We welcome parents and guardians seeking quality secondary education combined with Islamic upbringing."
+        text="Begin your child’s educational journey with Pathfinders Islamic Model Schools. We welcome parents and guardians seeking quality secondary education combined with Islamic upbringing."
       >
         <div className="flex flex-col gap-3 sm:flex-row">
           <Link to="/admissions/apply" className="btn-white">

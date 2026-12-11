@@ -38,7 +38,7 @@ function Shell({ children, wide = false }) {
             <Crest className="h-11 w-11" />
             <span>
               <span className="block font-display text-[15px] font-semibold text-white">
-                Pathfinders Islamic College
+                Pathfinders Islamic Model Schools
               </span>
               <span className="block text-[10.5px] font-bold uppercase tracking-[0.2em] text-academic-200">
                 Administration

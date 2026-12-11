@@ -36,7 +36,7 @@ const STATUS_META = {
 export default function ApplicationStatus() {
   usePageMeta(
     'Application Status',
-    'Check the status of a Pathfinders Islamic College admission application using the application reference number.'
+    'Check the status of a Pathfinders Islamic Model Schools admission application using the application reference number.'
   )
 
   const [reference, setReference] = useState('')

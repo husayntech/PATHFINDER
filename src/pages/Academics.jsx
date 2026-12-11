@@ -44,7 +44,7 @@ const approach = [
 export default function Academics() {
   usePageMeta(
     'Academic Programmes',
-    'Junior and senior secondary education at Pathfinders Islamic College, Ilorin — JSS 1–2 and SSS 1–2, taught alongside Islamic upbringing.'
+    'Junior and senior secondary education at Pathfinders Islamic Model Schools, Ilorin — JSS 1–2 and SSS 1–2, taught alongside Islamic upbringing.'
   )
 
   return (

@@ -1,4 +1,4 @@
--- Pathfinders Islamic College — school management schema
+-- Pathfinders Islamic Model Schools — school management schema
 -- Run once in the Supabase SQL editor, after supabase/schema.sql.
 -- Adds: online applications, students, term results, CBT quizzes and attempts.
 

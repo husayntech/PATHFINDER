@@ -1,4 +1,4 @@
--- Pathfinders Islamic College — content platform schema
+-- Pathfinders Islamic Model Schools — content platform schema
 -- Run this in the Supabase SQL editor (once) on a fresh project.
 
 create extension if not exists pgcrypto;

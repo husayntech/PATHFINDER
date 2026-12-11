@@ -187,7 +187,7 @@ function ProgressChart({ attempts }) {
 export default function Portal() {
   usePageMeta(
     'Student Portal',
-    'Pathfinders Islamic College student portal: view your profile, CBT quizzes, results and progress.'
+    'Pathfinders Islamic Model Schools student portal: view your profile, CBT quizzes, results and progress.'
   )
 
   const { session, role, signOut } = useContent()

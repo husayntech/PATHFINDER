@@ -1,5 +1,5 @@
 export const SCHOOL = {
-  name: 'Pathfinders Islamic College',
+  name: 'Pathfinders Islamic Model Schools',
   shortName: 'Pathfinders',
   tagline: 'Building Knowledge. Nurturing Faith. Shaping Tomorrow.',
   location: 'Ilorin, Kwara State',
@@ -23,7 +23,7 @@ export const ADMISSIONS_PHONE = {
 }
 
 export const WHATSAPP_MESSAGE =
-  'Assalamu alaikum. I would like to enquire about admission at Pathfinders Islamic College, Ilorin.'
+  'Assalamu alaikum. I would like to enquire about admission at Pathfinders Islamic Model Schools, Ilorin.'
 
 export const whatsappLink = (number = PHONE.whatsapp, message = WHATSAPP_MESSAGE) =>
   `https://wa.me/${number}?text=${encodeURIComponent(message)}`
