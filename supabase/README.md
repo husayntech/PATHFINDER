@@ -21,7 +21,13 @@ application status checker and student onboarding.
 Approving an application creates a confirmed Supabase Auth user and links it to the
 new student record. The temporary password is shown once in the admin dashboard.
 
-## 3. Create the administrator account
+## 3. Create the staff schema
+
+Run [`staff-schema.sql`](./staff-schema.sql) next. It creates `staff`,
+`class_subjects` and `teaching_assignments`, the tables behind the **Staff**,
+**Classes** and **Assignment** admin sections.
+
+## 4. Create the administrator account
 
 Dashboard → **Authentication** → **Users** → **Add user** → enter the school's
 email and a strong password (tick "Auto confirm user").
@@ -35,7 +41,7 @@ update public.profiles set role = 'admin' where email = 'admin@example.com';
 Every later sign-up starts as `viewer` and can do nothing. `editor` accounts
 can draft content; only `admin` can publish, delete or restore revisions.
 
-## 4. Add the keys to the site
+## 5. Add the keys to the site
 
 Dashboard → **Settings** → **API**:
 

@@ -108,6 +108,10 @@ The suite runs on Supabase and is defined in **`supabase/school-schema.sql`** (r
 `schema.sql`). It adds `applications`, `students`, `results`, `quizzes`, `quiz_questions`
 and `quiz_attempts`, with RLS policies and security-definer functions.
 
+**`supabase/staff-schema.sql`** adds `staff`, `class_subjects` and `teaching_assignments`,
+which power the **Staff**, **Classes** and **Assignment** sections of the admin dashboard.
+Class subject lists edited there replace the built-in curriculum on the public class pages.
+
 ### Admissions and onboarding
 
 - `/apply` validates the form and writes to `applications` through `submit_application()`.
@@ -187,5 +191,5 @@ src/
 3. Build command `npm run build`, output directory `dist`.
 4. Add `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY` in the Vercel project environment
    variables (Production + Preview).
-5. Run `supabase/schema.sql` and then `supabase/school-schema.sql` in the Supabase SQL editor.
+5. Run `supabase/schema.sql`, `supabase/school-schema.sql` and `supabase/staff-schema.sql` in the Supabase SQL editor.
 6. The included `vercel.json` rewrites client-side routes to `index.html`.

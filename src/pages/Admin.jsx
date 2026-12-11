@@ -3,6 +3,8 @@ import { Link, useNavigate } from 'react-router-dom'
 import {
   AlertTriangle,
   ArrowLeft,
+  BookOpen,
+  ClipboardCheck,
   ClipboardList,
   Eye,
   GraduationCap,
@@ -15,16 +17,23 @@ import {
   RotateCcw,
   Save,
   ShieldCheck,
+  Users,
 } from 'lucide-react'
 import Crest from '../components/Crest'
 import AdmissionsPanel from '../components/admin/AdmissionsPanel'
+import AssignmentsPanel from '../components/admin/AssignmentsPanel'
+import ClassesPanel from '../components/admin/ClassesPanel'
 import ResultsPanel from '../components/admin/ResultsPanel'
 import QuizzesPanel from '../components/admin/QuizzesPanel'
+import StaffPanel from '../components/admin/StaffPanel'
 import { useContent } from '../content/ContentProvider'
 
 const ADMIN_TABS = [
   { id: 'admissions', label: 'Admissions', icon: GraduationCap },
-  { id: 'results', label: 'Results', icon: ClipboardList },
+  { id: 'staff', label: 'Staff', icon: Users },
+  { id: 'classes', label: 'Classes', icon: BookOpen },
+  { id: 'assignments', label: 'Assignment', icon: ClipboardCheck },
+  { id: 'results', label: 'Resultsheet', icon: ClipboardList },
   { id: 'quizzes', label: 'CBT Quizzes', icon: ListChecks },
   { id: 'content', label: 'Website', icon: LayoutDashboard },
 ]
@@ -351,6 +360,9 @@ export default function Admin() {
         )}
 
         {tab === 'admissions' && <AdmissionsPanel />}
+        {tab === 'staff' && <StaffPanel />}
+        {tab === 'classes' && <ClassesPanel />}
+        {tab === 'assignments' && <AssignmentsPanel />}
         {tab === 'results' && <ResultsPanel />}
         {tab === 'quizzes' && <QuizzesPanel />}
           </div>

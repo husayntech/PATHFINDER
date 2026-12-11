@@ -236,6 +236,80 @@ export async function deleteQuizQuestion(id) {
   if (error) fail(error)
 }
 
+/* ------------------------------------------------------------ staff */
+
+export async function listStaff() {
+  const { data, error } = await client()
+    .from('staff')
+    .select('*')
+    .order('full_name')
+  if (error) fail(error)
+  return data ?? []
+}
+
+export async function addStaff(values) {
+  const { data, error } = await client().from('staff').insert(values).select().single()
+  if (error) fail(error)
+  return data
+}
+
+export async function deleteStaff(id) {
+  const { error } = await client().from('staff').delete().eq('id', id)
+  if (error) fail(error)
+}
+
+/* ------------------------------------------------------------ classes */
+
+export async function listClassSubjects() {
+  const { data, error } = await client()
+    .from('class_subjects')
+    .select('class_slug,subject')
+    .order('subject')
+  if (error) fail(error)
+  return data ?? []
+}
+
+export async function saveClassSubjects(classSlug, subjects) {
+  const { error: deleteError } = await client()
+    .from('class_subjects')
+    .delete()
+    .eq('class_slug', classSlug)
+  if (deleteError) fail(deleteError)
+
+  if (!subjects.length) return
+  const { error } = await client()
+    .from('class_subjects')
+    .insert(subjects.map((subject) => ({ class_slug: classSlug, subject })))
+  if (error) fail(error)
+}
+
+/* ------------------------------------------------------------ assignments */
+
+export async function listAssignments() {
+  const { data, error } = await client()
+    .from('teaching_assignments')
+    .select('id,staff_id,class_slug,subject,staff(full_name,role)')
+    .order('class_slug')
+    .order('subject')
+  if (error) fail(error)
+  return data ?? []
+}
+
+export async function addAssignment(values) {
+  const { data, error } = await client()
+    .from('teaching_assignments')
+    .insert(values)
+    .select('id,staff_id,class_slug,subject,staff(full_name,role)')
+    .single()
+  if (error) fail(error)
+  return data
+}
+
+export async function deleteAssignment(id) {
+  const { error } = await client().from('teaching_assignments').delete().eq('id', id)
+  if (error) fail(error)
+}
+
 /* ------------------------------------------------------------ admin admissions */
 
 export async function listApplications() {

@@ -5,7 +5,7 @@ import PageHero from '../components/PageHero'
 import Reveal from '../components/Reveal'
 import usePageMeta from '../hooks/usePageMeta'
 import { classById, STUDY_RESOURCES } from '../data/classes'
-import { listPublishedQuizzes } from '../lib/schoolApi'
+import { listClassSubjects, listPublishedQuizzes } from '../lib/schoolApi'
 
 export default function ClassDetail() {
   const { classId } = useParams()
@@ -20,6 +20,26 @@ export default function ClassDetail() {
   const [quizzes, setQuizzes] = useState([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
+  const [classSubjects, setClassSubjects] = useState(null)
+
+  useEffect(() => {
+    if (!schoolClass) return undefined
+    let active = true
+    listClassSubjects()
+      .then((rows) => {
+        if (!active) return
+        const subjects = rows
+          .filter((row) => row.class_slug === schoolClass.id)
+          .map((row) => row.subject)
+        setClassSubjects(subjects.length ? subjects : null)
+      })
+      .catch(() => {
+        if (active) setClassSubjects(null)
+      })
+    return () => {
+      active = false
+    }
+  }, [schoolClass])
 
   useEffect(() => {
     if (!schoolClass) return undefined
@@ -83,7 +103,7 @@ export default function ClassDetail() {
                   report sheet by the school.
                 </p>
                 <ul className="mt-5 flex flex-wrap gap-2">
-                  {schoolClass.subjects.map((subject) => (
+                  {(classSubjects ?? schoolClass.subjects).map((subject) => (
                     <li
                       key={subject}
                       className="rounded-full border border-white/10 bg-white/[0.05] px-3.5 py-1.5 text-[12px] font-medium text-white/80"
