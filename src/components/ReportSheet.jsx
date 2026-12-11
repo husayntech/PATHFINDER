@@ -59,6 +59,11 @@ export default function ReportSheet({ student, result, actions = true }) {
   const failed = rows.length - passed
   const termLabel = result?.term ? String(result.term).toUpperCase() : 'TERM'
   const classId = result?.class_id ?? student?.classId ?? '—'
+  const subjectNote = String(classId).startsWith('JSS')
+    ? classId === 'JSS 1'
+      ? 'ICT (Information and Communication Technology), PVS (Pre-Vocational Studies), PHE (Physical and Health Education)'
+      : 'BST (Basic Science & Technology), PVS (Pre-Vocational Studies)'
+    : null
 
   return (
     <div className="report-sheet">
@@ -207,10 +212,11 @@ export default function ReportSheet({ student, result, actions = true }) {
             </div>
           </div>
 
-          <div className="rs-note-line">
-            <strong>NOTE:</strong> ICT (Information and Communication Technology), PVS
-            (Pre-Vocational Studies), PHE (Physical and Health Education)
-          </div>
+          {subjectNote && (
+            <div className="rs-note-line">
+              <strong>NOTE:</strong> {subjectNote}
+            </div>
+          )}
 
           <div className="rs-summary-row">
             <div className="rs-summary-box">

@@ -8,7 +8,7 @@ import { CLASSES } from '../data/classes'
 export default function Classes() {
   usePageMeta(
     'Class Pages & CBT Practice',
-    'Explore Pathfinders Islamic Model Schools class pages with subjects, study resources and interactive CBT practice quizzes for JSS 1–2 and SSS 1–2.'
+    'Explore Pathfinders Islamic Model Schools class pages with subjects, study resources and interactive CBT practice quizzes for JSS 1–3 and SSS 1–2.'
   )
 
   return (

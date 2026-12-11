@@ -197,7 +197,7 @@ export default function Contact() {
               </p>
               <h2 className="mt-2 text-2xl sm:text-[1.8rem]">Ready to apply?</h2>
               <p className="mt-2 max-w-xl text-[13.5px] leading-relaxed text-slate-400">
-                Applications are open for JSS 1–2 and SSS 1–2. Complete the online application
+                Applications are open for JSS 1–3 and SSS 1–2. Complete the online application
                 form, or call the admissions line if you would prefer to speak with us first.
               </p>
             </div>

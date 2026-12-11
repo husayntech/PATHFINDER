@@ -49,7 +49,7 @@ export default function Home() {
 
   usePageMeta(
     'Building Knowledge, Nurturing Faith, Shaping Tomorrow',
-    'Pathfinders Islamic Model Schools, Ilorin — a secondary school combining quality conventional education with sound Islamic upbringing. Admissions into JSS 1–2 and SSS 1–2.'
+    'Pathfinders Islamic Model Schools, Ilorin — a secondary school combining quality conventional education with sound Islamic upbringing. Admissions into JSS 1–3 and SSS 1–2.'
   )
 
   return (
@@ -168,7 +168,7 @@ export default function Home() {
                   <GraduationCap size={20} />
                 </span>
                 <div>
-                  <p className="text-[13px] font-bold text-white">JSS 1 – 2 &amp; SSS 1 – 2</p>
+                  <p className="text-[13px] font-bold text-white">JSS 1 – 3 &amp; SSS 1 – 2</p>
                   <p className="mt-0.5 flex items-center gap-1.5 text-[10.5px] font-semibold uppercase tracking-wide text-academic-200">
                     <span className="h-1.5 w-1.5 rounded-full bg-academic" />
                     Admission applications open

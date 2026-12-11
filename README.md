@@ -63,7 +63,7 @@ Reusable classes such as `.btn-primary`, `.btn-outline`, `.field`, `.eyebrow` an
 | `/apply` (also `/admissions/apply`) | Online application form |
 | `/admissions/status` | Application status checker by reference number |
 | `/results` | Public result lookup and printable A4 report sheet |
-| `/classes` | Class pages for JSS 1–2 and SSS 1–2 |
+| `/classes` | Class pages for JSS 1–3 and SSS 1–2 |
 | `/classes/:classId` | Subjects, study guidance and CBT practice quizzes |
 | `/classes/:classId/quiz/:quizId` | Timed or self-paced CBT quiz with instant review |
 | `/portal` | Student portal: profile, quizzes, analytics and term results |
@@ -143,7 +143,7 @@ assigned to; the restrictions are enforced in Postgres, not just hidden in the U
 
 ### Class pages and CBT
 
-- `/classes` and `/classes/:classId` list the four classes offered (JSS 1–2, SSS 1–2),
+- `/classes` and `/classes/:classId` list the five classes offered (JSS 1–3, SSS 1–2),
   subjects, study guidance and published quizzes.
 - Admins create quizzes per class and add multiple-choice questions in **Dashboard → CBT
   Quizzes**, then publish them.

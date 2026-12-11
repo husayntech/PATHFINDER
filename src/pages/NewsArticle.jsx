@@ -99,7 +99,7 @@ export default function NewsArticle() {
                 </p>
                 <h2 className="mt-2 text-xl leading-snug">Applications are open</h2>
                 <p className="mt-2 text-[12.5px] leading-relaxed text-slate-400">
-                  JSS 1–2 and SSS 1–2. Begin your child’s application online.
+                  JSS 1–3 and SSS 1–2. Begin your child’s application online.
                 </p>
                 <Link to="/admissions/apply" className="btn-primary mt-5 w-full !px-4 !text-[12px]">
                   Apply for Admission

@@ -118,7 +118,7 @@ function FormSection({ number, title, description, children }) {
 export default function Apply() {
   usePageMeta(
     'Apply for Admission',
-    'Complete the online admission application for Pathfinders Islamic Model Schools, Ilorin. Applications are open for JSS 1–2 and SSS 1–2.'
+    'Complete the online admission application for Pathfinders Islamic Model Schools, Ilorin. Applications are open for JSS 1–3 and SSS 1–2.'
   )
 
   const [values, setValues] = useState(initialForm)
@@ -191,7 +191,7 @@ export default function Apply() {
         breadcrumb="Admissions"
         eyebrow="Online Application"
         title="Admission Application"
-        text="Complete the details below for admission into JSS 1–2 or SSS 1–2. Fields marked with an asterisk are required."
+        text="Complete the details below for admission into JSS 1–3 or SSS 1–2. Fields marked with an asterisk are required."
       >
         <Link
           to="/admissions"
@@ -646,7 +646,7 @@ export default function Apply() {
                   <div className="flex items-start gap-3 rounded-2xl border border-academic/15 bg-academic/[0.04] p-4">
                     <Info size={16} className="mt-0.5 shrink-0 text-academic-200" />
                     <p className="text-[11.5px] leading-relaxed text-slate-400">
-                      Applications are only for the classes currently offered: JSS 1–2 and
+                      Applications are only for the classes currently offered: JSS 1–3 and
                       SSS 1–2.
                     </p>
                   </div>

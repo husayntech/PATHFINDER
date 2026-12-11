@@ -5,7 +5,7 @@ import { whatsappLink } from '../data/site'
 export default function CTABand({
   eyebrow = 'Join Pathfinders',
   title = 'Ready to give your child a strong foundation?',
-  text = 'Admission applications are open for JSS 1–2 and SSS 1–2. Begin the process online, or speak with our admissions team directly.',
+  text = 'Admission applications are open for JSS 1–3 and SSS 1–2. Begin the process online, or speak with our admissions team directly.',
 }) {
   return (
     <section className="bg-royal-800 pb-20 sm:pb-24">

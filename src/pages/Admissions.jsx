@@ -24,7 +24,7 @@ import {
 export default function Admissions() {
   usePageMeta(
     'Admissions',
-    'Admissions at Pathfinders Islamic Model Schools, Ilorin. Apply online for JSS 1–2 and SSS 1–2. Submitting an application does not automatically mean admission is granted.'
+    'Admissions at Pathfinders Islamic Model Schools, Ilorin. Apply online for JSS 1–3 and SSS 1–2. Submitting an application does not automatically mean admission is granted.'
   )
 
   return (
@@ -55,7 +55,7 @@ export default function Admissions() {
               <SectionHeading
                 eyebrow="Admission Information"
                 title="Classes currently open for admission"
-                text="The school currently offers admission into Junior Secondary School (JSS 1–2) and Senior Secondary School (SSS 1–2)."
+                text="The school currently offers admission into Junior Secondary School (JSS 1–3) and Senior Secondary School (SSS 1–2)."
               />
 
               <div className="mt-8 space-y-4">

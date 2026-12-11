@@ -44,7 +44,7 @@ const approach = [
 export default function Academics() {
   usePageMeta(
     'Academic Programmes',
-    'Junior and senior secondary education at Pathfinders Islamic Model Schools, Ilorin — JSS 1–2 and SSS 1–2, taught alongside Islamic upbringing.'
+    'Junior and senior secondary education at Pathfinders Islamic Model Schools, Ilorin — JSS 1–3 and SSS 1–2, taught alongside Islamic upbringing.'
   )
 
   return (
@@ -218,7 +218,7 @@ export default function Academics() {
       <CTABand
         eyebrow="Admissions"
         title="Study where knowledge and faith grow together"
-        text="Applications are invited into JSS 1–2 and SSS 1–2. Complete the online form to begin the process."
+        text="Applications are invited into JSS 1–3 and SSS 1–2. Complete the online form to begin the process."
       />
     </>
   )
