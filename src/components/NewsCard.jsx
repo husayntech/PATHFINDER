@@ -1,14 +1,15 @@
 import { Link } from 'react-router-dom'
 import { ArrowRight, CalendarDays, Clock3 } from 'lucide-react'
+import { EditableImage } from '../content/Editable'
 
 export default function NewsCard({ item }) {
   return (
     <article className="group flex h-full flex-col overflow-hidden rounded-3xl bg-white/[0.04] shadow-card ring-1 ring-white/10 transition-all duration-300 hover:-translate-y-1.5 hover:shadow-premium">
       <Link to={`/news/${item.slug}`} className="relative block overflow-hidden">
         <div className="aspect-[16/10] w-full overflow-hidden bg-academic/15">
-          <img
-            src={item.image}
-            alt={item.imageAlt}
+          <EditableImage
+            id={`news.${item.slug}.image`}
+            fallback={{ src: item.image, alt: item.imageAlt }}
             loading="lazy"
             decoding="async"
             className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-105"

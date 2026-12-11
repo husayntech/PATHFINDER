@@ -47,12 +47,14 @@ export function Editable({ id, as: Tag = 'span', className = '', children, ...re
   )
 }
 
-export function EditableImage({ id, className = '', ...rest }) {
+export function EditableImage({ id, className = '', fallback, ...rest }) {
   const { editingActive, selected, select, getValue } = useContent()
   const value = getValue(id)
+  const src = value.src ?? fallback?.src
+  const alt = value.alt ?? fallback?.alt ?? ''
 
   if (!editingActive) {
-    return <img src={value.src} alt={value.alt ?? ''} className={className} {...rest} />
+    return <img src={src} alt={alt} className={className} {...rest} />
   }
 
   return (
@@ -74,7 +76,7 @@ export function EditableImage({ id, className = '', ...rest }) {
         }
       }}
     >
-      <img src={value.src} alt={value.alt ?? ''} className={className} {...rest} />
+      <img src={src} alt={alt} className={className} {...rest} />
       <span className="edit-image-tag">Edit image</span>
     </span>
   )

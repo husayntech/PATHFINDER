@@ -140,4 +140,40 @@ export const DEFAULTS = {
       alt: 'The Pathfinders Islamic College head girl in school uniform on campus',
     },
   },
+  'news.admissions-what-parents-should-know.image': {
+    kind: 'image',
+    section: 'News & Events · Cards',
+    label: 'Admissions article image',
+    default: {
+      src: '/images/student.jpg',
+      alt: 'A smiling student in uniform holding a book on the school campus',
+    },
+  },
+  'news.building-a-reading-culture.image': {
+    kind: 'image',
+    section: 'News & Events · Cards',
+    label: 'Reading culture article image',
+    default: {
+      src: '/images/library.jpg',
+      alt: 'Students reading quietly in the school library',
+    },
+  },
+  'news.character-first-moral-discipline.image': {
+    kind: 'image',
+    section: 'News & Events · Cards',
+    label: 'Moral discipline article image',
+    default: {
+      src: '/images/teachers.jpg',
+      alt: 'A teacher speaking with two students in a school corridor',
+    },
+  },
+  'news.preparing-for-a-new-academic-session.image': {
+    kind: 'image',
+    section: 'News & Events · Cards',
+    label: 'New academic session article image',
+    default: {
+      src: '/images/assembly.jpg',
+      alt: 'Students at a morning assembly in the school courtyard',
+    },
+  },
 }
