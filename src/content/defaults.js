@@ -122,27 +122,18 @@ export const DEFAULTS = {
         'Begin your child’s educational journey with Pathfinders Islamic College. We welcome parents and guardians seeking quality secondary education combined with Islamic upbringing.',
     },
   },
-  'home.admissions.image': {
+  'home.admissions.headboy.image': {
     kind: 'image',
     section: 'Home · Admissions',
-    label: 'Admissions photograph',
-    default: {
-      src: '/images/student.jpg',
-      alt: 'A Pathfinders student in uniform holding a book on campus',
-    },
-  },
-  'admissions.headboy.image': {
-    kind: 'image',
-    section: 'Admissions · Head Students',
     label: 'Head Boy portrait',
     default: {
       src: '/images/head-boy.jpg',
       alt: 'The Pathfinders Islamic College head boy in school uniform on campus',
     },
   },
-  'admissions.headgirl.image': {
+  'home.admissions.headgirl.image': {
     kind: 'image',
-    section: 'Admissions · Head Students',
+    section: 'Home · Admissions',
     label: 'Head Girl portrait',
     default: {
       src: '/images/head-girl.jpg',

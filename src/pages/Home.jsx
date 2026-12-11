@@ -529,19 +529,28 @@ export default function Home() {
                 </div>
               </div>
 
-              <div className="relative mx-auto w-full max-w-[300px] lg:ml-auto">
-                <div
-                  className="absolute -inset-2 rounded-t-[150px] rounded-b-[24px] border border-white/20"
-                  aria-hidden="true"
-                />
-                <div className="relative aspect-[3/3.7] overflow-hidden rounded-t-[140px] rounded-b-[20px]">
-                  <EditableImage
-                    id="home.admissions.image"
-                    loading="lazy"
-                    className="h-full w-full object-cover object-top"
-                  />
-                  <div className="absolute inset-0 bg-gradient-to-t from-royal/50 to-transparent" />
-                </div>
+              <div className="mx-auto grid w-full max-w-[380px] grid-cols-2 gap-4 lg:ml-auto">
+                {[
+                  { id: 'home.admissions.headboy.image', role: 'Head Boy' },
+                  { id: 'home.admissions.headgirl.image', role: 'Head Girl' },
+                ].map((student) => (
+                  <figure key={student.id} className="relative">
+                    <div className="relative aspect-[3/4] overflow-hidden rounded-t-[90px] rounded-b-[18px] ring-1 ring-white/20">
+                      <EditableImage
+                        id={student.id}
+                        loading="lazy"
+                        className="h-full w-full object-cover object-top"
+                      />
+                      <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-royal/50 to-transparent" />
+                    </div>
+                    <figcaption className="mt-3 text-center">
+                      <p className="text-[10px] font-bold uppercase tracking-[0.16em] text-academic-200">
+                        Student Leadership
+                      </p>
+                      <p className="mt-0.5 text-[13px] font-semibold text-white">{student.role}</p>
+                    </figcaption>
+                  </figure>
+                ))}
               </div>
             </div>
           </div>

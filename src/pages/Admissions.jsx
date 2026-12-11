@@ -12,7 +12,6 @@ import {
 import PageHero from '../components/PageHero'
 import Reveal from '../components/Reveal'
 import SectionHeading from '../components/SectionHeading'
-import { EditableImage } from '../content/Editable'
 import usePageMeta from '../hooks/usePageMeta'
 import {
   ADMISSION_CLASSES,
@@ -47,50 +46,6 @@ export default function Admissions() {
           </a>
         </div>
       </PageHero>
-
-      {/* Head students */}
-      <section className="section bg-royal-800">
-        <div className="container-x">
-          <Reveal>
-            <SectionHeading
-              eyebrow="Student Leadership"
-              title="Meet our head students"
-              text="The head boy and head girl represent the student body and model the values of our school community."
-              align="center"
-              className="mx-auto text-center"
-            />
-          </Reveal>
-
-          <div className="mx-auto mt-12 grid max-w-3xl gap-6 sm:grid-cols-2">
-            {[
-              { id: 'admissions.headboy.image', role: 'Head Boy' },
-              { id: 'admissions.headgirl.image', role: 'Head Girl' },
-            ].map((student, index) => (
-              <Reveal key={student.id} delay={index * 100}>
-                <figure className="group overflow-hidden rounded-[26px] border border-white/10 bg-white/[0.04] shadow-card">
-                  <div className="relative aspect-[4/5] overflow-hidden">
-                    <EditableImage
-                      id={student.id}
-                      loading="lazy"
-                      className="h-full w-full object-cover object-top transition-transform duration-500 group-hover:scale-[1.03]"
-                    />
-                    <div
-                      className="pointer-events-none absolute inset-0 bg-gradient-to-t from-royal/90 via-royal/10 to-transparent"
-                      aria-hidden="true"
-                    />
-                    <figcaption className="absolute inset-x-0 bottom-0 p-6">
-                      <span className="text-[10px] font-bold uppercase tracking-[0.18em] text-academic-200">
-                        Student Leadership
-                      </span>
-                      <p className="mt-1 font-display text-xl text-white">{student.role}</p>
-                    </figcaption>
-                  </div>
-                </figure>
-              </Reveal>
-            ))}
-          </div>
-        </div>
-      </section>
 
       {/* What is offered */}
       <section className="section bg-royal">
