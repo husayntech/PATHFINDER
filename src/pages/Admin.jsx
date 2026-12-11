@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react'
+import { useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import {
   AlertTriangle,
@@ -6,7 +6,6 @@ import {
   ClipboardList,
   Eye,
   GraduationCap,
-  History,
   LayoutDashboard,
   ListChecks,
   Loader2,
@@ -22,7 +21,6 @@ import AdmissionsPanel from '../components/admin/AdmissionsPanel'
 import ResultsPanel from '../components/admin/ResultsPanel'
 import QuizzesPanel from '../components/admin/QuizzesPanel'
 import { useContent } from '../content/ContentProvider'
-import { fetchRevisions, restoreRevision } from '../lib/contentApi'
 
 const ADMIN_TABS = [
   { id: 'content', label: 'Website', icon: LayoutDashboard },
@@ -164,7 +162,6 @@ export default function Admin() {
     session,
     role,
     canEdit,
-    isAdmin,
     startEditing,
     editingEnabled,
     setEditingEnabled,
@@ -175,43 +172,9 @@ export default function Admin() {
     discardDrafts,
     busy,
     signOut,
-    refreshContent,
-    flash,
   } = useContent()
 
   const [tab, setTab] = useState('content')
-  const [revisions, setRevisions] = useState([])
-  const [loadingHistory, setLoadingHistory] = useState(false)
-
-  const loadHistory = useCallback(async () => {
-    if (!isAdmin) return
-    setLoadingHistory(true)
-    try {
-      setRevisions(await fetchRevisions())
-    } catch (error) {
-      console.error(error)
-    } finally {
-      setLoadingHistory(false)
-    }
-  }, [isAdmin])
-
-  useEffect(() => {
-    loadHistory()
-  }, [loadHistory])
-
-  const restore = async (revision) => {
-    if (!session?.user) return
-    if (!window.confirm('Restore this version to the live website?')) return
-    try {
-      await restoreRevision(revision, session.user)
-      await refreshContent()
-      await loadHistory()
-      flash('Previous version restored.')
-    } catch (error) {
-      console.error(error)
-      flash(error.message || 'Could not restore that version.', 'error')
-    }
-  }
 
   const openEditor = () => {
     startEditing()
@@ -268,26 +231,31 @@ export default function Admin() {
           </button>
         </div>
 
-        <nav className="flex gap-1 overflow-x-auto rounded-2xl border border-white/10 bg-white/[0.03] p-1.5 no-scrollbar" aria-label="Admin sections">
-          {ADMIN_TABS.map((item) => {
-            const Icon = item.icon
-            const active = tab === item.id
-            return (
-              <button
-                key={item.id}
-                type="button"
-                onClick={() => setTab(item.id)}
-                className={`inline-flex shrink-0 items-center gap-2 rounded-xl px-3.5 py-2.5 text-[11.5px] font-semibold transition-colors ${
-                  active ? 'bg-academic text-white' : 'text-white/55 hover:bg-white/10 hover:text-white'
-                }`}
-              >
-                <Icon size={14} />
-                {item.label}
-              </button>
-            )
-          })}
-        </nav>
+        <div className="flex flex-col gap-5 lg:flex-row lg:items-start">
+          <nav
+            className="flex flex-col gap-1 rounded-2xl border border-white/10 bg-white/[0.03] p-1.5 lg:sticky lg:top-6 lg:w-56 lg:shrink-0"
+            aria-label="Admin sections"
+          >
+            {ADMIN_TABS.map((item) => {
+              const Icon = item.icon
+              const active = tab === item.id
+              return (
+                <button
+                  key={item.id}
+                  type="button"
+                  onClick={() => setTab(item.id)}
+                  className={`inline-flex w-full items-center gap-2 rounded-xl px-3.5 py-2.5 text-left text-[11.5px] font-semibold transition-colors ${
+                    active ? 'bg-academic text-white' : 'text-white/55 hover:bg-white/10 hover:text-white'
+                  }`}
+                >
+                  <Icon size={14} />
+                  {item.label}
+                </button>
+              )
+            })}
+          </nav>
 
+          <div className="min-w-0 flex-1 space-y-5">
         {tab === 'content' && (
           <div className="space-y-5">
         <section className="rounded-3xl border border-academic/30 bg-white/[0.04] p-6 sm:p-7">
@@ -379,59 +347,14 @@ export default function Admin() {
           </div>
         </section>
 
-        {isAdmin && (
-          <section className="rounded-3xl border border-white/10 bg-white/[0.04] p-6 sm:p-7">
-            <div className="flex items-center justify-between gap-3">
-              <h2 className="flex items-center gap-2 text-lg">
-                <History size={18} className="text-academic-200" />
-                Version history
-              </h2>
-              <button
-                type="button"
-                onClick={loadHistory}
-                className="text-[11.5px] font-semibold text-white/55 hover:text-white"
-              >
-                Refresh
-              </button>
-            </div>
-
-            {loadingHistory && <p className="mt-4 text-[12.5px] text-white/50">Loading…</p>}
-            {!loadingHistory && !revisions.length && (
-              <p className="mt-4 text-[12.5px] text-white/50">
-                No published versions yet. Publish a change and it will appear here.
-              </p>
-            )}
-
-            <ul className="mt-4 divide-y divide-white/10">
-              {revisions.map((revision) => (
-                <li key={revision.id} className="flex flex-wrap items-center justify-between gap-3 py-3">
-                  <div className="min-w-0">
-                    <p className="truncate text-[12.5px] font-semibold text-white/85">
-                      {revision.content_key}
-                    </p>
-                    <p className="mt-0.5 text-[11px] text-white/45">
-                      {new Date(revision.created_at).toLocaleString()} · {revision.action} ·{' '}
-                      {revision.created_by_email ?? 'unknown'}
-                    </p>
-                  </div>
-                  <button
-                    type="button"
-                    onClick={() => restore(revision)}
-                    className="rounded-full border border-white/15 px-3 py-1.5 text-[11px] font-semibold text-white/75 hover:border-academic-200/60 hover:text-white"
-                  >
-                    Restore
-                  </button>
-                </li>
-              ))}
-            </ul>
-          </section>
-        )}
           </div>
         )}
 
         {tab === 'admissions' && <AdmissionsPanel />}
         {tab === 'results' && <ResultsPanel />}
         {tab === 'quizzes' && <QuizzesPanel />}
+          </div>
+        </div>
       </div>
     </Shell>
   )
