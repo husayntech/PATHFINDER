@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { Download, Loader2 } from 'lucide-react'
 import { SCHOOL } from '../data/site'
-import { findClass } from '../data/classes'
+import { CLASSES, findClass } from '../data/classes'
 import { gradeFor, isSeniorClass, scoreSplitFor } from '../lib/grades'
 import { listClassSubjectStats } from '../lib/schoolApi'
 import {
@@ -26,14 +26,19 @@ function ordinal(value) {
   return `${number}th`
 }
 
-function SkillRows({ items, ratings = {} }) {
+function SkillRows({ items, ratings = {}, editable = false, onRate }) {
   return items.map((label) => {
     const score = Number(ratings[label])
     return (
       <tr key={label} className={score ? undefined : 'rs-empty-row'}>
         <td className="rs-subj">{label}</td>
         {RATING_COLUMNS.map((column) => (
-          <td key={column} className={score === column ? 'rs-rating-on' : undefined}>
+          <td
+            key={column}
+            className={`${score === column ? 'rs-rating-on' : ''}${editable ? ' rs-rating-cell' : ''}`}
+            onClick={editable && onRate ? () => onRate(label, column) : undefined}
+            title={editable ? `${label}: ${column}` : undefined}
+          >
             {score === column ? '✓' : ''}
           </td>
         ))}
@@ -56,7 +61,16 @@ async function waitForImages() {
   )
 }
 
-export default function ReportSheet({ student, result, actions = true }) {
+export default function ReportSheet({
+  student,
+  result,
+  actions = true,
+  editable = false,
+  onStudentChange,
+  onFieldChange,
+  onSubjectChange,
+  onRateChange,
+}) {
   const classId = result?.class_id ?? student?.classId ?? '—'
   const photoUrl = student?.photoUrl ?? student?.photo_url ?? ''
   const senior = isSeniorClass(classId)
@@ -66,6 +80,12 @@ export default function ReportSheet({ student, result, actions = true }) {
   const ratings = result?.ratings && typeof result.ratings === 'object' ? result.ratings : {}
   const behaviourScore = averageRating(ratings, BEHAVIOUR_SKILLS)
   const skillsScore = averageRating(ratings, PRACTICAL_SKILLS)
+
+  const canEdit = editable
+  const editStudent = onStudentChange
+  const editField = onFieldChange
+  const editSubject = onSubjectChange
+  const editRate = onRateChange
 
   const sheetRef = useRef(null)
   const [downloading, setDownloading] = useState(false)
@@ -239,22 +259,142 @@ export default function ReportSheet({ student, result, actions = true }) {
           </div>
 
           <section className="rs-info">
-            {[
-              ['Name of Student:', student?.fullName ?? '—'],
-              ['Sex:', student?.gender ?? '—'],
-              ['Class:', findClass(classId)?.name ?? classId],
-              ['No. in Class:', result?.total_students ?? ''],
-              ['Time Present:', result?.time_present ?? ''],
-              ['Time Absent:', result?.time_absent ?? ''],
-              ['Percentage:', `${average}%`],
-              ['Position:', result?.position ? ordinal(result.position) : ''],
-              ['Session:', result?.session ?? '—'],
-            ].map(([label, value]) => (
-              <div className="rs-info-field" key={label}>
-                <label>{label}</label>
-                <span className="rs-line">{value}</span>
-              </div>
-            ))}
+            <div className="rs-info-field">
+              <label>Name of Student:</label>
+              <span className="rs-line">
+                {canEdit && editStudent ? (
+                  <input
+                    className="rs-edit-input"
+                    value={student?.fullName ?? ''}
+                    onChange={(event) => editStudent('full_name', event.target.value)}
+                  />
+                ) : (
+                  student?.fullName ?? '—'
+                )}
+              </span>
+            </div>
+            <div className="rs-info-field">
+              <label>Sex:</label>
+              <span className="rs-line">
+                {canEdit && editStudent ? (
+                  <select
+                    className="rs-edit-select"
+                    value={student?.gender ?? ''}
+                    onChange={(event) => editStudent('gender', event.target.value)}
+                  >
+                    <option value="">—</option>
+                    <option value="Male">Male</option>
+                    <option value="Female">Female</option>
+                  </select>
+                ) : (
+                  student?.gender ?? '—'
+                )}
+              </span>
+            </div>
+            <div className="rs-info-field">
+              <label>Class:</label>
+              <span className="rs-line">
+                {canEdit && editStudent ? (
+                  <select
+                    className="rs-edit-select"
+                    value={findClass(student?.classId ?? classId)?.id ?? ''}
+                    onChange={(event) => editStudent('class_id', event.target.value)}
+                  >
+                    {CLASSES.map((option) => (
+                      <option key={option.id} value={option.id}>
+                        {option.name}
+                      </option>
+                    ))}
+                  </select>
+                ) : (
+                  findClass(classId)?.name ?? classId
+                )}
+              </span>
+            </div>
+            <div className="rs-info-field">
+              <label>No. in Class:</label>
+              <span className="rs-line">
+                {canEdit && editField ? (
+                  <input
+                    className="rs-edit-input"
+                    type="number"
+                    min="0"
+                    value={result?.total_students ?? ''}
+                    onChange={(event) => editField('total_students', event.target.value)}
+                  />
+                ) : (
+                  result?.total_students ?? ''
+                )}
+              </span>
+            </div>
+            <div className="rs-info-field">
+              <label>Time Present:</label>
+              <span className="rs-line">
+                {canEdit && editField ? (
+                  <input
+                    className="rs-edit-input"
+                    type="number"
+                    min="0"
+                    value={result?.time_present ?? ''}
+                    onChange={(event) => editField('time_present', event.target.value)}
+                  />
+                ) : (
+                  result?.time_present ?? ''
+                )}
+              </span>
+            </div>
+            <div className="rs-info-field">
+              <label>Time Absent:</label>
+              <span className="rs-line">
+                {canEdit && editField ? (
+                  <input
+                    className="rs-edit-input"
+                    type="number"
+                    min="0"
+                    value={result?.time_absent ?? ''}
+                    onChange={(event) => editField('time_absent', event.target.value)}
+                  />
+                ) : (
+                  result?.time_absent ?? ''
+                )}
+              </span>
+            </div>
+            <div className="rs-info-field">
+              <label>Percentage:</label>
+              <span className="rs-line">{`${average}%`}</span>
+            </div>
+            <div className="rs-info-field">
+              <label>Position:</label>
+              <span className="rs-line">
+                {canEdit && editField ? (
+                  <input
+                    className="rs-edit-input"
+                    type="number"
+                    min="1"
+                    value={result?.position ?? ''}
+                    onChange={(event) => editField('position', event.target.value)}
+                  />
+                ) : result?.position ? (
+                  ordinal(result.position)
+                ) : (
+                  ''
+                )}
+              </span>
+            </div>
+            <div className="rs-info-field">
+              <label>Session:</label>
+              <span className="rs-line">
+                {canEdit && editField ? (
+                  <input
+                    className="rs-edit-input"
+                    value={result?.session ?? ''}
+                    onChange={(event) => editField('session', event.target.value)}
+                  />
+                ) : (
+                  result?.session ?? '—'
+                )}
+              </span>
+            </div>
           </section>
 
           <div className="rs-main">
@@ -282,9 +422,45 @@ export default function ReportSheet({ student, result, actions = true }) {
                   )}
                   {rows.map((row, index) => (
                     <tr key={`${row.subject}-${index}`}>
-                      <td className="rs-subj">{row.subject}</td>
-                      <td>{row.ca ?? ''}</td>
-                      <td>{row.exam ?? ''}</td>
+                      <td className={`rs-subj${canEdit && editSubject ? ' rs-edit-cell' : ''}`}>
+                        {canEdit && editSubject ? (
+                          <input
+                            className="rs-edit-input rs-edit-left"
+                            value={row.subject ?? ''}
+                            onChange={(event) => editSubject(index, 'subject', event.target.value)}
+                          />
+                        ) : (
+                          row.subject
+                        )}
+                      </td>
+                      <td className={canEdit && editSubject ? 'rs-edit-cell' : undefined}>
+                        {canEdit && editSubject ? (
+                          <input
+                            className="rs-edit-input"
+                            type="number"
+                            min="0"
+                            max={split.ca}
+                            value={row.ca ?? ''}
+                            onChange={(event) => editSubject(index, 'ca', event.target.value)}
+                          />
+                        ) : (
+                          row.ca ?? ''
+                        )}
+                      </td>
+                      <td className={canEdit && editSubject ? 'rs-edit-cell' : undefined}>
+                        {canEdit && editSubject ? (
+                          <input
+                            className="rs-edit-input"
+                            type="number"
+                            min="0"
+                            max={split.exam}
+                            value={row.exam ?? ''}
+                            onChange={(event) => editSubject(index, 'exam', event.target.value)}
+                          />
+                        ) : (
+                          row.exam ?? ''
+                        )}
+                      </td>
                       <td>{row.total ?? ''}</td>
                       <td>{row.class_highest ?? row.classHighest ?? ''}</td>
                       <td>{row.class_lowest ?? row.classLowest ?? ''}</td>
@@ -334,9 +510,19 @@ export default function ReportSheet({ student, result, actions = true }) {
                 </thead>
                 <tbody>
                   <tr className="rs-subhead"><td colSpan={6}>BEHAVIOUR</td></tr>
-                  <SkillRows items={BEHAVIOUR_SKILLS} ratings={ratings} />
+                  <SkillRows
+                    items={BEHAVIOUR_SKILLS}
+                    ratings={ratings}
+                    editable={canEdit}
+                    onRate={editRate}
+                  />
                   <tr className="rs-subhead"><td colSpan={6}>SKILLS</td></tr>
-                  <SkillRows items={PRACTICAL_SKILLS} ratings={ratings} />
+                  <SkillRows
+                    items={PRACTICAL_SKILLS}
+                    ratings={ratings}
+                    editable={canEdit}
+                    onRate={editRate}
+                  />
                 </tbody>
               </table>
             </div>
@@ -400,7 +586,16 @@ export default function ReportSheet({ student, result, actions = true }) {
           <div className="rs-footer-grid">
             <div className="rs-remark-card">
               <div className="rs-r-label">Class Teacher’s Remark:</div>
-              <div className="rs-r-line">{result?.teacher_comment || ''}</div>
+              {canEdit && editField ? (
+                <textarea
+                  className="rs-edit-remark"
+                  rows={2}
+                  value={result?.teacher_comment ?? ''}
+                  onChange={(event) => editField('teacher_comment', event.target.value)}
+                />
+              ) : (
+                <div className="rs-r-line">{result?.teacher_comment || ''}</div>
+              )}
               <div className="rs-sig-row">
                 <span>Signature: ______________________</span>
                 <span>Date: ____________</span>
@@ -408,7 +603,16 @@ export default function ReportSheet({ student, result, actions = true }) {
             </div>
             <div className="rs-remark-card">
               <div className="rs-r-label">Principal’s Remark:</div>
-              <div className="rs-r-line">{result?.principal_comment || ''}</div>
+              {canEdit && editField ? (
+                <textarea
+                  className="rs-edit-remark"
+                  rows={2}
+                  value={result?.principal_comment ?? ''}
+                  onChange={(event) => editField('principal_comment', event.target.value)}
+                />
+              ) : (
+                <div className="rs-r-line">{result?.principal_comment || ''}</div>
+              )}
               <div className="rs-sig-row">
                 <span>Signature: ______________________</span>
                 <span>Date: ____________</span>
@@ -417,7 +621,21 @@ export default function ReportSheet({ student, result, actions = true }) {
           </div>
 
           <div className="rs-bottom-bar">
-            <span>NEXT TERM BEGINS: ____________________</span>
+            <span>
+              NEXT TERM BEGINS:{' '}
+              {canEdit && editField ? (
+                <input
+                  className="rs-edit-input rs-edit-inline"
+                  value={result?.next_term_begins ?? ''}
+                  onChange={(event) => editField('next_term_begins', event.target.value)}
+                  placeholder="e.g. 12 January 2027"
+                />
+              ) : result?.next_term_begins ? (
+                result.next_term_begins
+              ) : (
+                '____________________'
+              )}
+            </span>
             <span className="rs-stamp-box">OFFICIAL SCHOOL STAMP</span>
           </div>
         </div>

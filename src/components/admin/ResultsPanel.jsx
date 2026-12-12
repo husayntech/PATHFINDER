@@ -19,6 +19,7 @@ import {
   listStudents,
   saveResult,
   updateResult,
+  updateStudent,
 } from '../../lib/schoolApi'
 import {
   buildSubjectRows,
@@ -99,6 +100,7 @@ export default function ResultsPanel() {
   const [teacherComment, setTeacherComment] = useState('')
   const [principalComment, setPrincipalComment] = useState('')
   const [ratings, setRatings] = useState({})
+  const [nextTermBegins, setNextTermBegins] = useState('')
   const [published, setPublished] = useState(false)
 
   const [saving, setSaving] = useState(false)
@@ -151,6 +153,7 @@ export default function ResultsPanel() {
         teacher_comment: teacherComment,
         principal_comment: principalComment,
         ratings,
+        next_term_begins: nextTermBegins,
         published,
       }
     : null
@@ -230,6 +233,7 @@ export default function ResultsPanel() {
         ? result.ratings
         : {}
     )
+    setNextTermBegins(result.next_term_begins ?? '')
     setPublished(Boolean(result.published))
   }
 
@@ -243,6 +247,7 @@ export default function ResultsPanel() {
     setTeacherComment('')
     setPrincipalComment('')
     setRatings({})
+    setNextTermBegins('')
     setPublished(false)
   }
 
@@ -270,6 +275,7 @@ export default function ResultsPanel() {
     setTeacherComment('')
     setPrincipalComment('')
     setRatings({})
+    setNextTermBegins('')
     setPublished(false)
     setCustomSubject('')
     setLookupError('')
@@ -358,6 +364,25 @@ export default function ResultsPanel() {
     })
   }
 
+  const editStudentField = (field, value) => {
+    if (!student) return
+    setStudent((current) => (current ? { ...current, [field]: value } : current))
+    setStudents((current) =>
+      current.map((row) => (row.id === student.id ? { ...row, [field]: value } : row))
+    )
+  }
+
+  const editResultField = (field, value) => {
+    if (field === 'total_students') setTotalStudents(value)
+    else if (field === 'time_present') setTimePresent(value)
+    else if (field === 'time_absent') setTimeAbsent(value)
+    else if (field === 'position') setPosition(value)
+    else if (field === 'session') setSession(value)
+    else if (field === 'teacher_comment') setTeacherComment(value)
+    else if (field === 'principal_comment') setPrincipalComment(value)
+    else if (field === 'next_term_begins') setNextTermBegins(value)
+  }
+
   const persist = async () => {
     if (!student) {
       setError('Select a student first.')
@@ -386,7 +411,13 @@ export default function ResultsPanel() {
         teacher_comment: teacherComment || null,
         principal_comment: principalComment || null,
         ratings,
+        next_term_begins: nextTermBegins || null,
         published,
+      })
+      await updateStudent(student.id, {
+        full_name: student.full_name,
+        gender: student.gender || null,
+        class_id: student.class_id,
       })
       setResultId(saved.id)
       setNotice(published ? 'Result saved and published.' : 'Result saved as unpublished.')
@@ -873,7 +904,15 @@ export default function ResultsPanel() {
             above and it updates live.
           </p>
           <div className="mt-4">
-            <ReportSheet student={previewStudent} result={previewResult} />
+            <ReportSheet
+              student={previewStudent}
+              result={previewResult}
+              editable
+              onStudentChange={editStudentField}
+              onFieldChange={editResultField}
+              onSubjectChange={updateRow}
+              onRateChange={rate}
+            />
           </div>
         </section>
       )}

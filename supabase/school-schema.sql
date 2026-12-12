@@ -61,6 +61,7 @@ create table if not exists public.results (
   teacher_comment text,
   principal_comment text,
   ratings jsonb not null default '{}'::jsonb,
+  next_term_begins text,
   published boolean not null default false,
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now(),
@@ -103,6 +104,8 @@ create table if not exists public.quiz_attempts (
 -- Existing installs: add the skills/behaviour ratings to results.
 alter table public.results
   add column if not exists ratings jsonb not null default '{}'::jsonb;
+alter table public.results
+  add column if not exists next_term_begins text;
 
 create index if not exists applications_reference_idx on public.applications (upper(reference));
 create index if not exists students_admission_idx on public.students (upper(admission_no));

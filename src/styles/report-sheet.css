@@ -460,3 +460,74 @@
     break-inside: avoid;
   }
 }
+
+/* Inline editing controls used by the admin's full-size sheet preview. */
+.rs-edit-input,
+.rs-edit-select {
+  width: 100%;
+  border: 0;
+  border-bottom: 1px dotted #475569;
+  background: transparent;
+  font: inherit;
+  color: #111827;
+  padding: 0 1px;
+  min-width: 0;
+}
+
+.rs-edit-select {
+  cursor: pointer;
+}
+
+.rs-edit-input:focus,
+.rs-edit-select:focus {
+  outline: 1px solid #0f5c73;
+  background: #ffffff;
+}
+
+.rs-edit-input[type='number'] {
+  appearance: textfield;
+}
+
+.rs-edit-input[type='number']::-webkit-outer-spin-button,
+.rs-edit-input[type='number']::-webkit-inner-spin-button {
+  appearance: none;
+  margin: 0;
+}
+
+.rs-sheet td.rs-edit-cell {
+  padding: 1px 2px;
+}
+
+.rs-edit-left {
+  text-align: left;
+}
+
+.rs-sheet td.rs-rating-cell {
+  cursor: pointer;
+}
+
+.rs-sheet td.rs-rating-cell:hover {
+  background: #eef7fa;
+}
+
+.rs-edit-remark {
+  width: 100%;
+  min-height: 30px;
+  border: 1px dashed #94a3b8;
+  border-radius: 2px;
+  background: #ffffff;
+  font: inherit;
+  color: inherit;
+  resize: vertical;
+  padding: 2px 4px;
+}
+
+.rs-edit-remark:focus {
+  outline: 1px solid #0f5c73;
+}
+
+.rs-edit-inline {
+  display: inline-block;
+  width: 200px;
+  vertical-align: baseline;
+}
