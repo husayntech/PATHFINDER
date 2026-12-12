@@ -628,7 +628,6 @@ export default function ReportSheet({
                   className="rs-edit-input rs-edit-inline"
                   value={result?.next_term_begins ?? ''}
                   onChange={(event) => editField('next_term_begins', event.target.value)}
-                  placeholder="e.g. 12 January 2027"
                 />
               ) : result?.next_term_begins ? (
                 result.next_term_begins

@@ -25,57 +25,15 @@ import {
 import {
   buildSubjectRows,
   currentSession,
-  gradeFor,
-  scoreSplitFor,
   sessionOptions,
   subjectAverage,
   TERMS,
 } from '../../lib/grades'
 import { CLASSES, classById, findClass } from '../../data/classes'
-import { BEHAVIOUR_SKILLS, PRACTICAL_SKILLS, RATING_COLUMNS } from '../../lib/ratings'
 import ReportSheet from '../ReportSheet'
 
 function blankRows(subjects) {
   return (subjects ?? []).map((subject) => ({ subject, ca: '', exam: '' }))
-}
-
-function RatingList({ title, items, ratings, onRate }) {
-  return (
-    <div>
-      <p className="text-[10px] font-bold uppercase tracking-[0.14em] text-white/40">{title}</p>
-      <ul className="mt-2 space-y-1.5">
-        {items.map((label) => {
-          const current = Number(ratings[label])
-          return (
-            <li key={label} className="flex items-center justify-between gap-2">
-              <span className="text-[11.5px] text-white/70">{label}</span>
-              <span className="flex items-center gap-1">
-                {RATING_COLUMNS.map((value) => {
-                  const active = current === value
-                  return (
-                    <button
-                      key={value}
-                      type="button"
-                      onClick={() => onRate(label, value)}
-                      aria-label={`${label}: ${value}`}
-                      aria-pressed={active}
-                      className={`h-6 w-6 rounded text-[10.5px] font-bold transition-colors ${
-                        active
-                          ? 'bg-academic text-white'
-                          : 'border border-white/15 text-white/50 hover:border-white/35 hover:text-white'
-                      }`}
-                    >
-                      {value}
-                    </button>
-                  )
-                })}
-              </span>
-            </li>
-          )
-        })}
-      </ul>
-    </div>
-  )
 }
 
 export default function ResultsPanel() {
@@ -93,7 +51,6 @@ export default function ResultsPanel() {
   const [term, setTerm] = useState(TERMS[0])
   const [resultId, setResultId] = useState(null)
   const [rows, setRows] = useState([])
-  const [customSubject, setCustomSubject] = useState('')
   const [position, setPosition] = useState('')
   const [totalStudents, setTotalStudents] = useState('')
   const [timePresent, setTimePresent] = useState('')
@@ -120,13 +77,7 @@ export default function ResultsPanel() {
     return subjectMap[slug] ?? classById(slug)?.subjects ?? []
   }
 
-  const subjectOptions = useMemo(
-    () => subjectMap[classId] ?? classById(classId)?.subjects ?? [],
-    [subjectMap, classId]
-  )
-
   const resultClassId = student?.class_id ?? classById(classId)?.name
-  const { ca: caMax, exam: examMax } = scoreSplitFor(resultClassId)
   const computed = useMemo(
     () => buildSubjectRows(rows.filter((row) => row.subject.trim()), resultClassId),
     [rows, resultClassId]
@@ -261,7 +212,6 @@ export default function ResultsPanel() {
     setClassId(slug)
     setStudent(null)
     setStudentSearch('')
-    setCustomSubject('')
     setLookupError('')
     setError('')
     setNotice('')
@@ -283,7 +233,6 @@ export default function ResultsPanel() {
     setRatings({})
     setNextTermBegins('')
     setPublished(false)
-    setCustomSubject('')
     setLookupError('')
     setError('')
     setNotice('')
@@ -342,24 +291,6 @@ export default function ResultsPanel() {
       current.map((row, rowIndex) => (rowIndex === index ? { ...row, [field]: value } : row))
     )
   }
-
-  const addRow = () => {
-    const unused = subjectOptions.find((option) => !rows.some((row) => row.subject === option))
-    setRows((current) => [...current, { subject: unused ?? '', ca: '', exam: '' }])
-  }
-
-  const addCustomSubject = () => {
-    const subject = customSubject.trim()
-    if (!subject) return
-    setRows((current) =>
-      current.some((row) => row.subject === subject)
-        ? current
-        : [...current, { subject, ca: '', exam: '' }]
-    )
-    setCustomSubject('')
-  }
-
-  const removeRow = (index) => setRows((current) => current.filter((_, rowIndex) => rowIndex !== index))
 
   const rate = (label, value) => {
     setRatings((current) => {
@@ -494,8 +425,7 @@ export default function ResultsPanel() {
       <div>
         <h2 className="text-xl text-white">Resultsheet</h2>
         <p className="mt-1 text-[12.5px] text-slate-400">
-          Choose a class, select a student, and edit their scores while the complete report sheet
-          updates beside the form.
+          Choose a class and a student, then edit scores and details directly on the complete report sheet.
         </p>
       </div>
 
@@ -662,161 +592,11 @@ export default function ResultsPanel() {
                   </p>
                 )}
 
-                <div className="mt-5 overflow-x-auto">
-                  <table className="w-full min-w-[520px] border-collapse text-[12px]">
-                    <thead>
-                      <tr className="border-b border-white/10 text-left text-[10px] uppercase tracking-[0.12em] text-white/45">
-                        <th className="py-2 pr-2 font-semibold">Subject</th>
-                        <th className="w-20 px-2 py-2 font-semibold">CA ({caMax})</th>
-                        <th className="w-20 px-2 py-2 font-semibold">Exam ({examMax})</th>
-                        <th className="w-16 px-2 py-2 font-semibold">Total</th>
-                        <th className="w-14 px-2 py-2 font-semibold">Grade</th>
-                        <th className="w-10 px-2 py-2" />
-                      </tr>
-                    </thead>
-                    <tbody>
-                      {rows.map((row, index) => {
-                        const total = (Number(row.ca) || 0) + (Number(row.exam) || 0)
-                        const graded = gradeFor(total, student.class_id)
-                        return (
-                          <tr key={index} className="border-b border-white/5">
-                            <td className="py-2 pr-2">
-                              <select
-                                value={row.subject}
-                                onChange={(event) => updateRow(index, 'subject', event.target.value)}
-                                className="field !py-2 !text-[12px]"
-                              >
-                                <option value="">Select subject</option>
-                                {subjectOptions.map((option) => (
-                                  <option key={option} value={option}>{option}</option>
-                                ))}
-                                {row.subject && !subjectOptions.includes(row.subject) && (
-                                  <option value={row.subject}>{row.subject}</option>
-                                )}
-                              </select>
-                            </td>
-                            <td className="px-1 py-2">
-                              <input
-                                type="number"
-                                min="0"
-                                max={caMax}
-                                value={row.ca}
-                                onChange={(event) => updateRow(index, 'ca', event.target.value)}
-                                className="field !px-2 !py-2 !text-[12px]"
-                              />
-                            </td>
-                            <td className="px-1 py-2">
-                              <input
-                                type="number"
-                                min="0"
-                                max={examMax}
-                                value={row.exam}
-                                onChange={(event) => updateRow(index, 'exam', event.target.value)}
-                                className="field !px-2 !py-2 !text-[12px]"
-                              />
-                            </td>
-                            <td className="px-2 py-2 font-bold text-white">{total}</td>
-                            <td className="px-2 py-2 font-bold text-academic-200">{graded.grade}</td>
-                            <td className="px-1 py-2">
-                              <button
-                                type="button"
-                                onClick={() => removeRow(index)}
-                                aria-label={`Remove ${row.subject || 'subject'}`}
-                                className="text-white/35 hover:text-rose-300"
-                              >
-                                <Trash2 size={14} />
-                              </button>
-                            </td>
-                          </tr>
-                        )
-                      })}
-                    </tbody>
-                  </table>
-                </div>
+                <p className="mt-4 text-[11.5px] text-white/45">
+                  Edit the scores, ratings, times, position and comments directly on the report
+                  sheet below, then save the result.
+                </p>
 
-                <div className="mt-3 flex flex-wrap items-center gap-2">
-                  <button
-                    type="button"
-                    onClick={addRow}
-                    className="inline-flex items-center gap-1.5 text-[11.5px] font-semibold text-academic-200 hover:text-white"
-                  >
-                    <Plus size={13} /> Add subject
-                  </button>
-                  <span className="text-white/20">·</span>
-                  <input
-                    value={customSubject}
-                    onChange={(event) => setCustomSubject(event.target.value)}
-                    onKeyDown={(event) => {
-                      if (event.key === 'Enter') {
-                        event.preventDefault()
-                        addCustomSubject()
-                      }
-                    }}
-                    placeholder="Other subject"
-                    className="field !w-44 !py-2 !text-[11.5px]"
-                  />
-                  <button type="button" onClick={addCustomSubject} className="btn-outline !px-3.5 !py-2 !text-[11px]">
-                    Add custom
-                  </button>
-                </div>
-
-                <div className="mt-5 grid gap-3 sm:grid-cols-3">
-                  <div className="rounded-xl border border-white/10 bg-white/[0.03] px-4 py-3">
-                    <p className="text-[9.5px] font-bold uppercase tracking-[0.14em] text-white/40">Subjects</p>
-                    <p className="text-lg font-semibold text-white">{computed.length}</p>
-                  </div>
-                  <div className="rounded-xl border border-white/10 bg-white/[0.03] px-4 py-3">
-                    <p className="text-[9.5px] font-bold uppercase tracking-[0.14em] text-white/40">Average</p>
-                    <p className="text-lg font-semibold text-white">{average}%</p>
-                  </div>
-                  <label className="rounded-xl border border-white/10 bg-white/[0.03] px-4 py-2.5">
-                    <span className="text-[9.5px] font-bold uppercase tracking-[0.14em] text-white/40">Position</span>
-                    <input
-                      type="number"
-                      min="1"
-                      value={position}
-                      onChange={(event) => setPosition(event.target.value)}
-                      placeholder="e.g. 3"
-                      className="mt-0.5 w-full bg-transparent text-[15px] font-semibold text-white outline-none placeholder:text-white/25"
-                    />
-                  </label>
-                </div>
-
-                <div className="mt-3 grid gap-3 sm:grid-cols-3">
-                  <label className="block">
-                    <span className="field-label">Students in class</span>
-                    <input
-                      type="number"
-                      min="1"
-                      value={totalStudents}
-                      onChange={(event) => setTotalStudents(event.target.value)}
-                      placeholder="e.g. 28"
-                      className="field"
-                    />
-                  </label>
-                  <label className="block">
-                    <span className="field-label">Time present</span>
-                    <input
-                      type="number"
-                      min="0"
-                      value={timePresent}
-                      onChange={(event) => setTimePresent(event.target.value)}
-                      placeholder="e.g. 112"
-                      className="field"
-                    />
-                  </label>
-                  <label className="block">
-                    <span className="field-label">Time absent</span>
-                    <input
-                      type="number"
-                      min="0"
-                      value={timeAbsent}
-                      onChange={(event) => setTimeAbsent(event.target.value)}
-                      placeholder="e.g. 8"
-                      className="field"
-                    />
-                  </label>
-                </div>
                 <label className="mt-3 flex items-center gap-2.5 rounded-xl border border-white/10 bg-white/[0.03] px-4 py-3 text-[12px] text-white/75">
                   <input
                     type="checkbox"
@@ -826,64 +606,6 @@ export default function ResultsPanel() {
                   />
                   Publish to students and the public results page
                 </label>
-
-                <div className="mt-3 grid gap-3">
-                  <label className="block">
-                    <span className="field-label">Class teacher’s comment</span>
-                    <textarea
-                      rows={2}
-                      value={teacherComment}
-                      onChange={(event) => setTeacherComment(event.target.value)}
-                      className="field resize-none"
-                    />
-                  </label>
-                  <label className="block">
-                    <span className="field-label">Principal’s comment</span>
-                    <textarea
-                      rows={2}
-                      value={principalComment}
-                      onChange={(event) => setPrincipalComment(event.target.value)}
-                      className="field resize-none"
-                    />
-                  </label>
-                </div>
-
-                <div className="mt-4 rounded-xl border border-white/10 bg-white/[0.03] p-4">
-                  <div className="flex flex-wrap items-center justify-between gap-2">
-                    <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-white/45">
-                      Skills &amp; behaviour
-                    </p>
-                    <div className="flex items-center gap-3">
-                      <p className="text-[10.5px] text-white/40">
-                        5 Excellent · 4 Good · 3 Fairly Good · 2 Poor · 1 Very Poor
-                      </p>
-                      <button
-                        type="button"
-                        onClick={() => setRatings({})}
-                        className="text-[10.5px] font-semibold text-white/40 hover:text-white"
-                      >
-                        Clear
-                      </button>
-                    </div>
-                  </div>
-                  <p className="mt-1 text-[10.5px] text-white/35">
-                    Click a number to rate; click the same number again to clear it.
-                  </p>
-                  <div className="mt-3 grid gap-5 md:grid-cols-2">
-                    <RatingList
-                      title="Behaviour"
-                      items={BEHAVIOUR_SKILLS}
-                      ratings={ratings}
-                      onRate={rate}
-                    />
-                    <RatingList
-                      title="Practical skills"
-                      items={PRACTICAL_SKILLS}
-                      ratings={ratings}
-                      onRate={rate}
-                    />
-                  </div>
-                </div>
 
                 <button
                   type="button"
@@ -914,7 +636,19 @@ export default function ResultsPanel() {
                   : 'Click Edit sheet to change values directly on the sheet.'}
               </p>
             </div>
-            <button
+            <div className="flex flex-wrap items-center gap-2">
+              {sheetEditing && (
+                <button
+                  type="button"
+                  onClick={() =>
+                    setRows((current) => [...current, { subject: '', ca: '', exam: '' }])
+                  }
+                  className="inline-flex items-center gap-1.5 rounded-full border border-white/20 px-4 py-2 text-[11.5px] font-semibold text-white/75 transition-colors hover:border-white/40 hover:text-white"
+                >
+                  <Plus size={14} /> Add subject row
+                </button>
+              )}
+              <button
               type="button"
               onClick={() => setSheetEditing((current) => !current)}
               className={`inline-flex items-center gap-1.5 rounded-full px-4 py-2 text-[11.5px] font-semibold transition-colors ${
@@ -925,7 +659,8 @@ export default function ResultsPanel() {
             >
               <Pencil size={14} />
               {sheetEditing ? 'Done editing' : 'Edit sheet'}
-            </button>
+              </button>
+            </div>
           </div>
           <div className="mt-4">
             <ReportSheet
