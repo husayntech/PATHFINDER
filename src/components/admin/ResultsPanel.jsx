@@ -4,6 +4,7 @@ import {
   CheckCircle2,
   FilePlus2,
   Loader2,
+  Pencil,
   Plus,
   RefreshCw,
   Save,
@@ -101,6 +102,7 @@ export default function ResultsPanel() {
   const [principalComment, setPrincipalComment] = useState('')
   const [ratings, setRatings] = useState({})
   const [nextTermBegins, setNextTermBegins] = useState('')
+  const [sheetEditing, setSheetEditing] = useState(false)
   const [published, setPublished] = useState(false)
 
   const [saving, setSaving] = useState(false)
@@ -208,6 +210,10 @@ export default function ResultsPanel() {
     loadList()
     loadStudents()
   }, [])
+
+  useEffect(() => {
+    setSheetEditing(false)
+  }, [student?.id])
 
   const applyResult = (result) => {
     setResultId(result.id)
@@ -896,18 +902,36 @@ export default function ResultsPanel() {
 
       {previewStudent && previewResult && (
         <section className="rounded-2xl border border-white/10 bg-white/[0.03] p-5">
-          <h3 className="flex items-center gap-2 text-[15px] font-semibold text-white">
-            <FilePlus2 size={16} className="text-academic-200" /> Complete report sheet
-          </h3>
-          <p className="mt-1 text-[11.5px] text-white/45">
-            This is the full sheet parents and students see, shown at full A4 width. Edit the fields
-            above and it updates live.
-          </p>
+          <div className="flex flex-wrap items-start justify-between gap-3">
+            <div>
+              <h3 className="flex items-center gap-2 text-[15px] font-semibold text-white">
+                <FilePlus2 size={16} className="text-academic-200" /> Complete report sheet
+              </h3>
+              <p className="mt-1 max-w-xl text-[11.5px] text-white/45">
+                This is the full sheet parents and students see, shown at full A4 width.{' '}
+                {sheetEditing
+                  ? 'Edit any field directly below, then save the result.'
+                  : 'Click Edit sheet to change values directly on the sheet.'}
+              </p>
+            </div>
+            <button
+              type="button"
+              onClick={() => setSheetEditing((current) => !current)}
+              className={`inline-flex items-center gap-1.5 rounded-full px-4 py-2 text-[11.5px] font-semibold transition-colors ${
+                sheetEditing
+                  ? 'bg-white text-slate-900 hover:bg-white/90'
+                  : 'border border-white/20 text-white/75 hover:border-white/40 hover:text-white'
+              }`}
+            >
+              <Pencil size={14} />
+              {sheetEditing ? 'Done editing' : 'Edit sheet'}
+            </button>
+          </div>
           <div className="mt-4">
             <ReportSheet
               student={previewStudent}
               result={previewResult}
-              editable
+              editable={sheetEditing}
               onStudentChange={editStudentField}
               onFieldChange={editResultField}
               onSubjectChange={updateRow}
