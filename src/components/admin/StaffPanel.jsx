@@ -6,15 +6,16 @@ import {
   ClipboardCopy,
   KeyRound,
   Loader2,
+  Pencil,
   Plus,
   ShieldCheck,
   Trash2,
   UserRound,
 } from 'lucide-react'
-import { addStaff, createStaffAccount, deleteStaff, listStaff } from '../../lib/schoolApi'
+import { addStaff, createStaffAccount, deleteStaff, listStaff, updateStaff } from '../../lib/schoolApi'
 
 const ROLES = [
-  'Teacher',
+  'Subject Teacher',
   'Class Teacher',
   'Head Teacher',
   'Vice Principal',
@@ -24,7 +25,19 @@ const ROLES = [
   'Support Staff',
 ]
 
-const EMPTY_FORM = { full_name: '', roles: ['Teacher'], phone: '', email: '' }
+const EMPLOYMENT_TYPES = ['Full Staff', 'Part-time']
+
+// Older records stored "Teacher"; the school now calls that role "Subject Teacher".
+const normalizeRole = (role) => (role === 'Teacher' ? 'Subject Teacher' : role)
+const normalizeRoles = (roles) => [...new Set((roles ?? []).map(normalizeRole))]
+
+const EMPTY_FORM = {
+  full_name: '',
+  roles: ['Subject Teacher'],
+  phone: '',
+  email: '',
+  employment_type: 'Full Staff',
+}
 
 export default function StaffPanel() {
   const [staff, setStaff] = useState([])
@@ -33,6 +46,7 @@ export default function StaffPanel() {
   const [error, setError] = useState('')
   const [notice, setNotice] = useState('')
   const [form, setForm] = useState(EMPTY_FORM)
+  const [editingId, setEditingId] = useState(null)
   const [creatingId, setCreatingId] = useState(null)
   const [credentials, setCredentials] = useState(null)
   const [copied, setCopied] = useState(false)
@@ -54,6 +68,25 @@ export default function StaffPanel() {
   }, [])
 
   const update = (field, value) => setForm((current) => ({ ...current, [field]: value }))
+
+  const resetForm = () => {
+    setForm(EMPTY_FORM)
+    setEditingId(null)
+  }
+
+  const startEdit = (member) => {
+    setEditingId(member.id)
+    setForm({
+      full_name: member.full_name ?? '',
+      roles: normalizeRoles(member.roles),
+      phone: member.phone ?? '',
+      email: member.email ?? '',
+      employment_type: member.employment_type ?? 'Full Staff',
+    })
+    setError('')
+    setNotice('')
+    window.scrollTo({ top: 0, behavior: 'smooth' })
+  }
 
   const toggleRole = (role) => {
     setForm((current) => ({
@@ -78,17 +111,23 @@ export default function StaffPanel() {
     setError('')
     setNotice('')
     try {
-      await addStaff({
+      const values = {
         full_name: form.full_name.trim(),
         roles: form.roles,
         phone: form.phone.trim() || null,
         email: form.email.trim() || null,
-      })
-      setForm(EMPTY_FORM)
-      setNotice('Staff member added.')
+        employment_type: form.employment_type,
+      }
+      if (editingId) {
+        await updateStaff(editingId, values)
+      } else {
+        await addStaff(values)
+      }
+      resetForm()
+      setNotice(editingId ? 'Staff details updated.' : 'Staff member added.')
       await load()
     } catch (saveError) {
-      setError(saveError.message || 'Could not add this staff member.')
+      setError(saveError.message || 'Could not save this staff member.')
     } finally {
       setSaving(false)
     }
@@ -108,6 +147,7 @@ export default function StaffPanel() {
       await deleteStaff(member.id)
       setNotice('Staff member removed.')
       if (credentials?.staffId === member.id) setCredentials(null)
+      if (editingId === member.id) resetForm()
       await load()
     } catch (deleteError) {
       setError(deleteError.message || 'Could not remove this staff member.')
@@ -196,7 +236,9 @@ export default function StaffPanel() {
       )}
 
       <section className="rounded-2xl border border-white/10 bg-white/[0.03] p-5">
-        <h3 className="text-[15px] font-semibold text-white">Add a staff member</h3>
+        <h3 className="text-[15px] font-semibold text-white">
+          {editingId ? 'Edit staff member' : 'Add a staff member'}
+        </h3>
         <form onSubmit={submit} className="mt-4 grid gap-3 sm:grid-cols-2">
           <label className="block">
             <span className="field-label">Full name</span>
@@ -249,14 +291,33 @@ export default function StaffPanel() {
               className="field"
             />
           </label>
-          <button
-            type="submit"
-            disabled={saving}
-            className="btn-primary !px-5 !py-2.5 !text-[12px] disabled:opacity-60 sm:col-span-2 sm:justify-self-start"
-          >
-            {saving ? <Loader2 size={14} className="animate-spin" /> : <Plus size={14} />}
-            {saving ? 'Saving…' : 'Add staff member'}
-          </button>
+          <label className="block">
+            <span className="field-label">Staff type</span>
+            <select
+              value={form.employment_type}
+              onChange={(event) => update('employment_type', event.target.value)}
+              className="field"
+            >
+              {EMPLOYMENT_TYPES.map((type) => (
+                <option key={type} value={type}>{type}</option>
+              ))}
+            </select>
+          </label>
+          <div className="flex flex-wrap gap-2 sm:col-span-2">
+            <button
+              type="submit"
+              disabled={saving}
+              className="btn-primary !px-5 !py-2.5 !text-[12px] disabled:opacity-60"
+            >
+              {saving ? <Loader2 size={14} className="animate-spin" /> : <Plus size={14} />}
+              {saving ? 'Saving…' : editingId ? 'Update staff member' : 'Add staff member'}
+            </button>
+            {editingId && (
+              <button type="button" onClick={resetForm} className="btn-outline !px-4 !py-2.5 !text-[12px]">
+                Cancel edit
+              </button>
+            )}
+          </div>
         </form>
       </section>
 
@@ -279,6 +340,9 @@ export default function StaffPanel() {
                 <div className="min-w-0">
                   <p className="flex flex-wrap items-center gap-2 truncate text-[12.5px] font-semibold text-white">
                     {member.full_name}
+                    <span className="rounded-full bg-white/10 px-2 py-0.5 text-[9px] font-bold uppercase tracking-[0.12em] text-white/55">
+                      {member.employment_type ?? 'Full Staff'}
+                    </span>
                     {member.user_id ? (
                       <span className="rounded-full bg-emerald-400/15 px-2 py-0.5 text-[9px] font-bold uppercase tracking-[0.12em] text-emerald-200">
                         Login active
@@ -290,12 +354,19 @@ export default function StaffPanel() {
                     )}
                   </p>
                   <p className="text-[11px] text-white/45">
-                    {member.roles?.length ? member.roles.join(' · ') : 'No role set'}
+                    {normalizeRoles(member.roles).length ? normalizeRoles(member.roles).join(' · ') : 'No role set'}
                     {member.phone ? ` · ${member.phone}` : ''}
                     {member.email ? ` · ${member.email}` : ''}
                   </p>
                 </div>
                 <div className="flex items-center gap-3">
+                  <button
+                    type="button"
+                    onClick={() => startEdit(member)}
+                    className="inline-flex items-center gap-1.5 rounded-full border border-white/15 px-3 py-1.5 text-[10.5px] font-semibold text-white/70 hover:border-academic-300/50 hover:text-white"
+                  >
+                    <Pencil size={12} /> Edit
+                  </button>
                   {!member.user_id && (
                     <button
                       type="button"

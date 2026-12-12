@@ -110,7 +110,7 @@ export async function deleteResult(id) {
 export async function listResults() {
   const { data, error } = await client()
     .from('results')
-    .select('id,student_id,session,term,class_id,average,published,created_at,students(full_name,admission_no)')
+    .select('id,student_id,session,term,class_id,average,published,created_at,students(full_name,admission_no,gender,photo_url)')
     .order('created_at', { ascending: false })
     .limit(100)
   if (error) fail(error)
@@ -137,6 +137,31 @@ export async function findStudentByAdmission(admissionNo) {
     .maybeSingle()
   if (error) fail(error)
   return data
+}
+
+export async function addStudent(values) {
+  const { data, error } = await client().from('students').insert(values).select().single()
+  if (error) fail(error)
+  return data
+}
+
+export async function updateStudent(studentId, values) {
+  const { data, error } = await client()
+    .from('students')
+    .update(values)
+    .eq('id', studentId)
+    .select()
+    .single()
+  if (error) fail(error)
+  return data
+}
+
+export async function updateStudentPhoto(studentId, photoUrl) {
+  const { error } = await client()
+    .from('students')
+    .update({ photo_url: photoUrl })
+    .eq('id', studentId)
+  if (error) fail(error)
 }
 
 export async function listStudents() {
@@ -253,6 +278,12 @@ export async function addStaff(values) {
   return data
 }
 
+export async function updateStaff(id, values) {
+  const { data, error } = await client().from('staff').update(values).eq('id', id).select().single()
+  if (error) fail(error)
+  return data
+}
+
 export async function deleteStaff(id) {
   const { error } = await client().rpc('remove_staff', { staff_uuid: id })
   if (error) fail(error)
@@ -288,7 +319,7 @@ export async function listResultsForClasses(classIds) {
   if (!classIds.length) return []
   const { data, error } = await client()
     .from('results')
-    .select('id,student_id,session,term,class_id,average,published,students(full_name,admission_no,gender)')
+    .select('id,student_id,session,term,class_id,average,published,students(full_name,admission_no,gender,photo_url)')
     .in('class_id', classIds)
     .order('session', { ascending: false })
     .order('term', { ascending: false })
@@ -326,7 +357,7 @@ export async function saveClassSubjects(classSlug, subjects) {
 export async function listAssignments() {
   const { data, error } = await client()
     .from('teaching_assignments')
-    .select('id,staff_id,class_slug,subject,staff(full_name,role)')
+    .select('id,staff_id,class_slug,subject,staff(full_name,roles)')
     .order('class_slug')
     .order('subject')
   if (error) fail(error)
@@ -337,7 +368,7 @@ export async function addAssignment(values) {
   const { data, error } = await client()
     .from('teaching_assignments')
     .insert(values)
-    .select('id,staff_id,class_slug,subject,staff(full_name,role)')
+    .select('id,staff_id,class_slug,subject,staff(full_name,roles)')
     .single()
   if (error) fail(error)
   return data

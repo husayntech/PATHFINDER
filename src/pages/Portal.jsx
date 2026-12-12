@@ -501,6 +501,7 @@ export default function Portal() {
                       admissionNo: student.admission_no,
                       classId: student.class_id,
                       gender: student.gender,
+                      photoUrl: student.photo_url,
                     }}
                     result={selectedResult}
                   />

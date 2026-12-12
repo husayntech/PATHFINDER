@@ -243,19 +243,37 @@
     display: none !important;
   }
 
-  /* Print the report sheet only, without the surrounding page. */
-  body * {
-    visibility: hidden;
+  /* Print the report sheet only: hide every element that is neither the
+     sheet, part of it, nor an ancestor containing it. Keeping the ancestors
+     in flow prevents the sheet being clipped by a positioned or overflow-hidden
+     dashboard card. */
+  body *:not(.report-sheet):not(.report-sheet *):not(:has(.report-sheet)) {
+    display: none !important;
   }
 
   .report-sheet,
   .report-sheet * {
-    visibility: visible;
+    visibility: visible !important;
+  }
+
+  /* Flatten dashboard/card layouts around the sheet so a grid column or
+     padded card cannot shrink the printed page. */
+  body *:has(.report-sheet) {
+    display: block !important;
+    position: static !important;
+    width: auto !important;
+    max-width: none !important;
+    height: auto !important;
+    max-height: none !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    overflow: visible !important;
+    transform: none !important;
+    background: transparent !important;
   }
 
   .report-sheet {
-    position: absolute;
-    inset: 0 auto auto 0;
+    position: static !important;
     width: 100% !important;
     max-width: none !important;
     margin: 0 !important;

@@ -127,9 +127,9 @@ export default function Results() {
           </Reveal>
 
           {data && (
-            <Reveal className="mt-10">
+            <div className="mt-10">
               <ReportSheet student={data.student} result={data.result} />
-            </Reveal>
+            </div>
           )}
         </div>
       </section>

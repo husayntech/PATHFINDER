@@ -220,7 +220,7 @@ export default function StaffPortal() {
         title={session && profile ? `Welcome, ${profile.staff.full_name.split(' ')[0]}` : 'Staff Portal'}
         text={
           session && profile
-            ? `${(profile.staff.roles ?? []).join(' · ') || 'Staff'} · ${profile.assignments.length} assignment${profile.assignments.length === 1 ? '' : 's'}`
+            ? `${(profile.staff.roles ?? []).join(' · ') || 'Staff'} · ${profile.staff.employment_type ?? 'Full Staff'} · ${profile.assignments.length} assignment${profile.assignments.length === 1 ? '' : 's'}`
             : 'Sign in to see the classes, students and results for the classes you are assigned to.'
         }
       />
@@ -260,11 +260,12 @@ export default function StaffPortal() {
                 </p>
               )}
 
-              <div className="grid gap-4 sm:grid-cols-3">
+              <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
                 {[
                   ['Classes assigned', classes.length, <BookOpen key="a" size={19} />],
                   ['Subjects', profile.assignments.length, <ClipboardList key="b" size={19} />],
                   ['Students', students.length, <Users key="c" size={19} />],
+                  ['Staff type', profile.staff.employment_type ?? 'Full Staff', <ShieldCheck key="d" size={19} />],
                 ].map(([label, value, icon]) => (
                   <div key={label} className="flex items-center gap-4 rounded-2xl border border-white/10 bg-white/[0.04] p-4">
                     <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-academic/15 text-academic-200">
@@ -387,6 +388,7 @@ export default function StaffPortal() {
                       admissionNo: viewing.student?.admission_no,
                       classId: viewing.result.class_id,
                       gender: viewing.student?.gender,
+                      photoUrl: viewing.student?.photo_url,
                     }}
                     result={viewing.result}
                     actions={false}

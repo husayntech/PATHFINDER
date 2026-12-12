@@ -7,11 +7,13 @@ create table if not exists public.staff (
   roles text[] not null default '{}',
   phone text,
   email text,
+  employment_type text not null default 'Full Staff',
   created_at timestamptz not null default now()
 );
 
 -- Existing installs used a single `role` column; migrate it to `roles`.
 alter table public.staff add column if not exists roles text[] not null default '{}';
+alter table public.staff add column if not exists employment_type text not null default 'Full Staff';
 
 do $$
 begin
@@ -24,6 +26,10 @@ begin
   end if;
 end
 $$;
+
+-- The school now calls the plain "Teacher" role "Subject Teacher".
+update public.staff set roles = array_replace(roles, 'Teacher', 'Subject Teacher')
+  where 'Teacher' = any(roles);
 
 create table if not exists public.class_subjects (
   class_slug text not null,

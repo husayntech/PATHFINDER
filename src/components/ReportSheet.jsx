@@ -45,8 +45,23 @@ function SkillRows({ items }) {
   ))
 }
 
+async function waitForImages() {
+  const images = Array.from(document.querySelectorAll('.report-sheet img'))
+  await Promise.all(
+    images.map((image) =>
+      image.complete
+        ? Promise.resolve()
+        : new Promise((resolve) => {
+            image.addEventListener('load', resolve, { once: true })
+            image.addEventListener('error', resolve, { once: true })
+          })
+    )
+  )
+}
+
 export default function ReportSheet({ student, result, actions = true }) {
   const classId = result?.class_id ?? student?.classId ?? '—'
+  const photoUrl = student?.photoUrl ?? student?.photo_url ?? ''
   const senior = isSeniorClass(classId)
   const split = scoreSplitFor(classId)
   const subjects = Array.isArray(result?.subjects) ? result.subjects : []
@@ -74,7 +89,14 @@ export default function ReportSheet({ student, result, actions = true }) {
           <p className="text-[12px] text-white/55">
             Print in A4 portrait. Use “Save as PDF” in the print dialog to download.
           </p>
-          <button type="button" onClick={() => window.print()} className="btn-primary !px-5 !py-2.5 !text-[12px]">
+          <button
+            type="button"
+            onClick={async () => {
+              await waitForImages()
+              window.print()
+            }}
+            className="btn-primary !px-5 !py-2.5 !text-[12px]"
+          >
             <Printer size={15} />
             Print / Download PDF
           </button>
@@ -95,14 +117,20 @@ export default function ReportSheet({ student, result, actions = true }) {
               <div className="rs-school-address">{SCHOOL.address}</div>
               <div className="rs-school-tel">Tel: {SCHOOL_PHONES}</div>
             </div>
-            <div className="rs-photo-box" aria-hidden="true">
-              <svg viewBox="0 0 24 24" fill="none" strokeWidth="1.6" stroke="currentColor">
-                <circle cx="12" cy="8" r="4" />
-                <path d="M4 20c0-4 3.6-6 8-6s8 2 8 6" />
-              </svg>
-              STUDENT
-              <br />
-              PHOTO
+            <div className={`rs-photo-box${photoUrl ? ' rs-photo-has-img' : ''}`}>
+              {photoUrl ? (
+                <img src={photoUrl} alt={`${student?.fullName ?? 'Student'} photograph`} />
+              ) : (
+                <>
+                  <svg viewBox="0 0 24 24" fill="none" strokeWidth="1.6" stroke="currentColor" aria-hidden="true">
+                    <circle cx="12" cy="8" r="4" />
+                    <path d="M4 20c0-4 3.6-6 8-6s8 2 8 6" />
+                  </svg>
+                  STUDENT
+                  <br />
+                  PHOTO
+                </>
+              )}
             </div>
           </header>
 

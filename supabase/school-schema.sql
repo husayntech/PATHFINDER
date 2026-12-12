@@ -34,6 +34,7 @@ create table if not exists public.students (
   full_name text not null,
   class_id text not null,
   gender text,
+  photo_url text,
   dob date,
   email text,
   phone text,
@@ -55,6 +56,8 @@ create table if not exists public.results (
   average numeric(5, 2),
   position integer,
   total_students integer,
+  time_present integer,
+  time_absent integer,
   teacher_comment text,
   principal_comment text,
   published boolean not null default false,
@@ -309,7 +312,8 @@ as $$
       'fullName', s.full_name,
       'admissionNo', s.admission_no,
       'classId', s.class_id,
-      'gender', s.gender
+      'gender', s.gender,
+      'photoUrl', s.photo_url
     ),
     'result', to_jsonb(r) - 'student_id'
   )
