@@ -228,6 +228,12 @@ export default function ReportSheet({ student, result, actions = true }) {
             <div className="rs-logo-box">
               <img src="/images/school-logo.png" alt={`${SCHOOL.name} logo`} />
             </div>
+            <div className="rs-school-meta">
+              <div className="rs-school-name">{SCHOOL.name}</div>
+              <div className="rs-school-motto">Motto: Illuminating The World</div>
+              <div className="rs-school-address">{SCHOOL.address}</div>
+              <div className="rs-school-tel">Tel: {SCHOOL_PHONES}</div>
+            </div>
             <div className={`rs-photo-box${photoUrl ? ' rs-photo-has-img' : ''}`}>
               {photoUrl ? (
                 <img src={photoUrl} alt={`${student?.fullName ?? 'Student'} photograph`} />
@@ -242,12 +248,6 @@ export default function ReportSheet({ student, result, actions = true }) {
                   PHOTO
                 </>
               )}
-            </div>
-            <div className="rs-school-meta">
-              <div className="rs-school-name">{SCHOOL.name}</div>
-              <div className="rs-school-motto">Motto: Illuminating The World</div>
-              <div className="rs-school-address">{SCHOOL.address}</div>
-              <div className="rs-school-tel">Tel: {SCHOOL_PHONES}</div>
             </div>
           </header>
 
