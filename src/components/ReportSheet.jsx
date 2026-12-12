@@ -205,23 +205,6 @@ export default function ReportSheet({ student, result, actions = true }) {
 
   return (
     <div className="report-sheet">
-      {actions && (
-        <div className="no-print mb-4 flex flex-wrap items-center justify-between gap-3">
-          <p className="text-[12px] text-white/55">
-            Downloads the full A4 sheet as a PDF, exactly as shown below.
-          </p>
-          <button
-            type="button"
-            onClick={downloadPdf}
-            disabled={downloading}
-            className="btn-primary !px-5 !py-2.5 !text-[12px] disabled:opacity-60"
-          >
-            {downloading ? <Loader2 size={15} className="animate-spin" /> : <Download size={15} />}
-            {downloading ? 'Building PDF…' : 'Download PDF'}
-          </button>
-        </div>
-      )}
-
       <article className="rs-sheet" ref={sheetRef}>
         <div className="rs-content">
           <header className="rs-header">
@@ -439,6 +422,23 @@ export default function ReportSheet({ student, result, actions = true }) {
           </div>
         </div>
       </article>
+
+      {actions && (
+        <div className="no-print mt-4 flex flex-wrap items-center justify-between gap-3">
+          <p className="text-[12px] text-white/55">
+            Check the preview above, then download the same sheet as a PDF.
+          </p>
+          <button
+            type="button"
+            onClick={downloadPdf}
+            disabled={downloading}
+            className="btn-primary !px-5 !py-2.5 !text-[12px] disabled:opacity-60"
+          >
+            {downloading ? <Loader2 size={15} className="animate-spin" /> : <Download size={15} />}
+            {downloading ? 'Building PDF…' : 'Download PDF'}
+          </button>
+        </div>
+      )}
     </div>
   )
 }
