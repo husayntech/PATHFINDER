@@ -3,12 +3,14 @@
 
 .report-sheet {
   width: 100%;
+  overflow-x: auto;
 }
 
 .rs-sheet {
   box-sizing: border-box;
   width: 820px;
-  max-width: 100%;
+  max-width: none;
+  flex: none;
   margin: 0 auto;
   background: #ffffff;
   color: #111827;
@@ -28,17 +30,6 @@
   box-sizing: border-box;
   margin: 0;
   padding: 0;
-}
-
-.rs-watermark {
-  position: absolute;
-  top: 52%;
-  left: 50%;
-  transform: translate(-50%, -50%);
-  width: 310px;
-  opacity: 0.05;
-  pointer-events: none;
-  z-index: 0;
 }
 
 .rs-content {
@@ -410,22 +401,19 @@
   height: 17px;
 }
 
-@media screen and (max-width: 860px) {
-  .report-sheet {
-    overflow-x: auto;
-    padding-bottom: 6px;
-  }
-
-  .rs-sheet {
-    min-width: 780px;
-  }
-}
-
 @media print {
+  .report-sheet {
+    overflow: visible !important;
+  }
+
+  /* Keep the printed sheet identical to the on-screen sheet: same 820px
+     layout, scaled down just enough to sit inside an A4 page with margins. */
   .rs-sheet {
-    width: 100% !important;
+    width: 820px !important;
     max-width: none !important;
     min-width: 0 !important;
+    margin: 0 auto !important;
+    zoom: 0.9;
     border-radius: 0 !important;
     box-shadow: none !important;
     overflow: visible !important;
@@ -444,6 +432,12 @@
     max-width: 100% !important;
   }
 
+  .rs-logo-box,
+  .rs-photo-box {
+    display: flex !important;
+    visibility: visible !important;
+  }
+
   .rs-logo-box img {
     max-height: 78px !important;
   }
@@ -453,6 +447,7 @@
     height: 100% !important;
     object-fit: cover !important;
   }
+
 
   .rs-sheet tr {
     break-inside: avoid;

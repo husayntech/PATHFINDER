@@ -179,7 +179,7 @@
   }
 
   @media print {
-    header,
+    header:not(.rs-header),
     footer,
     .no-print {
       display: none !important;
@@ -229,7 +229,7 @@
 /* Printed report sheets — clean A4 output */
 @page {
   size: A4 portrait;
-  margin: 12mm;
+  margin: 6mm;
 }
 
 @media print {

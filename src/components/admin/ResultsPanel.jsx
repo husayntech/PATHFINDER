@@ -762,24 +762,25 @@ export default function ResultsPanel() {
                   {saving ? 'Saving…' : resultId ? 'Update result' : 'Save result'}
                 </button>
               </section>
-
-              {previewStudent && previewResult && (
-                <section className="rounded-2xl border border-white/10 bg-white/[0.03] p-5">
-                  <h3 className="flex items-center gap-2 text-[15px] font-semibold text-white">
-                    <FilePlus2 size={16} className="text-academic-200" /> Complete report sheet
-                  </h3>
-                  <p className="mt-1 text-[11.5px] text-white/45">
-                    This is the full sheet parents and students see. Edit the fields above and it updates live.
-                  </p>
-                  <div className="mt-4">
-                    <ReportSheet student={previewStudent} result={previewResult} />
-                  </div>
-                </section>
-              )}
             </>
           )}
         </div>
       </div>
+
+      {previewStudent && previewResult && (
+        <section className="rounded-2xl border border-white/10 bg-white/[0.03] p-5">
+          <h3 className="flex items-center gap-2 text-[15px] font-semibold text-white">
+            <FilePlus2 size={16} className="text-academic-200" /> Complete report sheet
+          </h3>
+          <p className="mt-1 text-[11.5px] text-white/45">
+            This is the full sheet parents and students see, shown at full A4 width. Edit the fields
+            above and it updates live.
+          </p>
+          <div className="mt-4">
+            <ReportSheet student={previewStudent} result={previewResult} />
+          </div>
+        </section>
+      )}
 
       <section className="rounded-2xl border border-white/10 bg-white/[0.03] p-5">
         <div className="flex flex-wrap items-center justify-between gap-3">
