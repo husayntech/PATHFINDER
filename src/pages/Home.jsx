@@ -49,7 +49,7 @@ export default function Home() {
 
   usePageMeta(
     'Building Knowledge, Nurturing Faith, Shaping Tomorrow',
-    'Pathfinders Islamic Model Schools, Ilorin — a secondary school combining quality conventional education with sound Islamic upbringing. Admissions into JSS 1–3 and SSS 1–2.'
+    'Pathfinders Islamic Model Schools, Ilorin — a secondary school combining quality conventional education with sound Islamic upbringing. Admissions into JSS 1–3 and SSS 1–3.'
   )
 
   return (

@@ -254,7 +254,7 @@ begin
   if position('@' in applicant_email) = 0 then
     raise exception 'Please enter a valid email address.';
   end if;
-  if klass not in ('JSS 1', 'JSS 2', 'JSS 3', 'SSS 1', 'SSS 2') then
+  if klass not in ('JSS 1', 'JSS 2', 'JSS 3', 'SSS 1', 'SSS 2', 'SSS 3') then
     raise exception 'That class is not open for application.';
   end if;
 

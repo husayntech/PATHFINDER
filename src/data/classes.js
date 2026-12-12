@@ -116,10 +116,36 @@ export const CLASSES = [
       'Geography',
     ],
   },
+  {
+    id: 'sss-3',
+    name: 'SSS 3',
+    level: 'Senior Secondary',
+    summary:
+      'The final senior year, with intensive WAEC and NECO preparation, revision and exam practice.',
+    subjects: [
+      'English Language',
+      'Mathematics',
+      'Deen',
+      'Computer (ICT)',
+      'Agric. Science',
+      'Civic Education',
+      'Arabic',
+      'Further Maths / Yoruba',
+      'Biology',
+      'Chemistry / Govt / Comm.',
+      'Physics / Lit / Account',
+      'Tahfidhul Qur’an',
+      'Trade',
+      'Economics',
+      'Garment',
+      'Geography',
+    ],
+  },
 ]
 
 export const classById = (id) => CLASSES.find((item) => item.id === id) ?? null
-export const classByName = (name) => CLASSES.find((item) => item.name === name) ?? null
+export const classByName = (name) =>
+  CLASSES.find((item) => item.name.toLowerCase() === String(name ?? '').trim().toLowerCase()) ?? null
 
 export const findClass = (idOrName) => classById(idOrName) ?? classByName(idOrName)
 

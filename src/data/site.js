@@ -87,12 +87,12 @@ export const PROGRAMMES = [
     levelShort: 'Senior School',
     description:
       'Focused, disciplined study that prepares students for the next stage of their academic journey.',
-    classes: ['SSS 1', 'SSS 2'],
+    classes: ['SSS 1', 'SSS 2', 'SSS 3'],
     icon: 'Compass',
   },
 ]
 
-export const ADMISSION_CLASSES = ['JSS 1', 'JSS 2', 'JSS 3', 'SSS 1', 'SSS 2']
+export const ADMISSION_CLASSES = ['JSS 1', 'JSS 2', 'JSS 3', 'SSS 1', 'SSS 2', 'SSS 3']
 
 export const GALLERY = [
   {
@@ -177,7 +177,7 @@ export const NEWS = [
       'A simple guide to the classes on offer, the application process and the steps that follow after a form is submitted.',
     body: [
       'Choosing a secondary school is one of the most important decisions a family makes. This sample article is placed here to demonstrate how admissions announcements will appear on the website.',
-      'Applications are currently offered into Junior Secondary School (JSS 1–3) and Senior Secondary School (SSS 1–2). Parents and guardians can complete the online application form, after which the admissions office reviews the submission and contacts the family.',
+      'Applications are currently offered into Junior Secondary School (JSS 1–3) and Senior Secondary School (SSS 1–3). Parents and guardians can complete the online application form, after which the admissions office reviews the submission and contacts the family.',
       'Submitting an application does not mean admission has been granted. Families are encouraged to call the admissions line if they have questions at any stage.',
     ],
   },
