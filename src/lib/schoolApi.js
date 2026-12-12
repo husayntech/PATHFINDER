@@ -97,6 +97,44 @@ export async function findResultForStudent(studentId, session, term) {
   return data
 }
 
+// Highest, lowest and average total per subject across the saved results for a
+// class, session and term. Used to fill the report sheet's class columns.
+export async function listClassSubjectStats(classIds, session, term) {
+  const ids = [...new Set((Array.isArray(classIds) ? classIds : [classIds]).filter(Boolean))]
+  if (!ids.length) return {}
+  const { data, error } = await client()
+    .from('results')
+    .select('subjects')
+    .in('class_id', ids)
+    .eq('session', session)
+    .eq('term', term)
+  if (error) fail(error)
+
+  const buckets = {}
+  for (const result of data ?? []) {
+    for (const row of Array.isArray(result.subjects) ? result.subjects : []) {
+      const subject = String(row?.subject ?? '').trim()
+      const total = Number(row?.total) || (Number(row?.ca) || 0) + (Number(row?.exam) || 0)
+      if (!subject || !Number.isFinite(total) || total <= 0) continue
+      const bucket = (buckets[subject] ??= { sum: 0, count: 0, highest: total, lowest: total })
+      bucket.sum += total
+      bucket.count += 1
+      bucket.highest = Math.max(bucket.highest, total)
+      bucket.lowest = Math.min(bucket.lowest, total)
+    }
+  }
+
+  const stats = {}
+  for (const [subject, bucket] of Object.entries(buckets)) {
+    stats[subject] = {
+      highest: bucket.highest,
+      lowest: bucket.lowest,
+      average: Math.round((bucket.sum / bucket.count) * 10) / 10,
+    }
+  }
+  return stats
+}
+
 export async function updateResult(id, patch) {
   const { error } = await client().from('results').update(patch).eq('id', id)
   if (error) fail(error)

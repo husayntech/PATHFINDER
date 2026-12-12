@@ -401,6 +401,13 @@
   height: 17px;
 }
 
+.rs-sheet td.rs-rating-on {
+  background: #e6f2f5;
+  color: #0f5c73;
+  font-weight: 800;
+  font-size: 11px;
+}
+
 @media print {
   .report-sheet {
     overflow: visible !important;

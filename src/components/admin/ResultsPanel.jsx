@@ -30,10 +30,50 @@ import {
   TERMS,
 } from '../../lib/grades'
 import { CLASSES, classById, findClass } from '../../data/classes'
+import { BEHAVIOUR_SKILLS, PRACTICAL_SKILLS, RATING_COLUMNS } from '../../lib/ratings'
 import ReportSheet from '../ReportSheet'
 
 function blankRows(subjects) {
   return (subjects ?? []).map((subject) => ({ subject, ca: '', exam: '' }))
+}
+
+function RatingList({ title, items, ratings, onRate }) {
+  return (
+    <div>
+      <p className="text-[10px] font-bold uppercase tracking-[0.14em] text-white/40">{title}</p>
+      <ul className="mt-2 space-y-1.5">
+        {items.map((label) => {
+          const current = Number(ratings[label])
+          return (
+            <li key={label} className="flex items-center justify-between gap-2">
+              <span className="text-[11.5px] text-white/70">{label}</span>
+              <span className="flex items-center gap-1">
+                {RATING_COLUMNS.map((value) => {
+                  const active = current === value
+                  return (
+                    <button
+                      key={value}
+                      type="button"
+                      onClick={() => onRate(label, value)}
+                      aria-label={`${label}: ${value}`}
+                      aria-pressed={active}
+                      className={`h-6 w-6 rounded text-[10.5px] font-bold transition-colors ${
+                        active
+                          ? 'bg-academic text-white'
+                          : 'border border-white/15 text-white/50 hover:border-white/35 hover:text-white'
+                      }`}
+                    >
+                      {value}
+                    </button>
+                  )
+                })}
+              </span>
+            </li>
+          )
+        })}
+      </ul>
+    </div>
+  )
 }
 
 export default function ResultsPanel() {
@@ -58,6 +98,7 @@ export default function ResultsPanel() {
   const [timeAbsent, setTimeAbsent] = useState('')
   const [teacherComment, setTeacherComment] = useState('')
   const [principalComment, setPrincipalComment] = useState('')
+  const [ratings, setRatings] = useState({})
   const [published, setPublished] = useState(false)
 
   const [saving, setSaving] = useState(false)
@@ -109,6 +150,7 @@ export default function ResultsPanel() {
         time_absent: timeAbsent === '' ? null : Number(timeAbsent),
         teacher_comment: teacherComment,
         principal_comment: principalComment,
+        ratings,
         published,
       }
     : null
@@ -183,6 +225,11 @@ export default function ResultsPanel() {
     setTimeAbsent(result.time_absent ?? '')
     setTeacherComment(result.teacher_comment ?? '')
     setPrincipalComment(result.principal_comment ?? '')
+    setRatings(
+      result.ratings && typeof result.ratings === 'object' && !Array.isArray(result.ratings)
+        ? result.ratings
+        : {}
+    )
     setPublished(Boolean(result.published))
   }
 
@@ -195,6 +242,7 @@ export default function ResultsPanel() {
     setTimeAbsent('')
     setTeacherComment('')
     setPrincipalComment('')
+    setRatings({})
     setPublished(false)
   }
 
@@ -221,6 +269,7 @@ export default function ResultsPanel() {
     setTimeAbsent('')
     setTeacherComment('')
     setPrincipalComment('')
+    setRatings({})
     setPublished(false)
     setCustomSubject('')
     setLookupError('')
@@ -300,6 +349,15 @@ export default function ResultsPanel() {
 
   const removeRow = (index) => setRows((current) => current.filter((_, rowIndex) => rowIndex !== index))
 
+  const rate = (label, value) => {
+    setRatings((current) => {
+      const next = { ...current }
+      if (Number(next[label]) === value) delete next[label]
+      else next[label] = value
+      return next
+    })
+  }
+
   const persist = async () => {
     if (!student) {
       setError('Select a student first.')
@@ -327,6 +385,7 @@ export default function ResultsPanel() {
         time_absent: timeAbsent === '' ? null : Number(timeAbsent),
         teacher_comment: teacherComment || null,
         principal_comment: principalComment || null,
+        ratings,
         published,
       })
       setResultId(saved.id)
@@ -750,6 +809,43 @@ export default function ResultsPanel() {
                       className="field resize-none"
                     />
                   </label>
+                </div>
+
+                <div className="mt-4 rounded-xl border border-white/10 bg-white/[0.03] p-4">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-white/45">
+                      Skills &amp; behaviour
+                    </p>
+                    <div className="flex items-center gap-3">
+                      <p className="text-[10.5px] text-white/40">
+                        5 Excellent · 4 Good · 3 Fairly Good · 2 Poor · 1 Very Poor
+                      </p>
+                      <button
+                        type="button"
+                        onClick={() => setRatings({})}
+                        className="text-[10.5px] font-semibold text-white/40 hover:text-white"
+                      >
+                        Clear
+                      </button>
+                    </div>
+                  </div>
+                  <p className="mt-1 text-[10.5px] text-white/35">
+                    Click a number to rate; click the same number again to clear it.
+                  </p>
+                  <div className="mt-3 grid gap-5 md:grid-cols-2">
+                    <RatingList
+                      title="Behaviour"
+                      items={BEHAVIOUR_SKILLS}
+                      ratings={ratings}
+                      onRate={rate}
+                    />
+                    <RatingList
+                      title="Practical skills"
+                      items={PRACTICAL_SKILLS}
+                      ratings={ratings}
+                      onRate={rate}
+                    />
+                  </div>
                 </div>
 
                 <button

@@ -1,24 +1,18 @@
-import { Printer } from 'lucide-react'
+import { useEffect, useRef, useState } from 'react'
+import { Download, Loader2 } from 'lucide-react'
 import { SCHOOL } from '../data/site'
+import { findClass } from '../data/classes'
 import { gradeFor, isSeniorClass, scoreSplitFor } from '../lib/grades'
+import { listClassSubjectStats } from '../lib/schoolApi'
+import {
+  BEHAVIOUR_SKILLS,
+  PRACTICAL_SKILLS,
+  RATING_COLUMNS,
+  averageRating,
+} from '../lib/ratings'
 import '../styles/report-sheet.css'
 
 const SCHOOL_PHONES = '08054508624, 08032096267, 08060391189'
-
-const BEHAVIOUR_SKILLS = [
-  'Punctuality',
-  'Attentiveness',
-  'Neatness',
-  'Reliability & Honesty',
-  'Sense of Responsibility',
-  'Politeness',
-  'Perseverance',
-  'Relationship with others',
-  'Relationship with staff',
-  'Self Control',
-]
-
-const PRACTICAL_SKILLS = ['Handwriting', 'Fluency', 'Games & Sports', 'Drawing & Painting']
 
 function ordinal(value) {
   const number = Number(value)
@@ -32,17 +26,20 @@ function ordinal(value) {
   return `${number}th`
 }
 
-function SkillRows({ items }) {
-  return items.map((label) => (
-    <tr key={label} className="rs-empty-row">
-      <td className="rs-subj">{label}</td>
-      <td />
-      <td />
-      <td />
-      <td />
-      <td />
-    </tr>
-  ))
+function SkillRows({ items, ratings = {} }) {
+  return items.map((label) => {
+    const score = Number(ratings[label])
+    return (
+      <tr key={label} className={score ? undefined : 'rs-empty-row'}>
+        <td className="rs-subj">{label}</td>
+        {RATING_COLUMNS.map((column) => (
+          <td key={column} className={score === column ? 'rs-rating-on' : undefined}>
+            {score === column ? '✓' : ''}
+          </td>
+        ))}
+      </tr>
+    )
+  })
 }
 
 async function waitForImages() {
@@ -64,10 +61,47 @@ export default function ReportSheet({ student, result, actions = true }) {
   const photoUrl = student?.photoUrl ?? student?.photo_url ?? ''
   const senior = isSeniorClass(classId)
   const split = scoreSplitFor(classId)
+  const session = result?.session ?? ''
+  const term = result?.term ?? ''
+  const ratings = result?.ratings && typeof result.ratings === 'object' ? result.ratings : {}
+  const behaviourScore = averageRating(ratings, BEHAVIOUR_SKILLS)
+  const skillsScore = averageRating(ratings, PRACTICAL_SKILLS)
+
+  const sheetRef = useRef(null)
+  const [downloading, setDownloading] = useState(false)
+  const [classStats, setClassStats] = useState({})
+
+  useEffect(() => {
+    if (!classId || classId === '—' || !session || !term) {
+      setClassStats({})
+      return undefined
+    }
+    let active = true
+    setClassStats({})
+    const resolved = findClass(classId)
+    const classIds = [...new Set([classId, resolved?.id, resolved?.name].filter(Boolean))]
+    listClassSubjectStats(classIds, session, term)
+      .then((stats) => {
+        if (active) setClassStats(stats)
+      })
+      .catch(() => {})
+    return () => {
+      active = false
+    }
+  }, [classId, session, term])
+
   const subjects = Array.isArray(result?.subjects) ? result.subjects : []
   const rows = subjects.map((row) => {
     const total = Number(row.total) || (Number(row.ca) || 0) + (Number(row.exam) || 0)
-    return { ...row, total, grade: gradeFor(total, classId).grade }
+    const stats = classStats[row.subject] ?? {}
+    return {
+      ...row,
+      total,
+      grade: gradeFor(total, classId).grade,
+      class_highest: row.class_highest ?? row.classHighest ?? stats.highest ?? '',
+      class_lowest: row.class_lowest ?? row.classLowest ?? stats.lowest ?? '',
+      class_average: row.class_average ?? row.classAverage ?? stats.average ?? '',
+    }
   })
   const totalScore = rows.reduce((sum, row) => sum + (Number(row.total) || 0), 0)
   const average =
@@ -82,28 +116,113 @@ export default function ReportSheet({ student, result, actions = true }) {
       : 'BST (Basic Science & Technology), PVS (Pre-Vocational Studies)'
     : null
 
+  // Build the PDF in the browser so one click downloads the same sheet that is
+  // on screen, without going through the print dialog. Images are inlined as
+  // data URLs first, otherwise the canvas would drop cross-origin photos.
+  const downloadPdf = async () => {
+    const node = sheetRef.current
+    if (!node || downloading) return
+    setDownloading(true)
+    const restored = []
+    try {
+      await waitForImages()
+      for (const image of Array.from(node.querySelectorAll('img'))) {
+        if (!image.src || image.src.startsWith('data:')) continue
+        try {
+          const response = await fetch(image.src, { mode: 'cors' })
+          if (!response.ok) continue
+          const blob = await response.blob()
+          const dataUrl = await new Promise((resolve, reject) => {
+            const reader = new FileReader()
+            reader.onload = () => resolve(reader.result)
+            reader.onerror = reject
+            reader.readAsDataURL(blob)
+          })
+          restored.push([image, image.getAttribute('src')])
+          image.setAttribute('src', String(dataUrl))
+          await new Promise((resolve) => {
+            if (image.complete) resolve()
+            else {
+              image.addEventListener('load', resolve, { once: true })
+              image.addEventListener('error', resolve, { once: true })
+            }
+          })
+        } catch {
+          // Leave that image as-is; the rest of the sheet still downloads.
+        }
+      }
+
+      const [{ default: html2canvas }, { jsPDF }] = await Promise.all([
+        import('html2canvas'),
+        import('jspdf'),
+      ])
+      const canvas = await html2canvas(node, {
+        scale: 2,
+        backgroundColor: '#ffffff',
+        useCORS: true,
+        logging: false,
+        windowWidth: node.scrollWidth,
+      })
+
+      const pdf = new jsPDF({ orientation: 'portrait', unit: 'mm', format: 'a4' })
+      const margin = 6
+      const pageWidth = 210
+      const pageHeight = 297
+      const maxWidth = pageWidth - margin * 2
+      const maxHeight = pageHeight - margin * 2
+      let width = maxWidth
+      let height = (canvas.height * width) / canvas.width
+      if (height > maxHeight) {
+        height = maxHeight
+        width = (canvas.width * height) / canvas.height
+      }
+      pdf.addImage(
+        canvas.toDataURL('image/jpeg', 0.95),
+        'JPEG',
+        (pageWidth - width) / 2,
+        margin,
+        width,
+        height
+      )
+      const fileName = [
+        student?.fullName ?? 'Report sheet',
+        term,
+        session,
+      ]
+        .join(' ')
+        .replace(/[^a-z0-9]+/gi, '-')
+        .replace(/^-+|-+$/g, '')
+      pdf.save(`${fileName || 'report-sheet'}.pdf`)
+    } catch {
+      window.alert('Could not build the PDF. Please try again.')
+    } finally {
+      for (const [image, src] of restored) {
+        if (src) image.setAttribute('src', src)
+      }
+      setDownloading(false)
+    }
+  }
+
   return (
     <div className="report-sheet">
       {actions && (
         <div className="no-print mb-4 flex flex-wrap items-center justify-between gap-3">
           <p className="text-[12px] text-white/55">
-            Print in A4 portrait. Use “Save as PDF” in the print dialog to download.
+            Downloads the full A4 sheet as a PDF, exactly as shown below.
           </p>
           <button
             type="button"
-            onClick={async () => {
-              await waitForImages()
-              window.print()
-            }}
-            className="btn-primary !px-5 !py-2.5 !text-[12px]"
+            onClick={downloadPdf}
+            disabled={downloading}
+            className="btn-primary !px-5 !py-2.5 !text-[12px] disabled:opacity-60"
           >
-            <Printer size={15} />
-            Print / Download PDF
+            {downloading ? <Loader2 size={15} className="animate-spin" /> : <Download size={15} />}
+            {downloading ? 'Building PDF…' : 'Download PDF'}
           </button>
         </div>
       )}
 
-      <article className="rs-sheet">
+      <article className="rs-sheet" ref={sheetRef}>
         <div className="rs-content">
           <header className="rs-header">
             <div className="rs-logo-box">
@@ -140,7 +259,7 @@ export default function ReportSheet({ student, result, actions = true }) {
             {[
               ['Name of Student:', student?.fullName ?? '—'],
               ['Sex:', student?.gender ?? '—'],
-              ['Class:', classId],
+              ['Class:', findClass(classId)?.name ?? classId],
               ['No. in Class:', result?.total_students ?? ''],
               ['Time Present:', result?.time_present ?? ''],
               ['Time Absent:', result?.time_absent ?? ''],
@@ -232,9 +351,9 @@ export default function ReportSheet({ student, result, actions = true }) {
                 </thead>
                 <tbody>
                   <tr className="rs-subhead"><td colSpan={6}>BEHAVIOUR</td></tr>
-                  <SkillRows items={BEHAVIOUR_SKILLS} />
+                  <SkillRows items={BEHAVIOUR_SKILLS} ratings={ratings} />
                   <tr className="rs-subhead"><td colSpan={6}>SKILLS</td></tr>
-                  <SkillRows items={PRACTICAL_SKILLS} />
+                  <SkillRows items={PRACTICAL_SKILLS} ratings={ratings} />
                 </tbody>
               </table>
             </div>
@@ -253,11 +372,11 @@ export default function ReportSheet({ student, result, actions = true }) {
             </div>
             <div className="rs-summary-box">
               <div className="rs-summary-title">Affective (Behavioural)</div>
-              <div className="rs-summary-val" />
+              <div className="rs-summary-val">{behaviourScore ? `${behaviourScore} / 5` : ''}</div>
             </div>
             <div className="rs-summary-box">
               <div className="rs-summary-title">Psychomotive (Skills)</div>
-              <div className="rs-summary-val" />
+              <div className="rs-summary-val">{skillsScore ? `${skillsScore} / 5` : ''}</div>
             </div>
           </div>
 
