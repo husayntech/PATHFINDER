@@ -27,6 +27,7 @@ export function ContentProvider({ children }) {
   const [edits, setEdits] = useState({})
   const [session, setSession] = useState(null)
   const [role, setRole] = useState(null)
+  const [roleLoading, setRoleLoading] = useState(false)
   const [editingEnabled, setEditingEnabledState] = useState(false)
   const [editing, setEditing] = useState(() => sessionStorage.getItem(EDITING_KEY) === '1')
   const [showDrafts, setShowDrafts] = useState(true)
@@ -81,9 +82,11 @@ export function ContentProvider({ children }) {
   useEffect(() => {
     if (!supabase || !session?.user) {
       setRole(null)
+      setRoleLoading(false)
       return
     }
     let active = true
+    setRoleLoading(true)
     fetchRole(session.user.id)
       .then(async (nextRole) => {
         if (!active) return
@@ -96,6 +99,9 @@ export function ContentProvider({ children }) {
         }
       })
       .catch((error) => console.error('[content] role lookup failed', error))
+      .finally(() => {
+        if (active) setRoleLoading(false)
+      })
     return () => {
       active = false
     }
@@ -273,6 +279,7 @@ export function ContentProvider({ children }) {
       hasBackend: isSupabaseConfigured,
       session,
       role,
+      roleLoading,
       canEdit,
       isAdmin,
       editing,
@@ -304,6 +311,7 @@ export function ContentProvider({ children }) {
     [
       session,
       role,
+      roleLoading,
       canEdit,
       isAdmin,
       editing,

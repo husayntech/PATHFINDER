@@ -178,6 +178,7 @@ export default function Admin() {
     hasBackend,
     session,
     role,
+    roleLoading,
     canEdit,
     startEditing,
     editingEnabled,
@@ -214,18 +215,28 @@ export default function Admin() {
     )
   }
 
+  if (roleLoading) {
+    return (
+      <Shell>
+        <p className="flex items-center gap-2 text-[13px] text-white/60">
+          <Loader2 size={16} className="animate-spin" /> Checking your access…
+        </p>
+      </Shell>
+    )
+  }
+
   if (!canEdit) {
     return (
       <Shell>
-        <div className="rounded-3xl border border-white/10 bg-white/[0.04] p-7">
-          <h1 className="text-xl">No editing permission</h1>
-          <p className="mt-3 text-[13.5px] text-white/70">
-            This account is signed in as <strong>{role ?? 'viewer'}</strong>. Ask the school&apos;s
-            administrator to grant editing rights.
-          </p>
-          <button type="button" onClick={signOut} className="btn-outline mt-6">
-            <LogOut size={15} />
-            Sign out
+        <p className="mx-auto mb-4 max-w-md rounded-xl border border-amber-300/30 bg-amber-400/10 p-3.5 text-[12.5px] leading-relaxed text-amber-100">
+          You are signed in as <strong>{session.user.email}</strong>{' '}
+          (<strong>{role ?? 'no role'}</strong>), which cannot open the administrator dashboard.
+          Sign in below with an administrator account, or sign out to switch.
+        </p>
+        <LoginForm />
+        <div className="mt-4 text-center">
+          <button type="button" onClick={signOut} className="btn-outline !px-4 !py-2.5 !text-[12px]">
+            <LogOut size={14} /> Sign out of {session.user.email}
           </button>
         </div>
       </Shell>

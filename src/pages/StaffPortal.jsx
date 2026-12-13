@@ -600,21 +600,28 @@ export default function StaffPortal() {
               <Loader2 size={17} className="animate-spin" /> Loading your assignments…
             </div>
           ) : !profile ? (
-            <div className="mx-auto max-w-xl rounded-3xl border border-white/10 bg-white/[0.04] p-7 text-center">
-              <ShieldCheck size={28} className="mx-auto text-academic-200" />
-              <h2 className="mt-3 text-xl text-white">No staff record linked</h2>
-              <p className="mt-2 text-[13px] leading-relaxed text-slate-400">
-                This account is signed in but is not linked to a staff record. Ask the school
-                administrator to create your staff login, or use the student portal if you are a
-                student.
+            <div className="mx-auto max-w-md">
+              <p className="mb-4 rounded-xl border border-amber-300/30 bg-amber-400/10 p-3.5 text-[12.5px] leading-relaxed text-amber-100">
+                You are signed in as <strong>{session.user.email}</strong>, which is not a staff
+                account. Enter a staff email and password below to continue.
               </p>
-              <div className="mt-6 flex flex-wrap justify-center gap-3">
+              <LoginCard />
+              <div className="mt-4 flex flex-wrap justify-center gap-3">
                 {(role === 'admin' || role === 'editor') && (
-                  <Link to="/admin" className="btn-primary">Open admin dashboard</Link>
+                  <Link to="/admin" className="btn-primary !px-4 !py-2.5 !text-[12px]">
+                    Open admin dashboard
+                  </Link>
                 )}
-                <Link to="/portal" className="btn-outline">Student portal</Link>
-                <button type="button" onClick={signOut} className="btn-outline">Sign out</button>
+                <Link to="/portal" className="btn-outline !px-4 !py-2.5 !text-[12px]">Student portal</Link>
+                <button type="button" onClick={signOut} className="btn-outline !px-4 !py-2.5 !text-[12px]">
+                  Sign out of {session.user.email}
+                </button>
               </div>
+              {error && (
+                <p role="alert" className="mt-4 flex items-start gap-2 rounded-xl border border-rose-400/30 bg-rose-500/10 p-3.5 text-[12.5px] text-rose-200">
+                  <AlertCircle size={16} className="mt-0.5 shrink-0" /> {error}
+                </p>
+              )}
             </div>
           ) : (
             <div className="space-y-8">
