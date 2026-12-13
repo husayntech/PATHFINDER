@@ -1,5 +1,5 @@
-import { useEffect, useMemo, useState } from 'react'
-import { AlertCircle, CheckCircle2, ClipboardList, Loader2, Plus, Trash2 } from 'lucide-react'
+import { useEffect, useMemo, useRef, useState } from 'react'
+import { AlertCircle, Check, CheckCircle2, ChevronDown, ClipboardList, Loader2, Plus, Trash2 } from 'lucide-react'
 import { CLASSES, classById } from '../../data/classes'
 import {
   addAssignment,
@@ -28,6 +28,8 @@ export default function AssignmentsPanel() {
   const [ctStaffId, setCtStaffId] = useState('')
   const [ctClassSlug, setCtClassSlug] = useState(CLASSES[0].id)
   const [ctSaving, setCtSaving] = useState(false)
+  const [subjectMenuOpen, setSubjectMenuOpen] = useState(false)
+  const subjectMenuRef = useRef(null)
 
   const load = async () => {
     setLoading(true)
@@ -60,6 +62,22 @@ export default function AssignmentsPanel() {
     load()
   }, [])
 
+  useEffect(() => {
+    if (!subjectMenuOpen) return undefined
+    const onPointerDown = (event) => {
+      if (!subjectMenuRef.current?.contains(event.target)) setSubjectMenuOpen(false)
+    }
+    const onKeyDown = (event) => {
+      if (event.key === 'Escape') setSubjectMenuOpen(false)
+    }
+    document.addEventListener('mousedown', onPointerDown)
+    document.addEventListener('keydown', onKeyDown)
+    return () => {
+      document.removeEventListener('mousedown', onPointerDown)
+      document.removeEventListener('keydown', onKeyDown)
+    }
+  }, [subjectMenuOpen])
+
   const subjectOptions = useMemo(
     () => classSubjects[classSlug] ?? classById(classSlug)?.subjects ?? [],
     [classSubjects, classSlug]
@@ -74,6 +92,7 @@ export default function AssignmentsPanel() {
   const changeClass = (slug) => {
     setClassSlug(slug)
     setSubjects([])
+    setSubjectMenuOpen(false)
   }
 
   const submit = async (event) => {
@@ -230,33 +249,62 @@ export default function AssignmentsPanel() {
                 ))}
               </select>
             </label>
-            <div className="sm:col-span-2">
+            <div className="sm:col-span-2" ref={subjectMenuRef}>
               <span className="field-label">Subjects (select one or more)</span>
-              <div className="mt-1.5 flex flex-wrap gap-2">
-                {subjectOptions.map((option) => {
-                  const active = subjects.includes(option)
-                  return (
-                    <button
-                      key={option}
-                      type="button"
-                      onClick={() => toggleSubject(option)}
-                      aria-pressed={active}
-                      className={`rounded-full border px-3 py-1.5 text-[11px] font-semibold transition-colors ${
-                        active
-                          ? 'border-academic bg-academic text-white'
-                          : 'border-white/15 text-white/55 hover:border-white/30 hover:text-white'
-                      }`}
-                    >
-                      {option}
-                    </button>
-                  )
-                })}
+              <div className="relative mt-1.5">
+                <button
+                  type="button"
+                  onClick={() => setSubjectMenuOpen((open) => !open)}
+                  aria-haspopup="listbox"
+                  aria-expanded={subjectMenuOpen}
+                  className="field flex w-full items-center justify-between gap-3 text-left"
+                >
+                  <span className={subjects.length ? 'text-white' : 'text-white/45'}>
+                    {subjects.length === 0
+                      ? 'Choose subjects…'
+                      : subjects.length === 1
+                        ? subjects[0]
+                        : `${subjects.length} subjects selected`}
+                  </span>
+                  <ChevronDown
+                    size={15}
+                    className={`shrink-0 text-white/45 transition-transform ${subjectMenuOpen ? 'rotate-180' : ''}`}
+                  />
+                </button>
+                {subjectMenuOpen && (
+                  <div
+                    role="listbox"
+                    aria-multiselectable="true"
+                    className="absolute z-20 mt-1.5 max-h-64 w-full overflow-y-auto rounded-xl border border-white/15 bg-slate-900 p-1.5 shadow-2xl shadow-black/60"
+                  >
+                    {subjectOptions.map((option) => {
+                      const active = subjects.includes(option)
+                      return (
+                        <button
+                          key={option}
+                          type="button"
+                          role="option"
+                          aria-selected={active}
+                          onClick={() => toggleSubject(option)}
+                          className={`flex w-full items-center justify-between gap-3 rounded-lg px-3 py-2 text-left text-[12px] transition-colors ${
+                            active
+                              ? 'bg-academic/20 text-white'
+                              : 'text-white/65 hover:bg-white/5 hover:text-white'
+                          }`}
+                        >
+                          {option}
+                          {active && <Check size={14} className="text-academic-200" />}
+                        </button>
+                      )
+                    })}
+                  </div>
+                )}
               </div>
             </div>
             <button
               type="submit"
               disabled={saving}
-              className="btn-primary self-end !px-5 !py-2.5 !text-[12px] disabled:opacity-60"
+              className="btn-primary self-end !px-5 !py-2.5 !text-[12px] disabled:opacity-60 sm:col-span-2 sm:justify-self-start"
             >
               {saving ? <Loader2 size={14} className="animate-spin" /> : <Plus size={14} />}
               {saving ? 'Saving…' : 'Assign teacher'}
@@ -336,13 +384,22 @@ export default function AssignmentsPanel() {
           <p className="mt-4 text-[12.5px] text-slate-400">No teaching assignments yet.</p>
         )}
 
-        <div className="mt-4 space-y-5">
+        <div className="mt-4 space-y-2">
           {grouped.map(([slug, rows]) => (
-            <div key={slug}>
-              <p className="text-[10px] font-bold uppercase tracking-[0.14em] text-white/40">
-                {classById(slug)?.name ?? slug}
-              </p>
-              <ul className="mt-2 divide-y divide-white/10">
+            <details key={slug} className="group rounded-xl border border-white/10 bg-white/[0.02]">
+              <summary className="flex cursor-pointer list-none items-center justify-between gap-3 px-3.5 py-3 text-[12.5px] text-white [&::-webkit-details-marker]:hidden">
+                <span className="flex items-center gap-2">
+                  {classById(slug)?.name ?? slug}
+                  <span className="text-[11px] font-normal text-white/45">
+                    {rows.length} subject{rows.length === 1 ? '' : 's'}
+                  </span>
+                </span>
+                <ChevronDown
+                  size={15}
+                  className="shrink-0 text-white/45 transition-transform group-open:rotate-180"
+                />
+              </summary>
+              <ul className="divide-y divide-white/10 border-t border-white/10 px-3.5">
                 {rows.map((row) => (
                   <li key={row.id} className="flex flex-wrap items-center justify-between gap-3 py-2.5">
                     <div className="min-w-0">
@@ -362,7 +419,7 @@ export default function AssignmentsPanel() {
                   </li>
                 ))}
               </ul>
-            </div>
+            </details>
           ))}
         </div>
       </section>
