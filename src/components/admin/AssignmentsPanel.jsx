@@ -4,15 +4,19 @@ import { CLASSES, classById } from '../../data/classes'
 import {
   addAssignment,
   deleteAssignment,
+  deleteClassTeacher,
   listAssignments,
   listClassSubjects,
+  listClassTeachers,
   listStaff,
+  saveClassTeacher,
 } from '../../lib/schoolApi'
 
 export default function AssignmentsPanel() {
   const [staff, setStaff] = useState([])
   const [classSubjects, setClassSubjects] = useState({})
   const [assignments, setAssignments] = useState([])
+  const [classTeachers, setClassTeachers] = useState([])
   const [loading, setLoading] = useState(true)
   const [saving, setSaving] = useState(false)
   const [error, setError] = useState('')
@@ -21,14 +25,18 @@ export default function AssignmentsPanel() {
   const [staffId, setStaffId] = useState('')
   const [classSlug, setClassSlug] = useState(CLASSES[0].id)
   const [subjects, setSubjects] = useState([])
+  const [ctStaffId, setCtStaffId] = useState('')
+  const [ctClassSlug, setCtClassSlug] = useState(CLASSES[0].id)
+  const [ctSaving, setCtSaving] = useState(false)
 
   const load = async () => {
     setLoading(true)
     try {
-      const [staffRows, subjectRows, assignmentRows] = await Promise.all([
+      const [staffRows, subjectRows, assignmentRows, classTeacherRows] = await Promise.all([
         listStaff(),
         listClassSubjects(),
         listAssignments(),
+        listClassTeachers(),
       ])
       const bySlug = {}
       for (const row of subjectRows) {
@@ -37,7 +45,9 @@ export default function AssignmentsPanel() {
       setStaff(staffRows)
       setClassSubjects(bySlug)
       setAssignments(assignmentRows)
+      setClassTeachers(classTeacherRows)
       setStaffId((current) => current || staffRows[0]?.id || '')
+      setCtStaffId((current) => current || staffRows[0]?.id || '')
       setError('')
     } catch (loadError) {
       setError(loadError.message || 'Could not load assignments.')
@@ -116,6 +126,40 @@ export default function AssignmentsPanel() {
       setNotice('Assignment removed.')
     } catch (deleteError) {
       setError(deleteError.message || 'Could not remove this assignment.')
+    }
+  }
+
+  const assignClassTeacher = async (event) => {
+    event.preventDefault()
+    if (!ctStaffId) {
+      setError('Add a staff member first.')
+      return
+    }
+    setCtSaving(true)
+    setError('')
+    setNotice('')
+    try {
+      const saved = await saveClassTeacher(ctClassSlug, ctStaffId)
+      setClassTeachers((current) => [
+        ...current.filter((row) => row.class_slug !== saved.class_slug),
+        saved,
+      ])
+      setNotice(`${classById(ctClassSlug)?.name ?? ctClassSlug} class teacher saved.`)
+    } catch (saveError) {
+      setError(saveError.message || 'Could not save the class teacher.')
+    } finally {
+      setCtSaving(false)
+    }
+  }
+
+  const unassignClassTeacher = async (row) => {
+    if (!window.confirm(`Remove ${row.staff?.full_name ?? 'this teacher'} as ${classById(row.class_slug)?.name ?? row.class_slug} class teacher?`)) return
+    try {
+      await deleteClassTeacher(row.class_slug)
+      setClassTeachers((current) => current.filter((item) => item.class_slug !== row.class_slug))
+      setNotice('Class teacher removed.')
+    } catch (deleteError) {
+      setError(deleteError.message || 'Could not remove the class teacher.')
     }
   }
 
@@ -218,6 +262,67 @@ export default function AssignmentsPanel() {
               {saving ? 'Saving…' : 'Assign teacher'}
             </button>
           </form>
+        )}
+      </section>
+
+      <section className="rounded-2xl border border-white/10 bg-white/[0.03] p-5">
+        <h3 className="text-[15px] font-semibold text-white">Class teachers</h3>
+        <p className="mt-1 text-[12px] leading-relaxed text-slate-400">
+          A class teacher manages the students and report sheets for one class. They can add or
+          remove students, view results, and edit only skills &amp; behaviour and their remark.
+        </p>
+        {loading ? (
+          <p className="mt-4 flex items-center gap-2 text-[12.5px] text-white/50">
+            <Loader2 size={14} className="animate-spin" /> Loading…
+          </p>
+        ) : staff.length === 0 ? (
+          <p className="mt-3 text-[12.5px] text-slate-400">Add staff first.</p>
+        ) : (
+          <form onSubmit={assignClassTeacher} className="mt-4 grid gap-3 sm:grid-cols-[1fr_1fr_auto]">
+            <label className="block">
+              <span className="field-label">Staff member</span>
+              <select value={ctStaffId} onChange={(event) => setCtStaffId(event.target.value)} className="field">
+                {staff.map((member) => (
+                  <option key={member.id} value={member.id}>
+                    {member.full_name} — {(member.roles ?? []).join(', ') || 'No role set'}
+                  </option>
+                ))}
+              </select>
+            </label>
+            <label className="block">
+              <span className="field-label">Class</span>
+              <select value={ctClassSlug} onChange={(event) => setCtClassSlug(event.target.value)} className="field">
+                {CLASSES.map((schoolClass) => (
+                  <option key={schoolClass.id} value={schoolClass.id}>{schoolClass.name}</option>
+                ))}
+              </select>
+            </label>
+            <button type="submit" disabled={ctSaving} className="btn-primary self-end !px-5 !py-2.5 !text-[12px] disabled:opacity-60">
+              {ctSaving ? <Loader2 size={14} className="animate-spin" /> : <Plus size={14} />}
+              {ctSaving ? 'Saving…' : 'Assign class teacher'}
+            </button>
+          </form>
+        )}
+
+        {classTeachers.length > 0 && (
+          <ul className="mt-4 divide-y divide-white/10">
+            {classTeachers.map((row) => (
+              <li key={row.class_slug} className="flex flex-wrap items-center justify-between gap-3 py-2.5">
+                <div>
+                  <p className="text-[12.5px] text-white">{row.staff?.full_name ?? 'Staff member'}</p>
+                  <p className="text-[11px] text-white/45">{classById(row.class_slug)?.name ?? row.class_slug}</p>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => unassignClassTeacher(row)}
+                  aria-label={`Remove class teacher for ${row.class_slug}`}
+                  className="text-white/35 hover:text-rose-300"
+                >
+                  <Trash2 size={14} />
+                </button>
+              </li>
+            ))}
+          </ul>
         )}
       </section>
 

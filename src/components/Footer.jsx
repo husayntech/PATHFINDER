@@ -19,6 +19,7 @@ const academicLinks = [
   { label: 'Check Term Results', to: '/results' },
   { label: 'Student Portal', to: '/portal' },
   { label: 'Staff Portal', to: '/staff' },
+  { label: 'Admin Portal', to: '/admin' },
 ]
 
 const socialIcons = { facebook: Facebook, instagram: Instagram, twitter: Twitter }

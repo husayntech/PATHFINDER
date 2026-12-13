@@ -371,8 +371,24 @@
 .rs-sig-row {
   display: flex;
   justify-content: space-between;
+  gap: 6px;
   font-size: 9.5px;
   color: #475569;
+}
+
+.rs-sig-line {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+}
+
+.rs-sig-img {
+  height: 26px;
+  width: auto;
+  max-width: 110px;
+  object-fit: contain;
+  vertical-align: middle;
 }
 
 .rs-bottom-bar {

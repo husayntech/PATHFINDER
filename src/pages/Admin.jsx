@@ -25,6 +25,7 @@ import AdmissionsPanel from '../components/admin/AdmissionsPanel'
 import AssignmentsPanel from '../components/admin/AssignmentsPanel'
 import ClassesPanel from '../components/admin/ClassesPanel'
 import ResultsPanel from '../components/admin/ResultsPanel'
+import SignaturesPanel from '../components/admin/SignaturesPanel'
 import QuizzesPanel from '../components/admin/QuizzesPanel'
 import StaffPanel from '../components/admin/StaffPanel'
 import StudentsPanel from '../components/admin/StudentsPanel'
@@ -38,6 +39,7 @@ const ADMIN_TABS = [
   { id: 'assignments', label: 'Assignment', icon: ClipboardCheck },
   { id: 'results', label: 'Resultsheet', icon: ClipboardList },
   { id: 'quizzes', label: 'CBT Quizzes', icon: ListChecks },
+  { id: 'signatures', label: 'Signatures', icon: PenLine },
   { id: 'content', label: 'Website', icon: LayoutDashboard },
 ]
 
@@ -237,10 +239,18 @@ export default function Admin() {
               Signed in as {session.user.email} · role {role}
             </p>
           </div>
-          <button type="button" onClick={signOut} className="btn-outline !px-4 !py-2.5 !text-[12px]">
-            <LogOut size={14} />
-            Sign out
-          </button>
+          <div className="flex flex-wrap items-center gap-2">
+            <Link to="/staff" className="btn-outline !px-3.5 !py-2.5 !text-[11.5px]">
+              <Users size={13} /> Staff portal
+            </Link>
+            <Link to="/portal" className="btn-outline !px-3.5 !py-2.5 !text-[11.5px]">
+              <GraduationCap size={13} /> Student portal
+            </Link>
+            <button type="button" onClick={signOut} className="btn-outline !px-4 !py-2.5 !text-[12px]">
+              <LogOut size={14} />
+              Sign out
+            </button>
+          </div>
         </div>
 
         <div className="flex flex-col gap-5 lg:flex-row lg:items-start">
@@ -369,6 +379,7 @@ export default function Admin() {
         {tab === 'assignments' && <AssignmentsPanel />}
         {tab === 'results' && <ResultsPanel />}
         {tab === 'quizzes' && <QuizzesPanel />}
+        {tab === 'signatures' && <SignaturesPanel />}
           </div>
         </div>
       </div>

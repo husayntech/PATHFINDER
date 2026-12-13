@@ -3,7 +3,7 @@ import { Download, Loader2 } from 'lucide-react'
 import { SCHOOL } from '../data/site'
 import { CLASSES, findClass } from '../data/classes'
 import { gradeFor, isSeniorClass, scoreSplitFor } from '../lib/grades'
-import { listClassSubjectStats } from '../lib/schoolApi'
+import { fetchSheetSignatures, listClassSubjectStats } from '../lib/schoolApi'
 import {
   BEHAVIOUR_SKILLS,
   PRACTICAL_SKILLS,
@@ -66,6 +66,8 @@ export default function ReportSheet({
   result,
   actions = true,
   editable = false,
+  ratingsEditable = false,
+  teacherRemarkEditable = false,
   onStudentChange,
   onFieldChange,
   onSubjectChange,
@@ -82,6 +84,8 @@ export default function ReportSheet({
   const skillsScore = averageRating(ratings, PRACTICAL_SKILLS)
 
   const canEdit = editable
+  const canEditRatings = editable || ratingsEditable
+  const canEditTeacherRemark = editable || teacherRemarkEditable
   const editStudent = onStudentChange
   const editField = onFieldChange
   const editSubject = onSubjectChange
@@ -90,6 +94,7 @@ export default function ReportSheet({
   const sheetRef = useRef(null)
   const [downloading, setDownloading] = useState(false)
   const [classStats, setClassStats] = useState({})
+  const [signatures, setSignatures] = useState(null)
 
   useEffect(() => {
     if (!classId || classId === '—' || !session || !term) {
@@ -109,6 +114,19 @@ export default function ReportSheet({
       active = false
     }
   }, [classId, session, term])
+
+  useEffect(() => {
+    if (!classId || classId === '—') return undefined
+    let active = true
+    fetchSheetSignatures(classId)
+      .then((values) => {
+        if (active) setSignatures(values)
+      })
+      .catch(() => {})
+    return () => {
+      active = false
+    }
+  }, [classId])
 
   const subjects = Array.isArray(result?.subjects) ? result.subjects : []
   const rows = subjects.map((row) => {
@@ -513,14 +531,14 @@ export default function ReportSheet({
                   <SkillRows
                     items={BEHAVIOUR_SKILLS}
                     ratings={ratings}
-                    editable={canEdit}
+                    editable={canEditRatings}
                     onRate={editRate}
                   />
                   <tr className="rs-subhead"><td colSpan={6}>SKILLS</td></tr>
                   <SkillRows
                     items={PRACTICAL_SKILLS}
                     ratings={ratings}
-                    editable={canEdit}
+                    editable={canEditRatings}
                     onRate={editRate}
                   />
                 </tbody>
@@ -586,7 +604,7 @@ export default function ReportSheet({
           <div className="rs-footer-grid">
             <div className="rs-remark-card">
               <div className="rs-r-label">Class Teacher’s Remark:</div>
-              {canEdit && editField ? (
+              {canEditTeacherRemark && editField ? (
                 <textarea
                   className="rs-edit-remark"
                   rows={2}
@@ -597,7 +615,16 @@ export default function ReportSheet({
                 <div className="rs-r-line">{result?.teacher_comment || ''}</div>
               )}
               <div className="rs-sig-row">
-                <span>Signature: ______________________</span>
+                <span className="rs-sig-line">
+                  {signatures?.class_teacher_signature_url && (
+                    <img
+                      className="rs-sig-img"
+                      src={signatures.class_teacher_signature_url}
+                      alt="Class teacher signature"
+                    />
+                  )}
+                  <span>Signature: ______________________</span>
+                </span>
                 <span>Date: ____________</span>
               </div>
             </div>
@@ -614,7 +641,16 @@ export default function ReportSheet({
                 <div className="rs-r-line">{result?.principal_comment || ''}</div>
               )}
               <div className="rs-sig-row">
-                <span>Signature: ______________________</span>
+                <span className="rs-sig-line">
+                  {signatures?.principal_signature_url && (
+                    <img
+                      className="rs-sig-img"
+                      src={signatures.principal_signature_url}
+                      alt="Principal signature"
+                    />
+                  )}
+                  <span>Signature: ______________________</span>
+                </span>
                 <span>Date: ____________</span>
               </div>
             </div>

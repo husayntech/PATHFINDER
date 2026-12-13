@@ -357,12 +357,82 @@ export async function listResultsForClasses(classIds) {
   if (!classIds.length) return []
   const { data, error } = await client()
     .from('results')
-    .select('id,student_id,session,term,class_id,average,published,students(full_name,admission_no,gender,photo_url)')
+    .select('*, students(full_name,admission_no,gender,photo_url)')
     .in('class_id', classIds)
     .order('session', { ascending: false })
     .order('term', { ascending: false })
   if (error) fail(error)
   return data ?? []
+}
+
+export async function saveClassTeacherReview(resultId, ratings, teacherComment) {
+  const { error } = await client().rpc('class_teacher_save_review', {
+    result_uuid: resultId,
+    ratings_input: ratings ?? {},
+    teacher_comment_input: teacherComment ?? null,
+  })
+  if (error) fail(error)
+}
+
+export async function removeStudent(studentId) {
+  const { error } = await client().rpc('remove_student', { student_uuid: studentId })
+  if (error) fail(error)
+}
+
+export async function fetchNextAdmissionNo() {
+  const { data, error } = await client().rpc('next_admission_no')
+  if (error) fail(error)
+  return data
+}
+
+/* ------------------------------------------------------- class teachers */
+
+export async function listClassTeachers() {
+  const { data, error } = await client()
+    .from('class_teachers')
+    .select('class_slug,staff_id,created_at,staff(full_name,roles,signature_url)')
+    .order('class_slug')
+  if (error) fail(error)
+  return data ?? []
+}
+
+export async function saveClassTeacher(classSlug, staffId) {
+  const { data, error } = await client()
+    .from('class_teachers')
+    .upsert({ class_slug: classSlug, staff_id: staffId }, { onConflict: 'class_slug' })
+    .select('class_slug,staff_id,created_at,staff(full_name,roles,signature_url)')
+    .single()
+  if (error) fail(error)
+  return data
+}
+
+export async function deleteClassTeacher(classSlug) {
+  const { error } = await client().from('class_teachers').delete().eq('class_slug', classSlug)
+  if (error) fail(error)
+}
+
+export async function getSchoolSettings() {
+  const { data, error } = await client()
+    .from('school_settings')
+    .select('*')
+    .eq('id', 1)
+    .maybeSingle()
+  if (error) fail(error)
+  return data
+}
+
+export async function savePrincipalSignature(signatureUrl) {
+  const { error } = await client()
+    .from('school_settings')
+    .upsert({ id: 1, principal_signature_url: signatureUrl, updated_at: new Date().toISOString() })
+  if (error) fail(error)
+}
+
+export async function fetchSheetSignatures(classId) {
+  if (!classId) return null
+  const { data, error } = await client().rpc('sheet_signatures', { klass: classId })
+  if (error) fail(error)
+  return data
 }
 
 /* ------------------------------------------------------------ classes */

@@ -3,13 +3,18 @@ import { Link } from 'react-router-dom'
 import {
   AlertCircle,
   BookOpen,
+  CheckCircle2,
   ClipboardList,
   Eye,
   EyeOff,
   GraduationCap,
   Loader2,
   LogOut,
+  PenLine,
+  Save,
   ShieldCheck,
+  Trash2,
+  UserPlus,
   Users,
   X,
 } from 'lucide-react'
@@ -18,11 +23,16 @@ import ReportSheet from '../components/ReportSheet'
 import Reveal from '../components/Reveal'
 import usePageMeta from '../hooks/usePageMeta'
 import { useContent } from '../content/ContentProvider'
-import { CLASSES, classById } from '../data/classes'
+import { CLASSES, classById, findClass } from '../data/classes'
+import { gradeFor } from '../lib/grades'
 import {
+  addStudent,
   fetchMyStaffProfile,
+  fetchNextAdmissionNo,
   listResultsForClasses,
   listStudentsInClasses,
+  removeStudent,
+  saveClassTeacherReview,
 } from '../lib/schoolApi'
 
 function LoginCard() {
@@ -127,7 +137,7 @@ function LoginCard() {
       <div className="mt-6 space-y-2 border-t border-white/10 pt-5 text-[11.5px] leading-relaxed text-slate-400">
         <p>
           Staff logins are created by the school administrator. You will only see the classes you
-          are assigned to teach.
+          are assigned to teach or manage as class teacher.
         </p>
         <p>
           Student?{' '}
@@ -143,11 +153,54 @@ function LoginCard() {
 }
 
 const classNameFor = (slug) => classById(slug)?.name ?? slug
+const slugFor = (value) => findClass(value)?.id ?? value
+
+// Suggested class-teacher remarks, grouped by the student's overall grade.
+const REMARK_BANDS = {
+  excellent: [
+    'An excellent result. Keep up the outstanding work.',
+    'Brilliant performance. Maintain this standard next term.',
+    'Excellent all-round performance. Well done.',
+    'A very impressive result. Keep aiming higher.',
+  ],
+  good: [
+    'A good result. With more consistency you can reach the top.',
+    'Good performance. Revise more and aim higher next term.',
+    'A steady result. Keep working hard and stay focused.',
+    'Well done. A little more effort will take you further.',
+  ],
+  credit: [
+    'A fair result. More study time will improve your scores.',
+    'You can do better. Pay more attention in class and revise.',
+    'An average result. Work on the weaker subjects next term.',
+    'Keep improving. Consistent revision will raise your grade.',
+  ],
+  weak: [
+    'This result needs serious improvement. Please study harder.',
+    'Work much harder next term and attend extra lessons.',
+    'A poor result. Seek help in the weak subjects and revise daily.',
+    'You must take your studies more seriously next term.',
+  ],
+}
+
+function remarkOptionsFor(average, classId) {
+  const grade = gradeFor(average, classId).grade
+  if (classId && /^SSS/i.test(String(findClass(classId)?.name ?? classId))) {
+    if (['A1', 'B2', 'B3'].includes(grade)) return REMARK_BANDS.excellent
+    if (['C4', 'C5', 'C6'].includes(grade)) return REMARK_BANDS.credit
+    if (['D7', 'E8'].includes(grade)) return REMARK_BANDS.good
+    return REMARK_BANDS.weak
+  }
+  if (grade === 'A') return REMARK_BANDS.excellent
+  if (grade === 'C') return REMARK_BANDS.good
+  if (grade === 'P') return REMARK_BANDS.credit
+  return REMARK_BANDS.weak
+}
 
 export default function StaffPortal() {
   usePageMeta(
     'Staff Portal',
-    'Pathfinders Islamic Model Schools staff portal: sign in to view the classes and subjects you are assigned to.'
+    'Pathfinders Islamic Model Schools staff portal: sign in to view and manage your assigned classes.'
   )
 
   const { session, role, signOut } = useContent()
@@ -156,7 +209,28 @@ export default function StaffPortal() {
   const [results, setResults] = useState([])
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState('')
+  const [notice, setNotice] = useState('')
   const [viewing, setViewing] = useState(null)
+  const [addTarget, setAddTarget] = useState('')
+  const [batchTarget, setBatchTarget] = useState('')
+  const [addForm, setAddForm] = useState({ full_name: '', admission_no: '', gender: 'Male' })
+  const [batchText, setBatchText] = useState('')
+  const [savingStudent, setSavingStudent] = useState(false)
+  const [selectedStudents, setSelectedStudents] = useState([])
+  const [reviewOpen, setReviewOpen] = useState(false)
+  const [savingReview, setSavingReview] = useState(false)
+  const [studentError, setStudentError] = useState('')
+
+  const loadStudentsAndResults = async (slugs) => {
+    if (!slugs.length) return
+    const values = [...new Set(slugs.flatMap((slug) => [slug, classNameFor(slug)]))]
+    const [studentRows, resultRows] = await Promise.all([
+      listStudentsInClasses(values),
+      listResultsForClasses(values),
+    ])
+    setStudents(studentRows)
+    setResults(resultRows)
+  }
 
   useEffect(() => {
     let active = true
@@ -164,6 +238,7 @@ export default function StaffPortal() {
       setProfile(null)
       setStudents([])
       setResults([])
+      setViewing(null)
       return undefined
     }
     setLoading(true)
@@ -172,14 +247,11 @@ export default function StaffPortal() {
       .then(async (record) => {
         if (!active || !record) return
         setProfile(record)
-        const classNames = [...new Set(record.assignments.map((item) => classNameFor(item.class_slug)))]
-        const [studentRows, resultRows] = await Promise.all([
-          listStudentsInClasses(classNames),
-          listResultsForClasses(classNames),
-        ])
+        const slugs = [
+          ...new Set([...(record.assignments ?? []).map((item) => item.class_slug), ...(record.class_teacher ?? [])]),
+        ]
+        await loadStudentsAndResults(slugs)
         if (!active) return
-        setStudents(studentRows)
-        setResults(resultRows)
       })
       .catch((loadError) => {
         if (active) setError(loadError.message || 'Could not load your staff portal.')
@@ -192,25 +264,228 @@ export default function StaffPortal() {
     }
   }, [session])
 
+  const classTeacherSlugs = useMemo(
+    () => new Set((profile?.class_teacher ?? []).map((slug) => String(slug))),
+    [profile]
+  )
+
   const classes = useMemo(() => {
     if (!profile) return []
     const map = new Map()
-    profile.assignments.forEach((assignment) => {
-      const name = classNameFor(assignment.class_slug)
+    for (const slug of [...classTeacherSlugs]) {
+      map.set(slug, { slug, name: classNameFor(slug), subjects: [] })
+    }
+    for (const assignment of profile.assignments ?? []) {
       if (!map.has(assignment.class_slug)) {
-        map.set(assignment.class_slug, { slug: assignment.class_slug, name, subjects: [] })
+        map.set(assignment.class_slug, { slug: assignment.class_slug, name: classNameFor(assignment.class_slug), subjects: [] })
       }
       map.get(assignment.class_slug).subjects.push(assignment.subject)
-    })
+    }
     return [...map.values()]
       .map((row) => ({
         ...row,
         subjects: [...new Set(row.subjects)].sort(),
-        students: students.filter((student) => student.class_id === row.name),
-        results: results.filter((result) => result.class_id === row.name),
+        isClassTeacher: classTeacherSlugs.has(row.slug),
+        students: students.filter((student) => findClass(student.class_id)?.id === row.slug),
+        results: results.filter((result) => findClass(result.class_id)?.id === row.slug),
       }))
       .sort((a, b) => CLASSES.findIndex((item) => item.id === a.slug) - CLASSES.findIndex((item) => item.id === b.slug))
-  }, [profile, students, results])
+  }, [profile, students, results, classTeacherSlugs])
+
+  const openAdd = async (row) => {
+    setAddTarget(row.slug)
+    setBatchTarget('')
+    setStudentError('')
+    setAddForm({ full_name: '', admission_no: '', gender: 'Male' })
+    try {
+      const admissionNo = await fetchNextAdmissionNo()
+      setAddForm((current) => ({ ...current, admission_no: admissionNo }))
+    } catch {
+      // The admission number can still be typed in by hand.
+    }
+  }
+
+  const openBatch = (row) => {
+    setBatchTarget(row.slug)
+    setAddTarget('')
+    setStudentError('')
+    setBatchText('')
+  }
+
+  const saveAdd = async (event) => {
+    event.preventDefault()
+    const row = classes.find((item) => item.slug === addTarget)
+    if (!row) return
+    if (!addForm.full_name.trim() || !addForm.admission_no.trim()) {
+      setStudentError('Name and admission number are required.')
+      return
+    }
+    setSavingStudent(true)
+    setStudentError('')
+    setNotice('')
+    try {
+      const saved = await addStudent({
+        full_name: addForm.full_name.trim(),
+        admission_no: addForm.admission_no.trim(),
+        class_id: row.name,
+        gender: addForm.gender || null,
+      })
+      setStudents((current) => [...current, saved])
+      setNotice(`${saved.full_name} added to ${row.name}.`)
+      setAddTarget('')
+      setAddForm({ full_name: '', admission_no: '', gender: 'Male' })
+    } catch (saveError) {
+      setStudentError(saveError.message || 'Could not add this student.')
+    } finally {
+      setSavingStudent(false)
+    }
+  }
+
+  const saveBatch = async (event) => {
+    event.preventDefault()
+    const row = classes.find((item) => item.slug === batchTarget)
+    if (!row) return
+    const lines = batchText
+      .split('\n')
+      .map((line) => line.trim())
+      .filter(Boolean)
+    if (!lines.length) {
+      setStudentError('Add at least one line: Full name | Admission no | Gender.')
+      return
+    }
+    setSavingStudent(true)
+    setStudentError('')
+    setNotice('')
+    const added = []
+    const failed = []
+    try {
+      for (const line of lines) {
+        const [namePart, admissionPart, genderPart] = line.split('|').map((part) => part?.trim())
+        const fullName = namePart?.replace(/,/g, ' ').trim()
+        if (!fullName) {
+          failed.push(line)
+          continue
+        }
+        try {
+          const admissionNo = admissionPart || (await fetchNextAdmissionNo())
+          const saved = await addStudent({
+            full_name: fullName,
+            admission_no: admissionNo,
+            class_id: row.name,
+            gender: genderPart || null,
+          })
+          added.push(saved)
+        } catch {
+          failed.push(line)
+        }
+      }
+      if (added.length) setStudents((current) => [...current, ...added])
+      setBatchText('')
+      setNotice(
+        `${added.length} student${added.length === 1 ? '' : 's'} added to ${row.name}.` +
+          (failed.length ? ` ${failed.length} line${failed.length === 1 ? '' : 's'} could not be added.` : '')
+      )
+      if (!failed.length) setBatchTarget('')
+    } finally {
+      setSavingStudent(false)
+    }
+  }
+
+  const toggleSelected = (studentId) => {
+    setSelectedStudents((current) =>
+      current.includes(studentId) ? current.filter((id) => id !== studentId) : [...current, studentId]
+    )
+  }
+
+  const removeSelected = async (row) => {
+    const ids = row.isClassTeacher
+      ? row.students.filter((student) => selectedStudents.includes(student.id)).map((student) => student.id)
+      : []
+    if (!ids.length) return
+    if (!window.confirm(`Remove ${ids.length} student${ids.length === 1 ? '' : 's'} from ${row.name}? Their results will also be removed.`)) return
+    setError('')
+    setNotice('')
+    try {
+      for (const id of ids) await removeStudent(id)
+      setStudents((current) => current.filter((student) => !ids.includes(student.id)))
+      setResults((current) => current.filter((result) => !ids.includes(result.student_id)))
+      setSelectedStudents((current) => current.filter((id) => !ids.includes(id)))
+      if (viewing && ids.includes(viewing.student?.id)) setViewing(null)
+      setNotice(`${ids.length} student${ids.length === 1 ? '' : 's'} removed.`)
+    } catch (removeError) {
+      setError(removeError.message || 'Could not remove the selected students.')
+    }
+  }
+
+  const removeOne = async (student) => {
+    if (!window.confirm(`Remove ${student.full_name}? Their results will also be removed.`)) return
+    setError('')
+    try {
+      await removeStudent(student.id)
+      setStudents((current) => current.filter((item) => item.id !== student.id))
+      setResults((current) => current.filter((result) => result.student_id !== student.id))
+      if (viewing?.student?.id === student.id) setViewing(null)
+      setNotice(`${student.full_name} removed.`)
+    } catch (removeError) {
+      setError(removeError.message || 'Could not remove this student.')
+    }
+  }
+
+  const openResult = (result, student) => {
+    setViewing({ result: { ...result, ratings: result.ratings ?? {} }, student })
+    setReviewOpen(false)
+    setNotice('')
+  }
+
+  const updateViewingField = (field, value) => {
+    setViewing((current) =>
+      current ? { ...current, result: { ...current.result, [field]: value } } : current
+    )
+  }
+
+  const updateViewingRating = (label, value) => {
+    setViewing((current) => {
+      if (!current) return current
+      const ratings = { ...(current.result.ratings ?? {}) }
+      if (Number(ratings[label]) === value) delete ratings[label]
+      else ratings[label] = value
+      return { ...current, result: { ...current.result, ratings } }
+    })
+  }
+
+  const saveReview = async () => {
+    if (!viewing) return
+    setSavingReview(true)
+    setError('')
+    setNotice('')
+    try {
+      await saveClassTeacherReview(
+        viewing.result.id,
+        viewing.result.ratings ?? {},
+        viewing.result.teacher_comment ?? null
+      )
+      setResults((current) =>
+        current.map((row) =>
+          row.id === viewing.result.id
+            ? { ...row, ratings: viewing.result.ratings, teacher_comment: viewing.result.teacher_comment }
+            : row
+        )
+      )
+      setNotice('Ratings and remark saved.')
+      setReviewOpen(false)
+    } catch (saveError) {
+      setError(saveError.message || 'Could not save the review.')
+    } finally {
+      setSavingReview(false)
+    }
+  }
+
+  const viewingIsClassTeacher = viewing
+    ? classTeacherSlugs.has(slugFor(viewing.result.class_id))
+    : false
+  const remarkOptions = viewing
+    ? remarkOptionsFor(viewing.result.average ?? 0, viewing.result.class_id)
+    : []
 
   return (
     <>
@@ -220,7 +495,7 @@ export default function StaffPortal() {
         title={session && profile ? `Welcome, ${profile.staff.full_name.split(' ')[0]}` : 'Staff Portal'}
         text={
           session && profile
-            ? `${(profile.staff.roles ?? []).join(' · ') || 'Staff'} · ${profile.staff.employment_type ?? 'Full Staff'} · ${profile.assignments.length} assignment${profile.assignments.length === 1 ? '' : 's'}`
+            ? `${(profile.staff.roles ?? []).join(' · ') || 'Staff'} · ${profile.staff.employment_type ?? 'Full Staff'} · ${profile.assignments?.length ?? 0} subject assignment${(profile.assignments?.length ?? 0) === 1 ? '' : 's'}${classTeacherSlugs.size ? ` · Class teacher for ${classTeacherSlugs.size} class${classTeacherSlugs.size === 1 ? '' : 'es'}` : ''}`
             : 'Sign in to see the classes, students and results for the classes you are assigned to.'
         }
       />
@@ -259,13 +534,18 @@ export default function StaffPortal() {
                   <AlertCircle size={16} className="mt-0.5 shrink-0" /> {error}
                 </p>
               )}
+              {notice && (
+                <p className="flex items-center gap-2 rounded-xl border border-emerald-400/30 bg-emerald-500/10 p-3.5 text-[12.5px] text-emerald-200">
+                  <CheckCircle2 size={16} /> {notice}
+                </p>
+              )}
 
               <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
                 {[
-                  ['Classes assigned', classes.length, <BookOpen key="a" size={19} />],
-                  ['Subjects', profile.assignments.length, <ClipboardList key="b" size={19} />],
-                  ['Students', students.length, <Users key="c" size={19} />],
-                  ['Staff type', profile.staff.employment_type ?? 'Full Staff', <ShieldCheck key="d" size={19} />],
+                  ['Classes', classes.length, <BookOpen key="a" size={19} />],
+                  ['Students', students.length, <Users key="b" size={19} />],
+                  ['Results', results.length, <ClipboardList key="c" size={19} />],
+                  ['Class teacher', classTeacherSlugs.size ? `${classTeacherSlugs.size} class${classTeacherSlugs.size === 1 ? '' : 'es'}` : 'Not assigned', <ShieldCheck key="d" size={19} />],
                 ].map(([label, value, icon]) => (
                   <div key={label} className="flex items-center gap-4 rounded-2xl border border-white/10 bg-white/[0.04] p-4">
                     <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-academic/15 text-academic-200">
@@ -273,7 +553,7 @@ export default function StaffPortal() {
                     </span>
                     <div>
                       <p className="text-[9.5px] font-bold uppercase tracking-[0.14em] text-white/45">{label}</p>
-                      <p className="text-xl font-semibold text-white">{value}</p>
+                      <p className="text-lg font-semibold text-white">{value}</p>
                     </div>
                   </div>
                 ))}
@@ -282,7 +562,7 @@ export default function StaffPortal() {
               {classes.length === 0 ? (
                 <p className="rounded-2xl border border-dashed border-white/15 p-6 text-[13px] leading-relaxed text-slate-400">
                   No classes have been assigned to you yet. The school administrator assigns
-                  classes and subjects from the admin dashboard.
+                  classes, subjects and class teachers from the admin dashboard.
                 </p>
               ) : (
                 classes.map((row, index) => (
@@ -290,15 +570,42 @@ export default function StaffPortal() {
                     <div className="rounded-3xl border border-white/10 bg-white/[0.04] p-6">
                       <div className="flex flex-wrap items-start justify-between gap-3">
                         <div>
-                          <p className="text-[10px] font-bold uppercase tracking-[0.16em] text-academic-200">Class</p>
+                          <div className="flex flex-wrap items-center gap-2">
+                            <p className="text-[10px] font-bold uppercase tracking-[0.16em] text-academic-200">Class</p>
+                            {row.isClassTeacher && (
+                              <span className="inline-flex items-center gap-1 rounded-full bg-academic/20 px-2.5 py-0.5 text-[9px] font-bold uppercase tracking-[0.12em] text-academic-100">
+                                <ShieldCheck size={10} /> Class Teacher
+                              </span>
+                            )}
+                          </div>
                           <h2 className="mt-1 text-2xl text-white">{row.name}</h2>
                           <p className="mt-1 text-[11.5px] text-white/45">
                             {row.students.length} student{row.students.length === 1 ? '' : 's'} · {row.results.length} result{row.results.length === 1 ? '' : 's'}
                           </p>
                         </div>
-                        <Link to={`/classes/${row.slug}`} className="btn-outline !px-4 !py-2 !text-[11.5px]">
-                          <GraduationCap size={13} /> Class page
-                        </Link>
+                        <div className="flex flex-wrap items-center gap-2">
+                          {row.isClassTeacher && (
+                            <>
+                              <button
+                                type="button"
+                                onClick={() => openAdd(row)}
+                                className="btn-outline !px-3.5 !py-2 !text-[11px]"
+                              >
+                                <UserPlus size={13} /> Add student
+                              </button>
+                              <button
+                                type="button"
+                                onClick={() => openBatch(row)}
+                                className="btn-outline !px-3.5 !py-2 !text-[11px]"
+                              >
+                                <Users size={13} /> Add several
+                              </button>
+                            </>
+                          )}
+                          <Link to={`/classes/${row.slug}`} className="btn-outline !px-4 !py-2 !text-[11.5px]">
+                            <GraduationCap size={13} /> Class page
+                          </Link>
+                        </div>
                       </div>
 
                       <div className="mt-4 flex flex-wrap gap-1.5">
@@ -309,22 +616,128 @@ export default function StaffPortal() {
                         ))}
                       </div>
 
+                      {addTarget === row.slug && (
+                        <form onSubmit={saveAdd} className="mt-5 rounded-2xl border border-academic/25 bg-academic/5 p-4">
+                          <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-academic-200">Add student to {row.name}</p>
+                          <div className="mt-3 grid gap-3 sm:grid-cols-3">
+                            <label className="block">
+                              <span className="field-label">Full name</span>
+                              <input
+                                value={addForm.full_name}
+                                onChange={(event) => setAddForm((current) => ({ ...current, full_name: event.target.value }))}
+                                className="field"
+                                placeholder="Student name"
+                              />
+                            </label>
+                            <label className="block">
+                              <span className="field-label">Admission number</span>
+                              <input
+                                value={addForm.admission_no}
+                                onChange={(event) => setAddForm((current) => ({ ...current, admission_no: event.target.value }))}
+                                className="field"
+                              />
+                            </label>
+                            <label className="block">
+                              <span className="field-label">Sex</span>
+                              <select
+                                value={addForm.gender}
+                                onChange={(event) => setAddForm((current) => ({ ...current, gender: event.target.value }))}
+                                className="field"
+                              >
+                                <option value="Male">Male</option>
+                                <option value="Female">Female</option>
+                              </select>
+                            </label>
+                          </div>
+                          {studentError && <p className="mt-2 text-[11.5px] text-rose-300">{studentError}</p>}
+                          <div className="mt-3 flex gap-2">
+                            <button type="submit" disabled={savingStudent} className="btn-primary !px-4 !py-2 !text-[11.5px] disabled:opacity-60">
+                              {savingStudent ? <Loader2 size={13} className="animate-spin" /> : <Save size={13} />}
+                              Add student
+                            </button>
+                            <button type="button" onClick={() => setAddTarget('')} className="btn-outline !px-4 !py-2 !text-[11.5px]">
+                              Cancel
+                            </button>
+                          </div>
+                        </form>
+                      )}
+
+                      {batchTarget === row.slug && (
+                        <form onSubmit={saveBatch} className="mt-5 rounded-2xl border border-academic/25 bg-academic/5 p-4">
+                          <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-academic-200">Add several students to {row.name}</p>
+                          <p className="mt-1 text-[11px] text-white/45">
+                            One student per line: Full name | Admission no (optional) | Gender
+                          </p>
+                          <textarea
+                            rows={5}
+                            value={batchText}
+                            onChange={(event) => setBatchText(event.target.value)}
+                            placeholder={'Maryam Yusuf | PIC/2026/011 | Female\nAbdulrahman Bello | PIC/2026/012 | Male'}
+                            className="field mt-2 resize-y font-mono !text-[11.5px]"
+                          />
+                          {studentError && <p className="mt-2 text-[11.5px] text-rose-300">{studentError}</p>}
+                          <div className="mt-3 flex gap-2">
+                            <button type="submit" disabled={savingStudent} className="btn-primary !px-4 !py-2 !text-[11.5px] disabled:opacity-60">
+                              {savingStudent ? <Loader2 size={13} className="animate-spin" /> : <Users size={13} />}
+                              Add students
+                            </button>
+                            <button type="button" onClick={() => setBatchTarget('')} className="btn-outline !px-4 !py-2 !text-[11.5px]">
+                              Cancel
+                            </button>
+                          </div>
+                        </form>
+                      )}
+
                       <div className="mt-6 grid gap-5 lg:grid-cols-2">
                         <div>
-                          <h3 className="flex items-center gap-2 text-[13px] font-semibold text-white">
-                            <Users size={15} className="text-academic-200" /> Students
-                          </h3>
+                          <div className="flex flex-wrap items-center justify-between gap-2">
+                            <h3 className="flex items-center gap-2 text-[13px] font-semibold text-white">
+                              <Users size={15} className="text-academic-200" /> Students
+                            </h3>
+                            {row.isClassTeacher && selectedStudents.length > 0 && (
+                              <button
+                                type="button"
+                                onClick={() => removeSelected(row)}
+                                className="inline-flex items-center gap-1 rounded-full border border-rose-400/40 px-3 py-1 text-[10.5px] font-semibold text-rose-200 hover:bg-rose-500/10"
+                              >
+                                <Trash2 size={11} /> Remove selected ({selectedStudents.length})
+                              </button>
+                            )}
+                          </div>
                           {row.students.length === 0 ? (
                             <p className="mt-3 text-[12px] text-slate-400">No students in this class yet.</p>
                           ) : (
                             <ul className="mt-3 divide-y divide-white/10">
                               {row.students.map((student) => (
                                 <li key={student.id} className="flex items-center justify-between gap-3 py-2">
-                                  <div className="min-w-0">
-                                    <p className="truncate text-[12px] font-medium text-white">{student.full_name}</p>
-                                    <p className="font-mono text-[10px] text-white/40">{student.admission_no}</p>
+                                  <div className="flex min-w-0 items-center gap-2.5">
+                                    {row.isClassTeacher && (
+                                      <input
+                                        type="checkbox"
+                                        checked={selectedStudents.includes(student.id)}
+                                        onChange={() => toggleSelected(student.id)}
+                                        aria-label={`Select ${student.full_name}`}
+                                        className="h-3.5 w-3.5 accent-academic"
+                                      />
+                                    )}
+                                    <div className="min-w-0">
+                                      <p className="truncate text-[12px] font-medium text-white">{student.full_name}</p>
+                                      <p className="font-mono text-[10px] text-white/40">{student.admission_no}</p>
+                                    </div>
                                   </div>
-                                  <span className="text-[10px] text-white/40">{student.gender ?? '—'}</span>
+                                  <div className="flex items-center gap-2">
+                                    <span className="text-[10px] text-white/40">{student.gender ?? '—'}</span>
+                                    {row.isClassTeacher && (
+                                      <button
+                                        type="button"
+                                        onClick={() => removeOne(student)}
+                                        aria-label={`Remove ${student.full_name}`}
+                                        className="text-white/30 hover:text-rose-300"
+                                      >
+                                        <Trash2 size={13} />
+                                      </button>
+                                    )}
+                                  </div>
                                 </li>
                               ))}
                             </ul>
@@ -357,7 +770,7 @@ export default function StaffPortal() {
                                     </span>
                                     <button
                                       type="button"
-                                      onClick={() => setViewing({ result, student: result.students })}
+                                      onClick={() => openResult(result, result.students)}
                                       className="inline-flex items-center gap-1 rounded-full border border-white/15 px-2.5 py-1 text-[10px] font-semibold text-white/70 hover:text-white"
                                     >
                                       <Eye size={11} /> View
@@ -376,12 +789,65 @@ export default function StaffPortal() {
 
               {viewing && (
                 <div className="scroll-mt-28 rounded-3xl border border-white/10 bg-white/[0.04] p-4 sm:p-6">
-                  <div className="no-print mb-3 flex items-center justify-between gap-3">
-                    <p className="text-[11.5px] text-white/55">Report sheet preview</p>
-                    <button type="button" onClick={() => setViewing(null)} className="inline-flex items-center gap-1 text-[11.5px] font-semibold text-white/55 hover:text-white">
-                      <X size={13} /> Close
-                    </button>
+                  <div className="no-print mb-3 flex flex-wrap items-center justify-between gap-3">
+                    <p className="text-[11.5px] text-white/55">
+                      Report sheet preview
+                      {viewingIsClassTeacher && ' · you can edit the skills, behaviour and your remark'}
+                    </p>
+                    <div className="flex items-center gap-2">
+                      {viewingIsClassTeacher && (
+                        <button
+                          type="button"
+                          onClick={() => setReviewOpen((value) => !value)}
+                          className="inline-flex items-center gap-1 rounded-full border border-white/20 px-3 py-1.5 text-[11px] font-semibold text-white/75 hover:text-white"
+                        >
+                          <PenLine size={12} /> {reviewOpen ? 'Done editing' : 'Edit ratings & remark'}
+                        </button>
+                      )}
+                      <button type="button" onClick={() => setViewing(null)} className="inline-flex items-center gap-1 text-[11.5px] font-semibold text-white/55 hover:text-white">
+                        <X size={13} /> Close
+                      </button>
+                    </div>
                   </div>
+
+                  {reviewOpen && viewingIsClassTeacher && (
+                    <div className="no-print mb-4 space-y-3 rounded-xl border border-academic/25 bg-academic/5 p-4">
+                      <label className="block">
+                        <span className="field-label">Class teacher’s remark (suggestions for this grade)</span>
+                        <select
+                          value=""
+                          onChange={(event) => {
+                            if (event.target.value) updateViewingField('teacher_comment', event.target.value)
+                          }}
+                          className="field"
+                        >
+                          <option value="">Choose a suggested remark…</option>
+                          {remarkOptions.map((option) => (
+                            <option key={option} value={option}>{option}</option>
+                          ))}
+                        </select>
+                      </label>
+                      <label className="block">
+                        <span className="field-label">Remark</span>
+                        <textarea
+                          rows={2}
+                          value={viewing.result.teacher_comment ?? ''}
+                          onChange={(event) => updateViewingField('teacher_comment', event.target.value)}
+                          className="field resize-none"
+                        />
+                      </label>
+                      <button
+                        type="button"
+                        onClick={saveReview}
+                        disabled={savingReview}
+                        className="btn-primary !px-5 !py-2.5 !text-[12px] disabled:opacity-60"
+                      >
+                        {savingReview ? <Loader2 size={14} className="animate-spin" /> : <Save size={14} />}
+                        {savingReview ? 'Saving…' : 'Save ratings & remark'}
+                      </button>
+                    </div>
+                  )}
+
                   <ReportSheet
                     student={{
                       fullName: viewing.student?.full_name,
@@ -392,6 +858,10 @@ export default function StaffPortal() {
                     }}
                     result={viewing.result}
                     actions={false}
+                    ratingsEditable={reviewOpen && viewingIsClassTeacher}
+                    teacherRemarkEditable={reviewOpen && viewingIsClassTeacher}
+                    onFieldChange={updateViewingField}
+                    onRateChange={updateViewingRating}
                   />
                 </div>
               )}

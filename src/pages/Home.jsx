@@ -13,6 +13,7 @@ import {
   ShieldCheck,
   Sparkles,
   Target,
+  UserRound,
 } from 'lucide-react'
 import Crest from '../components/Crest'
 import { Editable, EditableImage } from '../content/Editable'
@@ -546,6 +547,60 @@ export default function Home() {
                 ))}
               </div>
             </div>
+          </div>
+        </div>
+      </section>
+
+      {/* Portals */}
+      <section className="section bg-royal-800 pt-16 sm:pt-20">
+        <div className="container-x">
+          <Reveal>
+            <SectionHeading
+              eyebrow="School Portals"
+              title="One place for every member of the school"
+              text="Administrators, staff and students can sign in to their own portal."
+            />
+          </Reveal>
+          <div className="mt-9 grid gap-5 md:grid-cols-3">
+            {[
+              {
+                to: '/admin',
+                icon: ShieldCheck,
+                title: 'Admin Portal',
+                text: 'Manage admissions, staff, students, results, signatures and the school website.',
+              },
+              {
+                to: '/staff',
+                icon: BookOpen,
+                title: 'Staff Portal',
+                text: 'Class teachers manage their classes and students; subject teachers see their assignments.',
+              },
+              {
+                to: '/portal',
+                icon: UserRound,
+                title: 'Student Portal',
+                text: 'Students check their profile, practice quizzes and published term results.',
+              },
+            ].map((portal, index) => {
+              const Icon = portal.icon
+              return (
+                <Reveal key={portal.to} delay={index * 60}>
+                  <Link
+                    to={portal.to}
+                    className="group flex h-full flex-col rounded-3xl border border-white/10 bg-white/[0.04] p-6 transition-colors hover:border-academic-300/40 hover:bg-white/[0.07]"
+                  >
+                    <span className="flex h-11 w-11 items-center justify-center rounded-2xl bg-academic/15 text-academic-200">
+                      <Icon size={20} />
+                    </span>
+                    <h3 className="mt-4 text-[1.15rem] text-white">{portal.title}</h3>
+                    <p className="mt-2 flex-1 text-[12.5px] leading-relaxed text-slate-400">{portal.text}</p>
+                    <span className="mt-5 inline-flex items-center gap-1.5 text-[11.5px] font-semibold text-academic-200">
+                      Sign in <ArrowUpRight size={14} className="transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
+                    </span>
+                  </Link>
+                </Reveal>
+              )
+            })}
           </div>
         </div>
       </section>

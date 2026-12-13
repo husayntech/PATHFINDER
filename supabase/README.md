@@ -35,7 +35,15 @@ the classes in `teaching_assignments`. It also adds the admin-only
 `create_staff_account()` and `remove_staff()` functions used by the Staff panel,
 and `my_staff_profile()` used by the staff portal.
 
-## 5. Create the administrator account
+## 5. Create the class teacher schema
+
+Run [`class-teacher-schema.sql`](./class-teacher-schema.sql) next. It adds
+class teacher assignments, signature fields for staff and the principal, and
+the policies that let a class teacher manage only their own class: add or
+remove students, view results, and edit only skills/behaviour and their
+remark.
+
+## 6. Create the administrator account
 
 Dashboard → **Authentication** → **Users** → **Add user** → enter the school's
 email and a strong password (tick "Auto confirm user").
@@ -51,7 +59,7 @@ can draft content; only `admin` can publish, delete or restore revisions. Staff
 logins are created from **Dashboard → Staff → Create login**, which sets the
 `staff` role and returns a one-time temporary password.
 
-## 6. Add the keys to the site
+## 7. Add the keys to the site
 
 Dashboard → **Settings** → **API**:
 
