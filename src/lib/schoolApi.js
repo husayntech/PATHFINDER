@@ -428,6 +428,36 @@ export async function savePrincipalSignature(signatureUrl) {
   if (error) fail(error)
 }
 
+export async function fetchSubjectEntries(session, term) {
+  const { data, error } = await client().rpc('subject_entries', {
+    session_input: session,
+    term_input: term,
+  })
+  if (error) fail(error)
+  return data ?? []
+}
+
+export async function saveSubjectEntry({
+  studentId,
+  classId,
+  subject,
+  session,
+  term,
+  ca,
+  exam,
+}) {
+  const { error } = await client().rpc('save_subject_entry', {
+    student_uuid: studentId,
+    class_input: classId,
+    subject_input: subject,
+    session_input: session,
+    term_input: term,
+    ca_input: Number(ca) || 0,
+    exam_input: Number(exam) || 0,
+  })
+  if (error) fail(error)
+}
+
 export async function fetchSheetSignatures(classId) {
   if (!classId) return null
   const { data, error } = await client().rpc('sheet_signatures', { klass: classId })
