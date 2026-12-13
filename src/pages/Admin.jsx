@@ -15,6 +15,7 @@ import {
   LogOut,
   PenLine,
   RotateCcw,
+  Wallet,
   Save,
   ShieldCheck,
   Users,
@@ -24,6 +25,7 @@ import Crest from '../components/Crest'
 import AdmissionsPanel from '../components/admin/AdmissionsPanel'
 import AssignmentsPanel from '../components/admin/AssignmentsPanel'
 import ClassesPanel from '../components/admin/ClassesPanel'
+import FeesPanel from '../components/admin/FeesPanel'
 import ResultsPanel from '../components/admin/ResultsPanel'
 import SignaturesPanel from '../components/admin/SignaturesPanel'
 import QuizzesPanel from '../components/admin/QuizzesPanel'
@@ -38,6 +40,7 @@ const ADMIN_TABS = [
   { id: 'classes', label: 'Classes', icon: BookOpen },
   { id: 'assignments', label: 'Assignment', icon: ClipboardCheck },
   { id: 'results', label: 'Resultsheet', icon: ClipboardList },
+  { id: 'fees', label: 'Fees', icon: Wallet },
   { id: 'quizzes', label: 'CBT Quizzes', icon: ListChecks },
   { id: 'signatures', label: 'Signatures', icon: PenLine },
   { id: 'content', label: 'Website', icon: LayoutDashboard },
@@ -378,6 +381,7 @@ export default function Admin() {
         {tab === 'classes' && <ClassesPanel />}
         {tab === 'assignments' && <AssignmentsPanel />}
         {tab === 'results' && <ResultsPanel />}
+        {tab === 'fees' && <FeesPanel />}
         {tab === 'quizzes' && <QuizzesPanel />}
         {tab === 'signatures' && <SignaturesPanel />}
           </div>

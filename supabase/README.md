@@ -43,7 +43,15 @@ the policies that let a class teacher manage only their own class: add or
 remove students, view results, and edit only skills/behaviour and their
 remark.
 
-## 6. Create the administrator account
+## 6. Create the fees schema
+
+Run [`fees-schema.sql`](./fees-schema.sql) next. It creates `fee_items` and
+`fee_payments` plus the policies that let students read their own payments.
+Payments are written only by the serverless `/api/verify-payment` endpoint with
+the service role, after Paystack confirms the charge — no browser call can mark
+a fee as paid.
+
+## 7. Create the administrator account
 
 Dashboard → **Authentication** → **Users** → **Add user** → enter the school's
 email and a strong password (tick "Auto confirm user").
@@ -59,12 +67,18 @@ can draft content; only `admin` can publish, delete or restore revisions. Staff
 logins are created from **Dashboard → Staff → Create login**, which sets the
 `staff` role and returns a one-time temporary password.
 
-## 7. Add the keys to the site
+## 8. Add the keys to the site
 
 Dashboard → **Settings** → **API**:
 
 - **Project URL** → `VITE_SUPABASE_URL`
 - **anon public** key → `VITE_SUPABASE_ANON_KEY`
+- Paystack **public** key → `VITE_PAYSTACK_PUBLIC_KEY` (optional; enables the
+  student "Pay now" button)
+
+For card payments also add **server-only** environment variables in Vercel:
+`PAYSTACK_SECRET_KEY` and `SUPABASE_SERVICE_ROLE_KEY`. Never prefix these with
+`VITE_`.
 
 Locally in `.env`, and in Vercel under Project → Settings → Environment
 Variables (Production + Preview), then redeploy.

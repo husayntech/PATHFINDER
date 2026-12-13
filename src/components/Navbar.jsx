@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { Link, NavLink, useLocation } from 'react-router-dom'
-import { ArrowUpRight, Clock, MapPin, Menu, MessageCircle, Phone, ShieldCheck, UserRound, X } from 'lucide-react'
+import { ArrowUpRight, ChevronDown, Clock, MapPin, Menu, MessageCircle, Phone, ShieldCheck, UserRound, Users, X } from 'lucide-react'
 import Logo from './Logo'
 import { NAV_LINKS, PHONE, SCHOOL, whatsappLink } from '../data/site'
 
@@ -62,13 +62,26 @@ export default function Navbar() {
           </nav>
 
           <div className="flex items-center gap-2.5">
-            <Link
-              to="/portal"
-              className="hidden items-center gap-1.5 rounded-full border border-white/20 px-3.5 py-2.5 text-[11.5px] font-semibold text-white/75 transition-colors hover:bg-white/10 hover:text-white lg:inline-flex"
-            >
-              <UserRound size={14} />
-              Portal
-            </Link>
+            <div className="group relative hidden lg:block">
+              <button
+                type="button"
+                className="inline-flex items-center gap-1.5 rounded-full border border-white/20 px-3.5 py-2.5 text-[11.5px] font-semibold text-white/75 transition-colors hover:bg-white/10 hover:text-white"
+                aria-haspopup="true"
+              >
+                <UserRound size={14} /> Portals <ChevronDown size={13} />
+              </button>
+              <div className="invisible absolute right-0 top-full w-52 translate-y-1 rounded-2xl border border-white/10 bg-royal-900/98 p-1.5 opacity-0 shadow-premium backdrop-blur-xl transition-all duration-150 group-focus-within:visible group-focus-within:translate-y-0 group-focus-within:opacity-100 group-hover:visible group-hover:translate-y-0 group-hover:opacity-100">
+                <Link to="/admin" className="flex items-center gap-2.5 rounded-xl px-3 py-2.5 text-[11.5px] font-semibold text-white/75 hover:bg-white/10 hover:text-white">
+                  <ShieldCheck size={14} className="text-academic-200" /> Admin Portal
+                </Link>
+                <Link to="/staff" className="flex items-center gap-2.5 rounded-xl px-3 py-2.5 text-[11.5px] font-semibold text-white/75 hover:bg-white/10 hover:text-white">
+                  <Users size={14} className="text-academic-200" /> Staff Portal
+                </Link>
+                <Link to="/portal" className="flex items-center gap-2.5 rounded-xl px-3 py-2.5 text-[11.5px] font-semibold text-white/75 hover:bg-white/10 hover:text-white">
+                  <UserRound size={14} className="text-academic-200" /> Student Portal
+                </Link>
+              </div>
+            </div>
             <Link
               to="/apply"
               className="btn-white !px-4 !py-2.5 !text-[11.5px] sm:hidden"
@@ -180,6 +193,14 @@ export default function Navbar() {
             className="mt-2.5 flex w-full items-center justify-center gap-2 rounded-full border border-white/20 px-4 py-3 text-[12.5px] font-semibold text-white/75"
           >
             <ShieldCheck size={15} /> Staff Portal
+          </Link>
+
+          <Link
+            to="/admin"
+            onClick={() => setOpen(false)}
+            className="mt-2.5 flex w-full items-center justify-center gap-2 rounded-full border border-white/20 px-4 py-3 text-[12.5px] font-semibold text-white/75"
+          >
+            <ShieldCheck size={15} /> Admin Portal
           </Link>
 
           <div className="mt-8 grid grid-cols-2 gap-3">

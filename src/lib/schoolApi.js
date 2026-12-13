@@ -212,6 +212,81 @@ export async function listStudents() {
   return data ?? []
 }
 
+/* ------------------------------------------------------------ fees */
+
+export async function listFeesForClasses(classSlugs) {
+  const values = [...new Set((classSlugs ?? []).filter(Boolean))]
+  if (!values.length) return []
+  const { data, error } = await client()
+    .from('fee_items')
+    .select('*')
+    .in('class_slug', values)
+    .eq('active', true)
+    .order('session', { ascending: false })
+    .order('term')
+  if (error) fail(error)
+  return data ?? []
+}
+
+export async function listFeePaymentsForStudent(studentId) {
+  const { data, error } = await client()
+    .from('fee_payments')
+    .select('id,fee_id,amount,reference,method,status,paid_at')
+    .eq('student_id', studentId)
+    .order('paid_at', { ascending: false })
+  if (error) fail(error)
+  return data ?? []
+}
+
+export async function verifyFeePayment(feeId, reference) {
+  const { data } = await client().auth.getSession()
+  const token = data?.session?.access_token
+  if (!token) throw new Error('Please sign in again.')
+  const response = await fetch('/api/verify-payment', {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      Authorization: `Bearer ${token}`,
+    },
+    body: JSON.stringify({ feeId, reference }),
+  })
+  const payload = await response.json().catch(() => ({}))
+  if (!response.ok) throw new Error(payload.error || 'This payment could not be verified.')
+  return payload
+}
+
+export async function listFeeItems() {
+  const { data, error } = await client()
+    .from('fee_items')
+    .select('*')
+    .order('class_slug')
+    .order('session', { ascending: false })
+    .order('term')
+  if (error) fail(error)
+  return data ?? []
+}
+
+export async function addFeeItem(values) {
+  const { data, error } = await client().from('fee_items').insert(values).select().single()
+  if (error) fail(error)
+  return data
+}
+
+export async function deleteFeeItem(id) {
+  const { error } = await client().from('fee_items').delete().eq('id', id)
+  if (error) fail(error)
+}
+
+export async function listFeePayments() {
+  const { data, error } = await client()
+    .from('fee_payments')
+    .select('id,amount,reference,method,status,paid_at,students(full_name,admission_no),fee_items(title,term,session)')
+    .order('paid_at', { ascending: false })
+    .limit(300)
+  if (error) fail(error)
+  return data ?? []
+}
+
 /* ------------------------------------------------------------ analytics */
 
 export async function fetchMyAttempts(studentId) {

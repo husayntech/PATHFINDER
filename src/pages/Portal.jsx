@@ -9,28 +9,54 @@ import {
   ClipboardList,
   Eye,
   EyeOff,
+  CreditCard,
   GraduationCap,
   Loader2,
   LogOut,
   PlayCircle,
+  ReceiptText,
   Target,
   TrendingUp,
   UserRound,
+  Wallet,
 } from 'lucide-react'
 import PageHero from '../components/PageHero'
 import ReportSheet from '../components/ReportSheet'
 import Reveal from '../components/Reveal'
 import usePageMeta from '../hooks/usePageMeta'
 import { useContent } from '../content/ContentProvider'
-import { classByName } from '../data/classes'
+import { findClass } from '../data/classes'
 import { formatDate } from '../lib/grades'
 import {
   fetchMyAttempts,
   fetchMyStudent,
   fetchStudentResults,
+  listFeePaymentsForStudent,
+  listFeesForClasses,
   listPublishedQuizzes,
   portalEmailFor,
+  verifyFeePayment,
 } from '../lib/schoolApi'
+
+const PAYSTACK_KEY = import.meta.env.VITE_PAYSTACK_PUBLIC_KEY
+
+function loadPaystack() {
+  return new Promise((resolve, reject) => {
+    if (window.PaystackPop) {
+      resolve()
+      return
+    }
+    const script = document.createElement('script')
+    script.src = 'https://js.paystack.co/v1/inline.js'
+    script.async = true
+    script.onload = () => resolve()
+    script.onerror = () => reject(new Error('Could not load the payment window.'))
+    document.body.appendChild(script)
+  })
+}
+
+const money = (value) =>
+  `₦${Number(value || 0).toLocaleString('en-NG', { maximumFractionDigits: 2 })}`
 
 function LoginCard() {
   const { signIn } = useContent()
@@ -200,8 +226,13 @@ export default function Portal() {
   const [attempts, setAttempts] = useState([])
   const [quizzes, setQuizzes] = useState([])
   const [selectedResult, setSelectedResult] = useState(null)
+  const [fees, setFees] = useState([])
+  const [feePayments, setFeePayments] = useState([])
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState('')
+  const [feeError, setFeeError] = useState('')
+  const [feeNotice, setFeeNotice] = useState('')
+  const [payingFee, setPayingFee] = useState('')
 
   useEffect(() => {
     let active = true
@@ -219,15 +250,20 @@ export default function Portal() {
         if (!active) return
         setStudent(record)
         if (!record) return
-        const [resultRows, attemptRows, quizRows] = await Promise.all([
+        const recordClass = findClass(record.class_id)
+        const [resultRows, attemptRows, quizRows, feeRows, paymentRows] = await Promise.all([
           fetchStudentResults(record.id),
           fetchMyAttempts(record.id),
           listPublishedQuizzes(record.class_id),
+          listFeesForClasses([record.class_id, recordClass?.id, recordClass?.name].filter(Boolean)),
+          listFeePaymentsForStudent(record.id),
         ])
         if (!active) return
         setResults(resultRows)
         setAttempts(attemptRows)
         setQuizzes(quizRows)
+        setFees(feeRows)
+        setFeePayments(paymentRows)
       })
       .catch((loadError) => {
         if (active) setError(loadError.message || 'Could not load your portal.')
@@ -270,7 +306,63 @@ export default function Portal() {
       .sort((a, b) => b.percent - a.percent)
   }, [attempts])
 
-  const schoolClass = student ? classByName(student.class_id) : null
+  const schoolClass = student ? findClass(student.class_id) : null
+
+  const paidForFee = (feeId) =>
+    feePayments
+      .filter((payment) => payment.fee_id === feeId && payment.status === 'success')
+      .reduce((sum, payment) => sum + Number(payment.amount || 0), 0)
+
+  const feeSummary = useMemo(() => {
+    const billed = fees.reduce((sum, fee) => sum + Number(fee.amount || 0), 0)
+    const paid = fees.reduce((sum, fee) => sum + Math.min(paidForFee(fee.id), Number(fee.amount || 0)), 0)
+    return { billed, paid, balance: Math.max(billed - paid, 0) }
+  }, [fees, feePayments])
+
+  const startPayment = async (fee) => {
+    if (!PAYSTACK_KEY) {
+      setFeeError(
+        'Online card payment is not enabled yet. Please pay at the school office or contact the bursar.'
+      )
+      return
+    }
+    setPayingFee(fee.id)
+    setFeeError('')
+    setFeeNotice('')
+    try {
+      await loadPaystack()
+      const reference = `PF-${student.admission_no.replace(/[^a-z0-9]/gi, '')}-${fee.id.slice(0, 8)}-${Date.now()}`
+      const handler = window.PaystackPop.setup({
+        key: PAYSTACK_KEY,
+        email: student.email || portalEmailFor(student.admission_no),
+        amount: Math.round(Number(fee.amount) * 100),
+        currency: 'NGN',
+        ref: reference,
+        metadata: {
+          student: student.full_name,
+          admissionNo: student.admission_no,
+          fee: fee.title,
+        },
+        callback: (response) => {
+          verifyFeePayment(fee.id, response.reference)
+            .then(async () => {
+              const rows = await listFeePaymentsForStudent(student.id)
+              setFeePayments(rows)
+              setFeeNotice(`${fee.title} payment received. Thank you.`)
+            })
+            .catch((paymentError) => {
+              setFeeError(paymentError.message || 'Could not record this payment.')
+            })
+            .finally(() => setPayingFee(''))
+        },
+        onClose: () => setPayingFee(''),
+      })
+      handler.openIframe()
+    } catch (paymentError) {
+      setFeeError(paymentError.message || 'Could not open the payment window.')
+      setPayingFee('')
+    }
+  }
 
   return (
     <>
@@ -280,7 +372,7 @@ export default function Portal() {
         title={session && student ? `Welcome, ${student.full_name.split(' ')[0]}` : 'Student Portal'}
         text={
           session && student
-            ? `${student.class_id} · ${student.admission_no}`
+            ? `${findClass(student.class_id)?.name ?? student.class_id} · ${student.admission_no}`
             : 'Sign in to view your profile, practice quizzes, term results and progress.'
         }
       />
@@ -335,7 +427,7 @@ export default function Portal() {
                     </div>
                     <dl className="mt-6 grid gap-x-6 gap-y-4 sm:grid-cols-2">
                       {[
-                        ['Class', student.class_id],
+                        ['Class', findClass(student.class_id)?.name ?? student.class_id],
                         ['Gender', student.gender || '—'],
                         ['Guardian', student.guardian_name || '—'],
                         ['Guardian phone', student.guardian_phone || '—'],
@@ -419,7 +511,7 @@ export default function Portal() {
                 <Reveal delay={60}>
                   <div className="h-full rounded-3xl border border-white/10 bg-white/[0.04] p-6">
                     <h2 className="flex items-center gap-2 text-lg text-white">
-                      <PlayCircle size={18} className="text-academic-200" /> {student.class_id} quizzes
+                      <PlayCircle size={18} className="text-academic-200" /> {findClass(student.class_id)?.name ?? student.class_id} quizzes
                     </h2>
                     {quizzes.length === 0 ? (
                       <p className="mt-4 rounded-xl border border-dashed border-white/10 p-4 text-[12px] leading-relaxed text-slate-400">
@@ -489,6 +581,139 @@ export default function Portal() {
                         </li>
                       ))}
                     </ul>
+                  )}
+                </div>
+              </Reveal>
+
+              <Reveal>
+                <div className="rounded-3xl border border-white/10 bg-white/[0.04] p-6">
+                  <div className="flex flex-wrap items-start justify-between gap-3">
+                    <div>
+                      <h2 className="flex items-center gap-2 text-lg text-white">
+                        <Wallet size={18} className="text-academic-200" /> School fees
+                      </h2>
+                      <p className="mt-1 text-[12px] text-slate-400">
+                        Tuition and other fees for {schoolClass?.name ?? student.class_id}.
+                      </p>
+                    </div>
+                    <Link to="/contact" className="text-[11.5px] font-semibold text-academic-200 hover:text-white">
+                      Need help? Contact the school →
+                    </Link>
+                  </div>
+
+                  {feeError && (
+                    <p role="alert" className="mt-4 flex items-start gap-2 rounded-xl border border-rose-400/30 bg-rose-500/10 p-3 text-[12px] text-rose-200">
+                      <AlertCircle size={15} className="mt-0.5 shrink-0" /> {feeError}
+                    </p>
+                  )}
+                  {feeNotice && (
+                    <p className="mt-4 flex items-center gap-2 rounded-xl border border-emerald-400/30 bg-emerald-500/10 p-3 text-[12px] text-emerald-200">
+                      <CheckCircle2 size={15} /> {feeNotice}
+                    </p>
+                  )}
+
+                  <div className="mt-5 grid gap-4 sm:grid-cols-3">
+                    {[
+                      ['Total billed', money(feeSummary.billed)],
+                      ['Paid', money(feeSummary.paid)],
+                      ['Outstanding', money(feeSummary.balance)],
+                    ].map(([label, value]) => (
+                      <div key={label} className="rounded-2xl border border-white/10 bg-white/[0.03] p-4">
+                        <p className="text-[9.5px] font-bold uppercase tracking-[0.14em] text-white/45">{label}</p>
+                        <p className="mt-1 text-xl font-semibold text-white">{value}</p>
+                      </div>
+                    ))}
+                  </div>
+
+                  {fees.length === 0 ? (
+                    <p className="mt-5 rounded-xl border border-dashed border-white/10 p-4 text-[12px] text-slate-400">
+                      No fees have been published for your class yet.
+                    </p>
+                  ) : (
+                    <div className="mt-5 overflow-x-auto">
+                      <table className="w-full min-w-[640px] border-collapse text-[12px]">
+                        <thead>
+                          <tr className="border-b border-white/10 text-left text-[9.5px] uppercase tracking-[0.12em] text-white/45">
+                            <th className="py-2 pr-3 font-semibold">Fee</th>
+                            <th className="px-3 py-2 font-semibold">Session / Term</th>
+                            <th className="px-3 py-2 font-semibold">Due</th>
+                            <th className="px-3 py-2 font-semibold">Amount</th>
+                            <th className="px-3 py-2 font-semibold">Status</th>
+                            <th className="px-3 py-2" />
+                          </tr>
+                        </thead>
+                        <tbody>
+                          {fees.map((fee) => {
+                            const paid = paidForFee(fee.id) >= Number(fee.amount || 0)
+                            return (
+                              <tr key={fee.id} className="border-b border-white/5 align-top">
+                                <td className="py-3 pr-3">
+                                  <p className="font-semibold text-white">{fee.title}</p>
+                                  {fee.description && <p className="mt-0.5 text-[10.5px] text-white/40">{fee.description}</p>}
+                                </td>
+                                <td className="px-3 py-3 text-white/65">{fee.session} · {fee.term}</td>
+                                <td className="px-3 py-3 text-white/65">{fee.due_date ? formatDate(fee.due_date) : '—'}</td>
+                                <td className="px-3 py-3 font-semibold text-white">{money(fee.amount)}</td>
+                                <td className="px-3 py-3">
+                                  <span className={`rounded-full px-2.5 py-1 text-[9px] font-bold uppercase tracking-[0.12em] ${
+                                    paid ? 'bg-emerald-400/15 text-emerald-200' : 'bg-amber-400/15 text-amber-200'
+                                  }`}>
+                                    {paid ? 'Paid' : 'Outstanding'}
+                                  </span>
+                                </td>
+                                <td className="px-3 py-3 text-right">
+                                  {!paid && (
+                                    <button
+                                      type="button"
+                                      onClick={() => startPayment(fee)}
+                                      disabled={payingFee === fee.id}
+                                      className="btn-primary !px-3.5 !py-2 !text-[11px] disabled:opacity-60"
+                                    >
+                                      {payingFee === fee.id ? <Loader2 size={12} className="animate-spin" /> : <CreditCard size={12} />}
+                                      {payingFee === fee.id ? 'Opening…' : 'Pay now'}
+                                    </button>
+                                  )}
+                                </td>
+                              </tr>
+                            )
+                          })}
+                        </tbody>
+                      </table>
+                    </div>
+                  )}
+
+                  {!PAYSTACK_KEY && fees.some((fee) => paidForFee(fee.id) < Number(fee.amount || 0)) && (
+                    <p className="mt-3 text-[11px] leading-relaxed text-white/40">
+                      Card payment is not configured yet. You can pay at the school office; the bursar will update
+                      your record.
+                    </p>
+                  )}
+
+                  {feePayments.length > 0 && (
+                    <div className="mt-6 border-t border-white/10 pt-5">
+                      <h3 className="flex items-center gap-2 text-[13px] font-semibold text-white">
+                        <ReceiptText size={15} className="text-academic-200" /> Payment history
+                      </h3>
+                      <ul className="mt-3 divide-y divide-white/10">
+                        {feePayments.map((payment) => {
+                          const fee = fees.find((item) => item.id === payment.fee_id)
+                          return (
+                            <li key={payment.id} className="flex flex-wrap items-center justify-between gap-2 py-2.5">
+                              <div>
+                                <p className="text-[12px] font-medium text-white">{fee?.title ?? 'School fee'}</p>
+                                <p className="text-[10px] text-white/40">
+                                  {payment.method} · {formatDate(payment.paid_at)} · {payment.reference}
+                                </p>
+                              </div>
+                              <div className="text-right">
+                                <p className="text-[12px] font-semibold text-white">{money(payment.amount)}</p>
+                                <p className="text-[9px] font-bold uppercase tracking-[0.12em] text-emerald-200">{payment.status}</p>
+                              </div>
+                            </li>
+                          )
+                        })}
+                      </ul>
+                    </div>
                   )}
                 </div>
               </Reveal>

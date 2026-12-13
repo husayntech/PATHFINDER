@@ -119,6 +119,23 @@ export default function Home() {
                 </Link>
               </div>
 
+              <div className="mt-6 flex flex-wrap items-center gap-2">
+                <span className="text-[10px] font-bold uppercase tracking-[0.18em] text-white/45">Portals</span>
+                {[
+                  { to: '/admin', label: 'Admin' },
+                  { to: '/staff', label: 'Staff' },
+                  { to: '/portal', label: 'Student' },
+                ].map((portal) => (
+                  <Link
+                    key={portal.to}
+                    to={portal.to}
+                    className="rounded-full border border-white/20 bg-white/5 px-3.5 py-1.5 text-[11px] font-semibold text-white/80 transition-colors hover:bg-white/15 hover:text-white"
+                  >
+                    {portal.label}
+                  </Link>
+                ))}
+              </div>
+
               <div className="mt-10 flex flex-wrap items-center gap-x-6 gap-y-4 border-t border-white/10 pt-6">
                 {heroHighlights.map(({ icon: Icon, label }) => (
                   <div key={label} className="flex items-center gap-2.5">
@@ -169,7 +186,7 @@ export default function Home() {
                   <GraduationCap size={20} />
                 </span>
                 <div>
-                  <p className="text-[13px] font-bold text-white">JSS 1 – 3 &amp; SSS 1 – 2</p>
+                  <p className="text-[13px] font-bold text-white">JSS 1 – 3 &amp; SSS 1 – 3</p>
                   <p className="mt-0.5 flex items-center gap-1.5 text-[10.5px] font-semibold uppercase tracking-wide text-academic-200">
                     <span className="h-1.5 w-1.5 rounded-full bg-academic" />
                     Admission applications open
