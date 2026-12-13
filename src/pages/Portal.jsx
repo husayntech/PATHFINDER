@@ -4,6 +4,7 @@ import {
   AlertCircle,
   BarChart3,
   BookOpen,
+  CalendarCheck,
   CheckCircle2,
   ChevronRight,
   ClipboardList,
@@ -11,11 +12,13 @@ import {
   EyeOff,
   CreditCard,
   GraduationCap,
+  LineChart,
   Loader2,
   LogOut,
   PlayCircle,
   ReceiptText,
   Target,
+  TrendingDown,
   TrendingUp,
   UserRound,
   Wallet,
@@ -178,6 +181,92 @@ function LoginCard() {
   )
 }
 
+const TERM_ORDER = { 'First Term': 0, 'Second Term': 1, 'Third Term': 2 }
+const TERM_SHORT = { 'First Term': '1st', 'Second Term': '2nd', 'Third Term': '3rd' }
+
+function resultAverageFor(result) {
+  const stored = Number(result?.average)
+  if (result?.average !== null && result?.average !== '' && Number.isFinite(stored)) {
+    return Math.round(stored * 10) / 10
+  }
+  const rows = Array.isArray(result?.subjects) ? result.subjects : []
+  const totals = rows
+    .map((row) => Number(row?.total))
+    .filter((value) => Number.isFinite(value) && value > 0)
+  if (!totals.length) return null
+  return Math.round((totals.reduce((sum, value) => sum + value, 0) / totals.length) * 10) / 10
+}
+
+function chronologicalResults(results) {
+  return [...results].sort((a, b) => {
+    const sessionCompare = String(a.session ?? '').localeCompare(String(b.session ?? ''))
+    if (sessionCompare) return sessionCompare
+    return (TERM_ORDER[a.term] ?? 9) - (TERM_ORDER[b.term] ?? 9)
+  })
+}
+
+function shortSession(session) {
+  const [start, end] = String(session ?? '').split('/')
+  return end ? `${start.slice(-2)}/${end.slice(-2)}` : session
+}
+
+function TermTrendChart({ points }) {
+  if (!points.length) return null
+  const width = 320
+  const left = 34
+  const right = 306
+  const top = 10
+  const bottom = 95
+  const xFor = (index) =>
+    points.length === 1 ? (left + right) / 2 : left + (index / (points.length - 1)) * (right - left)
+  const yFor = (average) => bottom - (average / 100) * (bottom - top)
+  const line = points
+    .map((point, index) => `${xFor(index).toFixed(1)},${yFor(point.average).toFixed(1)}`)
+    .join(' ')
+
+  return (
+    <>
+      <svg viewBox={`0 0 ${width} 110`} className="h-[130px] w-full" role="img" aria-label="Term-by-term average score trend">
+        {[0, 50, 100].map((mark) => (
+          <g key={mark}>
+            <line
+              x1={left}
+              y1={yFor(mark)}
+              x2={right}
+              y2={yFor(mark)}
+              stroke="rgba(255,255,255,0.1)"
+              strokeDasharray={mark === 0 ? undefined : '3 4'}
+            />
+            <text x={left - 6} y={yFor(mark) + 3} textAnchor="end" fontSize="8" fill="rgba(255,255,255,0.35)">
+              {mark}%
+            </text>
+          </g>
+        ))}
+        {points.length > 1 && (
+          <polyline
+            fill="none"
+            stroke="#5aa9e6"
+            strokeWidth="2.5"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            points={line}
+          />
+        )}
+        {points.map((point, index) => (
+          <circle key={point.key} cx={xFor(index)} cy={yFor(point.average)} r="3.5" fill="#8ec9f0" />
+        ))}
+      </svg>
+      <div className="mt-1 flex gap-1">
+        {points.map((point) => (
+          <span key={point.key} className="flex-1 whitespace-pre-line text-center text-[9px] leading-tight text-white/40">
+            {point.label}
+          </span>
+        ))}
+      </div>
+    </>
+  )
+}
+
 function ProgressChart({ attempts }) {
   const points = useMemo(() => {
     const series = [...attempts].reverse().slice(-10)
@@ -307,6 +396,48 @@ export default function Portal() {
   }, [attempts])
 
   const schoolClass = student ? findClass(student.class_id) : null
+
+  const performanceTrend = useMemo(
+    () =>
+      chronologicalResults(results)
+        .map((result) => ({ result, average: resultAverageFor(result) }))
+        .filter((row) => row.average !== null)
+        .slice(-8)
+        .map((row) => ({
+          key: row.result.id,
+          average: row.average,
+          session: row.result.session,
+          term: row.result.term,
+          label: `${TERM_SHORT[row.result.term] ?? row.result.term}\n${shortSession(row.result.session)}`,
+        })),
+    [results]
+  )
+
+  const attendanceTerms = useMemo(
+    () =>
+      chronologicalResults(results)
+        .map((result) => {
+          const hasPresent = result.time_present !== null && result.time_present !== undefined && result.time_present !== ''
+          const hasAbsent = result.time_absent !== null && result.time_absent !== undefined && result.time_absent !== ''
+          return {
+            key: result.id,
+            session: result.session,
+            term: result.term,
+            present: hasPresent ? Number(result.time_present) || 0 : 0,
+            absent: hasAbsent ? Number(result.time_absent) || 0 : 0,
+            recorded: hasPresent || hasAbsent,
+          }
+        })
+        .filter((row) => row.recorded),
+    [results]
+  )
+
+  const attendanceSummary = useMemo(() => {
+    const present = attendanceTerms.reduce((sum, row) => sum + row.present, 0)
+    const absent = attendanceTerms.reduce((sum, row) => sum + row.absent, 0)
+    const opened = present + absent
+    return { present, absent, opened, rate: opened ? Math.round((present / opened) * 1000) / 10 : 0 }
+  }, [attendanceTerms])
 
   const paidForFee = (feeId) =>
     feePayments
@@ -534,6 +665,118 @@ export default function Portal() {
                           </li>
                         ))}
                       </ul>
+                    )}
+                  </div>
+                </Reveal>
+              </div>
+
+              <div className="grid gap-6 lg:grid-cols-2">
+                <Reveal>
+                  <div className="h-full rounded-3xl border border-white/10 bg-white/[0.04] p-6">
+                    <h2 className="flex items-center gap-2 text-lg text-white">
+                      <LineChart size={18} className="text-academic-200" /> Performance trend
+                    </h2>
+                    <p className="mt-1 text-[12px] text-slate-400">Your average score in each term.</p>
+                    {performanceTrend.length === 0 ? (
+                      <div className="mt-4 flex h-[150px] items-center justify-center rounded-xl border border-dashed border-white/10 px-4 text-center text-[11.5px] text-white/40">
+                        Your term averages will appear here once results are published.
+                      </div>
+                    ) : (
+                      (() => {
+                        const latest = performanceTrend[performanceTrend.length - 1]
+                        const previous = performanceTrend[performanceTrend.length - 2]
+                        const delta = previous
+                          ? Math.round((latest.average - previous.average) * 10) / 10
+                          : null
+                        return (
+                          <>
+                            <div className="mt-4 flex flex-wrap items-end gap-x-6 gap-y-2">
+                              <div>
+                                <p className="text-[9.5px] font-bold uppercase tracking-[0.14em] text-white/45">
+                                  Latest average
+                                </p>
+                                <p className="text-2xl font-semibold text-white">{latest.average}%</p>
+                              </div>
+                              {delta !== null && (
+                                <div>
+                                  <p className="text-[9.5px] font-bold uppercase tracking-[0.14em] text-white/45">
+                                    Change
+                                  </p>
+                                  <p
+                                    className={`flex items-center gap-1 text-[13px] font-semibold ${
+                                      delta >= 0 ? 'text-emerald-200' : 'text-rose-200'
+                                    }`}
+                                  >
+                                    {delta >= 0 ? <TrendingUp size={14} /> : <TrendingDown size={14} />}
+                                    {delta > 0 ? '+' : ''}{delta} pts
+                                  </p>
+                                </div>
+                              )}
+                            </div>
+                            <div className="mt-3">
+                              <TermTrendChart points={performanceTrend} />
+                            </div>
+                            <p className="mt-2 text-[10.5px] text-white/40">
+                              {latest.session} · {latest.term}
+                            </p>
+                          </>
+                        )
+                      })()
+                    )}
+                  </div>
+                </Reveal>
+
+                <Reveal delay={60}>
+                  <div className="h-full rounded-3xl border border-white/10 bg-white/[0.04] p-6">
+                    <h2 className="flex items-center gap-2 text-lg text-white">
+                      <CalendarCheck size={18} className="text-academic-200" /> Attendance
+                    </h2>
+                    <p className="mt-1 text-[12px] text-slate-400">Recorded on your term results.</p>
+                    {attendanceTerms.length === 0 ? (
+                      <div className="mt-4 flex h-[150px] items-center justify-center rounded-xl border border-dashed border-white/10 px-4 text-center text-[11.5px] text-white/40">
+                        Attendance will appear here once it is recorded on your term results.
+                      </div>
+                    ) : (
+                      <>
+                        <div className="mt-4 grid grid-cols-3 gap-3">
+                          {[
+                            ['Present', attendanceSummary.present],
+                            ['Absent', attendanceSummary.absent],
+                            ['Rate', `${attendanceSummary.rate}%`],
+                          ].map(([label, value]) => (
+                            <div key={label} className="rounded-2xl border border-white/10 bg-white/[0.03] p-3">
+                              <p className="text-[9px] font-bold uppercase tracking-[0.14em] text-white/45">{label}</p>
+                              <p className="mt-1 text-lg font-semibold text-white">{value}</p>
+                            </div>
+                          ))}
+                        </div>
+                        <ul className="mt-4 space-y-3">
+                          {attendanceTerms.slice(-4).map((row) => {
+                            const opened = row.present + row.absent
+                            const rate = opened ? Math.round((row.present / opened) * 100) : 0
+                            return (
+                              <li key={row.key}>
+                                <div className="flex flex-wrap items-baseline justify-between gap-x-2 gap-y-0.5 text-[11.5px]">
+                                  <span className="text-white/70">
+                                    {TERM_SHORT[row.term] ?? row.term} term · {shortSession(row.session)}
+                                  </span>
+                                  <span className="text-white/55">
+                                    {row.present} present · {row.absent} absent
+                                  </span>
+                                  <span className="font-semibold text-academic-200">{rate}%</span>
+                                </div>
+                                <div className="mt-1 h-1.5 overflow-hidden rounded-full bg-white/10">
+                                  <div className="h-full rounded-full bg-emerald-300/80" style={{ width: `${rate}%` }} />
+                                </div>
+                              </li>
+                            )
+                          })}
+                        </ul>
+                        <p className="mt-3 text-[10.5px] text-white/40">
+                          {attendanceSummary.opened} school days recorded across {attendanceTerms.length}{' '}
+                          {attendanceTerms.length === 1 ? 'term' : 'terms'}.
+                        </p>
+                      </>
                     )}
                   </div>
                 </Reveal>
