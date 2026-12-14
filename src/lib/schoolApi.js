@@ -194,6 +194,11 @@ export async function updateStudent(studentId, values) {
   return data
 }
 
+export async function deleteStudent(studentId) {
+  const { error } = await client().rpc('remove_student', { student_uuid: studentId })
+  if (error) fail(error)
+}
+
 export async function updateStudentPhoto(studentId, photoUrl) {
   const { error } = await client()
     .from('students')

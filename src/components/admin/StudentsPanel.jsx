@@ -10,6 +10,7 @@ import {
   RefreshCw,
   Save,
   Search,
+  Trash2,
   Upload,
   UserPlus,
   UserRound,
@@ -19,6 +20,7 @@ import ReportSheet from '../ReportSheet'
 import { uploadImage } from '../../lib/contentApi'
 import {
   addStudent,
+  deleteStudent,
   fetchStudentResults,
   listStudents,
   updateStudent,
@@ -82,6 +84,20 @@ export default function StudentsPanel() {
   useEffect(() => {
     load()
   }, [])
+
+  const remove = async (student) => {
+    if (!window.confirm(`Delete ${student.full_name} and all their results?`)) return
+    setError('')
+    setNotice('')
+    try {
+      await deleteStudent(student.id)
+      if (selected?.id === student.id) setSelected(null)
+      setNotice(`${student.full_name} deleted.`)
+      await load()
+    } catch (deleteError) {
+      setError(deleteError.message || 'Could not delete this student.')
+    }
+  }
 
   const open = async (student) => {
     setSelected(student)
@@ -565,11 +581,11 @@ export default function StudentsPanel() {
           ) : (
             <ul className="divide-y divide-white/10">
               {filtered.map((student) => (
-                <li key={student.id}>
+                <li key={student.id} className="flex items-center gap-1 pr-2">
                   <button
                     type="button"
                     onClick={() => open(student)}
-                    className={`flex w-full items-center justify-between gap-3 px-4 py-3.5 text-left transition-colors hover:bg-white/[0.04] ${
+                    className={`flex flex-1 items-center justify-between gap-3 px-4 py-3.5 text-left transition-colors hover:bg-white/[0.04] ${
                       selected?.id === student.id ? 'bg-white/[0.06]' : ''
                     }`}
                   >
@@ -580,6 +596,14 @@ export default function StudentsPanel() {
                       </p>
                     </div>
                     <ChevronRight size={15} className="shrink-0 text-white/35" />
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => remove(student)}
+                    aria-label={`Delete ${student.full_name}`}
+                    className="shrink-0 p-2 text-white/35 hover:text-rose-300"
+                  >
+                    <Trash2 size={14} />
                   </button>
                 </li>
               ))}
