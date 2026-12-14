@@ -633,7 +633,8 @@ export default function ResultsPanel() {
                 This is the full sheet parents and students see, shown at full A4 width.{' '}
                 {sheetEditing
                   ? 'Edit any field directly below, then save the result.'
-                  : 'Click Edit sheet to change values directly on the sheet.'}
+                  : 'Click Edit sheet to change values directly on the sheet.'}{' '}
+                Sheet editing only changes this result. It is separate from the website editor.
               </p>
             </div>
             <div className="flex flex-wrap items-center gap-2">

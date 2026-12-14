@@ -11,6 +11,7 @@ import {
   ShieldCheck,
   Trash2,
   UserRound,
+  Users,
 } from 'lucide-react'
 import { addStaff, createStaffAccount, deleteStaff, listStaff, updateStaff } from '../../lib/schoolApi'
 
@@ -50,6 +51,11 @@ export default function StaffPanel() {
   const [creatingId, setCreatingId] = useState(null)
   const [credentials, setCredentials] = useState(null)
   const [copied, setCopied] = useState(false)
+  const [batchOpen, setBatchOpen] = useState(false)
+  const [batchText, setBatchText] = useState('')
+  const [batchRole, setBatchRole] = useState('Subject Teacher')
+  const [batchSaving, setBatchSaving] = useState(false)
+  const [batchError, setBatchError] = useState('')
 
   const load = async () => {
     setLoading(true)
@@ -133,6 +139,54 @@ export default function StaffPanel() {
     }
   }
 
+  const saveBatch = async (event) => {
+    event.preventDefault()
+    const lines = batchText
+      .split('\n')
+      .map((line) => line.trim())
+      .filter(Boolean)
+    if (!lines.length) {
+      setBatchError('Add at least one line: Full name | Phone | Email.')
+      return
+    }
+    setBatchSaving(true)
+    setBatchError('')
+    setNotice('')
+    const added = []
+    const failed = []
+    try {
+      for (const line of lines) {
+        const [namePart, phonePart, emailPart] = line.split('|').map((part) => part?.trim())
+        const fullName = namePart?.replace(/,/g, ' ').trim()
+        if (!fullName) {
+          failed.push(line)
+          continue
+        }
+        try {
+          const saved = await addStaff({
+            full_name: fullName,
+            roles: [batchRole],
+            phone: phonePart || null,
+            email: emailPart || null,
+            employment_type: 'Full Staff',
+          })
+          added.push(saved)
+        } catch {
+          failed.push(line)
+        }
+      }
+      setBatchText('')
+      setNotice(
+        `${added.length} staff member${added.length === 1 ? '' : 's'} added.` +
+          (failed.length ? ` ${failed.length} line${failed.length === 1 ? '' : 's'} could not be added.` : '')
+      )
+      if (!failed.length) setBatchOpen(false)
+      await load()
+    } finally {
+      setBatchSaving(false)
+    }
+  }
+
   const remove = async (member) => {
     if (
       !window.confirm(
@@ -190,12 +244,21 @@ export default function StaffPanel() {
 
   return (
     <div className="space-y-6">
-      <div>
-        <h2 className="text-xl text-white">Staff</h2>
-        <p className="mt-1 text-[12.5px] text-slate-400">
-          Keep a record of the teaching and support staff working in the school, and create their
-          staff portal logins.
-        </p>
+      <div className="flex flex-wrap items-start justify-between gap-3">
+        <div>
+          <h2 className="text-xl text-white">Staff</h2>
+          <p className="mt-1 text-[12.5px] text-slate-400">
+            Keep a record of the teaching and support staff working in the school, and create their
+            staff portal logins.
+          </p>
+        </div>
+        <button
+          type="button"
+          onClick={() => setBatchOpen((open) => !open)}
+          className="btn-outline !px-4 !py-2.5 !text-[12px]"
+        >
+          <Users size={14} /> {batchOpen ? 'Close batch form' : 'Add several'}
+        </button>
       </div>
 
       {error && (
@@ -320,6 +383,54 @@ export default function StaffPanel() {
           </div>
         </form>
       </section>
+
+      {batchOpen && (
+        <section className="rounded-2xl border border-white/10 bg-white/[0.03] p-5">
+          <h3 className="text-[15px] font-semibold text-white">Add several staff members</h3>
+          <p className="mt-1 text-[11.5px] text-white/45">
+            One staff member per line: Full name | Phone (optional) | Email (optional)
+          </p>
+          <form onSubmit={saveBatch} className="mt-3 space-y-3">
+            <label className="block sm:max-w-xs">
+              <span className="field-label">Role for all these staff members</span>
+              <select
+                value={batchRole}
+                onChange={(event) => setBatchRole(event.target.value)}
+                className="field"
+              >
+                {ROLES.map((role) => (
+                  <option key={role} value={role}>{role}</option>
+                ))}
+              </select>
+            </label>
+            <textarea
+              rows={6}
+              value={batchText}
+              onChange={(event) => setBatchText(event.target.value)}
+              placeholder={'Ustadh Abdulsalam Yusuf | 0803 000 0000 | staff@school.com\nUstadhah Halima Bello'}
+              className="field resize-y font-mono !text-[11.5px]"
+            />
+            {batchError && <p className="text-[11.5px] text-rose-300">{batchError}</p>}
+            <div className="flex flex-wrap gap-2">
+              <button
+                type="submit"
+                disabled={batchSaving}
+                className="btn-primary !px-5 !py-2.5 !text-[12px] disabled:opacity-60"
+              >
+                {batchSaving ? <Loader2 size={14} className="animate-spin" /> : <Users size={14} />}
+                {batchSaving ? 'Adding…' : 'Add all staff'}
+              </button>
+              <button
+                type="button"
+                onClick={() => setBatchOpen(false)}
+                className="btn-outline !px-4 !py-2.5 !text-[12px]"
+              >
+                Cancel
+              </button>
+            </div>
+          </form>
+        </section>
+      )}
 
       <section className="rounded-2xl border border-white/10 bg-white/[0.03] p-5">
         <h3 className="flex items-center gap-2 text-[15px] font-semibold text-white">

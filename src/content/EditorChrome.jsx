@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
+import { useLocation } from 'react-router-dom'
 import {
   AlignCenter,
   AlignLeft,
@@ -354,6 +355,7 @@ function Inspector() {
 }
 
 export default function EditorChrome() {
+  const location = useLocation()
   const {
     editingActive,
     dirtyCount,
@@ -367,7 +369,10 @@ export default function EditorChrome() {
     setShowDrafts,
   } = useContent()
 
-  if (!editingActive) return null
+  // The admin dashboard has its own editors (resultsheet, students, staff).
+  // Do not show the website editor bar there.
+  const inAdmin = location.pathname.startsWith('/admin')
+  if (!editingActive || inAdmin) return null
 
   return (
     <>

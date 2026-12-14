@@ -1,10 +1,11 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import {
   AlertCircle,
   BookOpen,
   CheckCircle2,
   ClipboardList,
+  Download,
   Eye,
   EyeOff,
   GraduationCap,
@@ -25,6 +26,7 @@ import usePageMeta from '../hooks/usePageMeta'
 import { useContent } from '../content/ContentProvider'
 import { CLASSES, classById, findClass } from '../data/classes'
 import { currentSession, gradeFor, scoreSplitFor, sessionOptions, TERMS } from '../lib/grades'
+import { downloadReportSheets } from '../lib/sheetPdf'
 import {
   addStudent,
   fetchMyStaffProfile,
@@ -230,6 +232,9 @@ export default function StaffPortal() {
   const [scoresLoading, setScoresLoading] = useState(false)
   const [savingScores, setSavingScores] = useState('')
   const [staffView, setStaffView] = useState('subject')
+  const [selectedResults, setSelectedResults] = useState([])
+  const [downloadingResults, setDownloadingResults] = useState(false)
+  const sheetsRef = useRef(null)
 
   const classValues = (slugs) => [...new Set(slugs.flatMap((slug) => [slug, classNameFor(slug)]))]
 
@@ -556,6 +561,51 @@ export default function StaffPortal() {
     setViewing({ result: { ...result, ratings: result.ratings ?? {} }, student })
     setReviewOpen(false)
     setNotice('')
+  }
+
+  const toggleResultSelected = (resultId) => {
+    setSelectedResults((current) =>
+      current.includes(resultId)
+        ? current.filter((id) => id !== resultId)
+        : [...current, resultId]
+    )
+  }
+
+  const toggleClassResults = (rows) => {
+    const ids = rows.map((row) => row.id)
+    setSelectedResults((current) => {
+      const allSelected = ids.length > 0 && ids.every((id) => current.includes(id))
+      return allSelected
+        ? current.filter((id) => !ids.includes(id))
+        : [...new Set([...current, ...ids])]
+    })
+  }
+
+  const downloadSelectedResults = async () => {
+    if (!selectedResults.length || downloadingResults) return
+    setDownloadingResults(true)
+    setError('')
+    setNotice('')
+    try {
+      // Give the hidden sheets a moment to render before capturing them.
+      await new Promise((resolve) => setTimeout(resolve, 350))
+      const nodes = sheetsRef.current ? Array.from(sheetsRef.current.querySelectorAll('.rs-sheet')) : []
+      if (!nodes.length) throw new Error('Select at least one saved result to download.')
+      const rows = results.filter((row) => selectedResults.includes(row.id))
+      const classLabel = rows[0] ? classNameFor(rows[0].class_id) : 'Class'
+      const fileName = [
+        classLabel,
+        rows[0]?.session ?? '',
+        rows[0]?.term ?? '',
+        'results',
+      ].join(' ')
+      const count = await downloadReportSheets(nodes, fileName)
+      setNotice(`${count} result${count === 1 ? '' : 's'} downloaded as one PDF.`)
+    } catch (downloadError) {
+      setError(downloadError.message || 'Could not build the PDF. Please try again.')
+    } finally {
+      setDownloadingResults(false)
+    }
   }
 
   const updateViewingField = (field, value) => {
@@ -1040,22 +1090,62 @@ export default function StaffPortal() {
                         </div>
 
                         <div>
-                          <h3 className="flex items-center gap-2 text-[13px] font-semibold text-white">
-                            <ClipboardList size={15} className="text-academic-200" /> Results
-                          </h3>
+                          <div className="flex flex-wrap items-center justify-between gap-2">
+                            <h3 className="flex items-center gap-2 text-[13px] font-semibold text-white">
+                              <ClipboardList size={15} className="text-academic-200" /> Results
+                            </h3>
+                            {row.results.length > 0 && (
+                              <div className="flex flex-wrap items-center gap-2">
+                                <button
+                                  type="button"
+                                  onClick={() => toggleClassResults(row.results)}
+                                  className="inline-flex items-center gap-1 rounded-full border border-white/15 px-2.5 py-1 text-[10px] font-semibold text-white/70 hover:text-white"
+                                >
+                                  <CheckCircle2 size={11} />
+                                  {row.results.every((result) => selectedResults.includes(result.id))
+                                    ? 'Unselect all'
+                                    : 'Select all'}
+                                </button>
+                                <button
+                                  type="button"
+                                  onClick={downloadSelectedResults}
+                                  disabled={!selectedResults.length || downloadingResults}
+                                  className="inline-flex items-center gap-1 rounded-full border border-academic-300/40 bg-academic/10 px-2.5 py-1 text-[10px] font-semibold text-academic-100 hover:bg-academic/20 disabled:opacity-40"
+                                >
+                                  {downloadingResults ? (
+                                    <Loader2 size={11} className="animate-spin" />
+                                  ) : (
+                                    <Download size={11} />
+                                  )}
+                                  {downloadingResults
+                                    ? 'Building PDF…'
+                                    : `Download selected (${selectedResults.length})`}
+                                </button>
+                              </div>
+                            )}
+                          </div>
                           {row.results.length === 0 ? (
                             <p className="mt-3 text-[12px] text-slate-400">No results recorded for this class yet.</p>
                           ) : (
                             <ul className="mt-3 divide-y divide-white/10">
                               {row.results.map((result) => (
                                 <li key={result.id} className="flex flex-wrap items-center justify-between gap-2 py-2">
-                                  <div className="min-w-0">
-                                    <p className="truncate text-[12px] font-medium text-white">
-                                      {result.students?.full_name ?? 'Student'}
-                                    </p>
-                                    <p className="text-[10px] text-white/40">
-                                      {result.session} · {result.term} · Avg {result.average ?? '—'}%
-                                    </p>
+                                  <div className="flex min-w-0 items-center gap-2.5">
+                                    <input
+                                      type="checkbox"
+                                      checked={selectedResults.includes(result.id)}
+                                      onChange={() => toggleResultSelected(result.id)}
+                                      aria-label={`Select ${result.students?.full_name ?? 'this result'}`}
+                                      className="h-3.5 w-3.5 shrink-0 accent-academic"
+                                    />
+                                    <div className="min-w-0">
+                                      <p className="truncate text-[12px] font-medium text-white">
+                                        {result.students?.full_name ?? 'Student'}
+                                      </p>
+                                      <p className="text-[10px] text-white/40">
+                                        {result.session} · {result.term} · Avg {result.average ?? '—'}%
+                                      </p>
+                                    </div>
                                   </div>
                                   <div className="flex items-center gap-2">
                                     <span className={`rounded-full px-2 py-0.5 text-[8.5px] font-bold uppercase tracking-[0.12em] ${
@@ -1244,7 +1334,6 @@ export default function StaffPortal() {
                       photoUrl: viewing.student?.photo_url,
                     }}
                     result={viewing.result}
-                    actions={false}
                     ratingsEditable={reviewOpen && viewingIsClassTeacher}
                     teacherRemarkEditable={reviewOpen && viewingIsClassTeacher}
                     onFieldChange={updateViewingField}
@@ -1265,6 +1354,33 @@ export default function StaffPortal() {
           )}
         </div>
       </section>
+
+      {/* Hidden copies of the selected sheets, captured into one PDF. */}
+      <div
+        ref={sheetsRef}
+        aria-hidden="true"
+        className="pointer-events-none fixed left-[-12000px] top-0 w-[820px]"
+      >
+        {results
+          .filter((row) => selectedResults.includes(row.id))
+          .map((row) => {
+            const student = students.find((item) => item.id === row.student_id)
+            return (
+              <ReportSheet
+                key={row.id}
+                actions={false}
+                student={{
+                  fullName: student?.full_name ?? row.students?.full_name,
+                  admissionNo: student?.admission_no ?? row.students?.admission_no,
+                  classId: row.class_id,
+                  gender: student?.gender ?? row.students?.gender,
+                  photoUrl: student?.photo_url ?? row.students?.photo_url,
+                }}
+                result={row}
+              />
+            )
+          })}
+      </div>
     </>
   )
 }

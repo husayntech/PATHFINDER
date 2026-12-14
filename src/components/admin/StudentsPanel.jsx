@@ -61,6 +61,11 @@ export default function StudentsPanel() {
   const [search, setSearch] = useState('')
   const [classFilter, setClassFilter] = useState('All')
   const [adding, setAdding] = useState(false)
+  const [batchOpen, setBatchOpen] = useState(false)
+  const [batchText, setBatchText] = useState('')
+  const [batchClass, setBatchClass] = useState(ADMISSION_CLASSES[0])
+  const [batchSaving, setBatchSaving] = useState(false)
+  const [batchError, setBatchError] = useState('')
   const [addForm, setAddForm] = useState(EMPTY_ADD_FORM)
   const [addSaving, setAddSaving] = useState(false)
   const [addError, setAddError] = useState('')
@@ -133,6 +138,7 @@ export default function StudentsPanel() {
 
   const openAdd = () => {
     setAdding(true)
+    setBatchOpen(false)
     setAddError('')
     setNotice('')
     setAddForm({
@@ -190,6 +196,69 @@ export default function StudentsPanel() {
       setAddError(saveError.message || 'Could not add this student.')
     } finally {
       setAddSaving(false)
+    }
+  }
+
+  const openBatch = () => {
+    setBatchOpen(true)
+    setAdding(false)
+    setBatchError('')
+    setNotice('')
+    setBatchClass(classFilter === 'All' ? ADMISSION_CLASSES[0] : classFilter)
+  }
+
+  const saveBatch = async (event) => {
+    event.preventDefault()
+    const lines = batchText
+      .split('\n')
+      .map((line) => line.trim())
+      .filter(Boolean)
+    if (!lines.length) {
+      setBatchError('Add at least one line: Full name | Admission no | Gender.')
+      return
+    }
+    setBatchSaving(true)
+    setBatchError('')
+    setNotice('')
+
+    const nextNo = nextAdmissionNo()
+    const match = /(\d+)$/.exec(nextNo)
+    let seq = match ? Number(match[1]) : 1
+    const prefix = match ? nextNo.slice(0, match.index) : `PIC/${new Date().getFullYear()}/`
+    const autoAdmission = () => `${prefix}${String(seq++).padStart(3, '0')}`
+
+    const added = []
+    const failed = []
+    try {
+      for (const line of lines) {
+        const [namePart, admissionPart, genderPart] = line.split('|').map((part) => part?.trim())
+        const fullName = namePart?.replace(/,/g, ' ').trim()
+        if (!fullName) {
+          failed.push(line)
+          continue
+        }
+        try {
+          const saved = await addStudent({
+            full_name: fullName,
+            admission_no: admissionPart || autoAdmission(),
+            class_id: batchClass,
+            gender: genderPart || null,
+            status: 'Active',
+          })
+          added.push(saved)
+        } catch {
+          failed.push(line)
+        }
+      }
+      if (added.length) setStudents((rows) => [...added, ...rows])
+      setBatchText('')
+      setNotice(
+        `${added.length} student${added.length === 1 ? '' : 's'} added to ${batchClass}.` +
+          (failed.length ? ` ${failed.length} line${failed.length === 1 ? '' : 's'} could not be added.` : '')
+      )
+      if (!failed.length) setBatchOpen(false)
+    } finally {
+      setBatchSaving(false)
     }
   }
 
@@ -298,6 +367,13 @@ export default function StudentsPanel() {
           </p>
         </div>
         <div className="flex flex-wrap items-center gap-2">
+          <button
+            type="button"
+            onClick={batchOpen ? () => setBatchOpen(false) : openBatch}
+            className="btn-outline !px-4 !py-2.5 !text-[12px]"
+          >
+            <UserRound size={14} /> {batchOpen ? 'Close batch form' : 'Add several'}
+          </button>
           <button
             type="button"
             onClick={adding ? () => setAdding(false) : openAdd}
@@ -439,6 +515,54 @@ export default function StudentsPanel() {
               >
                 {addSaving ? <Loader2 size={14} className="animate-spin" /> : <UserPlus size={14} />}
                 {addSaving ? 'Saving…' : 'Add student'}
+              </button>
+            </div>
+          </form>
+        </section>
+      )}
+
+      {batchOpen && (
+        <section className="rounded-2xl border border-white/10 bg-white/[0.03] p-5">
+          <h3 className="text-[15px] font-semibold text-white">Add several students</h3>
+          <p className="mt-1 text-[11.5px] text-white/45">
+            One student per line: Full name | Admission no (optional) | Gender
+          </p>
+          <form onSubmit={saveBatch} className="mt-3 space-y-3">
+            <label className="block sm:max-w-xs">
+              <span className="field-label">Class for all these students</span>
+              <select
+                value={batchClass}
+                onChange={(event) => setBatchClass(event.target.value)}
+                className="field"
+              >
+                {ADMISSION_CLASSES.map((name) => (
+                  <option key={name} value={name}>{name}</option>
+                ))}
+              </select>
+            </label>
+            <textarea
+              rows={6}
+              value={batchText}
+              onChange={(event) => setBatchText(event.target.value)}
+              placeholder={'Maryam Yusuf | PIC/2026/011 | Female\nAbdulrahman Bello | PIC/2026/012 | Male'}
+              className="field resize-y font-mono !text-[11.5px]"
+            />
+            {batchError && <p className="text-[11.5px] text-rose-300">{batchError}</p>}
+            <div className="flex flex-wrap gap-2">
+              <button
+                type="submit"
+                disabled={batchSaving}
+                className="btn-primary !px-5 !py-2.5 !text-[12px] disabled:opacity-60"
+              >
+                {batchSaving ? <Loader2 size={14} className="animate-spin" /> : <UserPlus size={14} />}
+                {batchSaving ? 'Adding…' : 'Add all students'}
+              </button>
+              <button
+                type="button"
+                onClick={() => setBatchOpen(false)}
+                className="btn-outline !px-4 !py-2.5 !text-[12px]"
+              >
+                Cancel
               </button>
             </div>
           </form>
