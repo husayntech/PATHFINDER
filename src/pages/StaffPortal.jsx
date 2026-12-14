@@ -233,6 +233,7 @@ export default function StaffPortal() {
   const [savingScores, setSavingScores] = useState('')
   const [staffView, setStaffView] = useState('subject')
   const [selectedResults, setSelectedResults] = useState([])
+  const [selectingClasses, setSelectingClasses] = useState({})
   const [downloadingResults, setDownloadingResults] = useState(false)
   const sheetsRef = useRef(null)
 
@@ -579,6 +580,15 @@ export default function StaffPortal() {
         ? current.filter((id) => !ids.includes(id))
         : [...new Set([...current, ...ids])]
     })
+  }
+
+  const toggleSelectMode = (row) => {
+    const isOn = Boolean(selectingClasses[row.slug])
+    setSelectingClasses((current) => ({ ...current, [row.slug]: !isOn }))
+    if (isOn) {
+      const ids = row.results.map((result) => result.id)
+      setSelectedResults((current) => current.filter((id) => !ids.includes(id)))
+    }
   }
 
   const downloadSelectedResults = async () => {
@@ -1098,29 +1108,44 @@ export default function StaffPortal() {
                               <div className="flex flex-wrap items-center gap-2">
                                 <button
                                   type="button"
-                                  onClick={() => toggleClassResults(row.results)}
-                                  className="inline-flex items-center gap-1 rounded-full border border-white/15 px-2.5 py-1 text-[10px] font-semibold text-white/70 hover:text-white"
+                                  onClick={() => toggleSelectMode(row)}
+                                  className={`inline-flex items-center gap-1 rounded-full border px-2.5 py-1 text-[10px] font-semibold ${
+                                    selectingClasses[row.slug]
+                                      ? 'border-white/15 text-white/70 hover:text-white'
+                                      : 'border-academic-300/40 bg-academic/10 text-academic-100 hover:bg-academic/20'
+                                  }`}
                                 >
                                   <CheckCircle2 size={11} />
-                                  {row.results.every((result) => selectedResults.includes(result.id))
-                                    ? 'Unselect all'
-                                    : 'Select all'}
+                                  {selectingClasses[row.slug] ? 'Done' : 'Select'}
                                 </button>
-                                <button
-                                  type="button"
-                                  onClick={downloadSelectedResults}
-                                  disabled={!selectedResults.length || downloadingResults}
-                                  className="inline-flex items-center gap-1 rounded-full border border-academic-300/40 bg-academic/10 px-2.5 py-1 text-[10px] font-semibold text-academic-100 hover:bg-academic/20 disabled:opacity-40"
-                                >
-                                  {downloadingResults ? (
-                                    <Loader2 size={11} className="animate-spin" />
-                                  ) : (
-                                    <Download size={11} />
-                                  )}
-                                  {downloadingResults
-                                    ? 'Building PDF…'
-                                    : `Download selected (${selectedResults.length})`}
-                                </button>
+                                {selectingClasses[row.slug] && (
+                                  <>
+                                    <button
+                                      type="button"
+                                      onClick={() => toggleClassResults(row.results)}
+                                      className="inline-flex items-center gap-1 rounded-full border border-white/15 px-2.5 py-1 text-[10px] font-semibold text-white/70 hover:text-white"
+                                    >
+                                      {row.results.every((result) => selectedResults.includes(result.id))
+                                        ? 'Unselect all'
+                                        : 'Select all'}
+                                    </button>
+                                    <button
+                                      type="button"
+                                      onClick={downloadSelectedResults}
+                                      disabled={!selectedResults.length || downloadingResults}
+                                      className="inline-flex items-center gap-1 rounded-full border border-academic-300/40 bg-academic/10 px-2.5 py-1 text-[10px] font-semibold text-academic-100 hover:bg-academic/20 disabled:opacity-40"
+                                    >
+                                      {downloadingResults ? (
+                                        <Loader2 size={11} className="animate-spin" />
+                                      ) : (
+                                        <Download size={11} />
+                                      )}
+                                      {downloadingResults
+                                        ? 'Building PDF…'
+                                        : `Download selected (${selectedResults.length})`}
+                                    </button>
+                                  </>
+                                )}
                               </div>
                             )}
                           </div>
@@ -1131,13 +1156,15 @@ export default function StaffPortal() {
                               {row.results.map((result) => (
                                 <li key={result.id} className="flex flex-wrap items-center justify-between gap-2 py-2">
                                   <div className="flex min-w-0 items-center gap-2.5">
-                                    <input
-                                      type="checkbox"
-                                      checked={selectedResults.includes(result.id)}
-                                      onChange={() => toggleResultSelected(result.id)}
-                                      aria-label={`Select ${result.students?.full_name ?? 'this result'}`}
-                                      className="h-3.5 w-3.5 shrink-0 accent-academic"
-                                    />
+                                    {selectingClasses[row.slug] && (
+                                      <input
+                                        type="checkbox"
+                                        checked={selectedResults.includes(result.id)}
+                                        onChange={() => toggleResultSelected(result.id)}
+                                        aria-label={`Select ${result.students?.full_name ?? 'this result'}`}
+                                        className="h-3.5 w-3.5 shrink-0 accent-academic"
+                                      />
+                                    )}
                                     <div className="min-w-0">
                                       <p className="truncate text-[12px] font-medium text-white">
                                         {result.students?.full_name ?? 'Student'}
