@@ -229,6 +229,7 @@ export default function StaffPortal() {
   const [scoreDrafts, setScoreDrafts] = useState({})
   const [scoresLoading, setScoresLoading] = useState(false)
   const [savingScores, setSavingScores] = useState('')
+  const [staffView, setStaffView] = useState('subject')
 
   const classValues = (slugs) => [...new Set(slugs.flatMap((slug) => [slug, classNameFor(slug)]))]
 
@@ -329,6 +330,37 @@ export default function StaffPortal() {
       }))
       .sort((a, b) => CLASSES.findIndex((item) => item.id === a.slug) - CLASSES.findIndex((item) => item.id === b.slug))
   }, [profile, students, results, classTeacherSlugs])
+
+  const subjectRows = useMemo(() => {
+    if (!profile) return []
+    const seen = new Set()
+    const rows = []
+    for (const assignment of profile.assignments ?? []) {
+      const key = `${assignment.class_slug}|${assignment.subject}`
+      if (seen.has(key)) continue
+      seen.add(key)
+      rows.push({
+        key,
+        slug: assignment.class_slug,
+        name: classNameFor(assignment.class_slug),
+        subject: assignment.subject,
+        students: students.filter((student) => findClass(student.class_id)?.id === assignment.class_slug),
+      })
+    }
+    return rows.sort((a, b) => {
+      const byClass = CLASSES.findIndex((item) => item.id === a.slug) - CLASSES.findIndex((item) => item.id === b.slug)
+      return byClass || a.subject.localeCompare(b.subject)
+    })
+  }, [profile, students])
+
+  const classRows = useMemo(() => classes.filter((row) => row.isClassTeacher), [classes])
+
+  const staffTabs = []
+  if (profile?.assignments?.length) staffTabs.push({ id: 'subject', label: 'Subject teacher', icon: BookOpen })
+  if (classTeacherSlugs.size) staffTabs.push({ id: 'class', label: 'Class teacher', icon: ShieldCheck })
+  const activeStaffView = staffTabs.some((tab) => tab.id === staffView)
+    ? staffView
+    : staffTabs[0]?.id ?? 'subject'
 
   const setScoreDraft = (key, field, value) => {
     setScoreDrafts((current) => ({
@@ -576,20 +608,113 @@ export default function StaffPortal() {
     ? remarkOptionsFor(viewing.result.average ?? 0, viewing.result.class_id)
     : []
 
+  const renderSubjectScoreCard = (entry) => {
+    const split = scoreSplitFor(entry.name)
+    const blockKey = `${entry.slug}|${entry.subject}`
+    const blockSaving = savingScores === blockKey
+    return (
+      <div key={entry.key} className="rounded-3xl border border-white/10 bg-white/[0.04] p-5">
+        <div className="flex flex-wrap items-start justify-between gap-3">
+          <div>
+            <p className="text-[10px] font-bold uppercase tracking-[0.16em] text-academic-200">{entry.name}</p>
+            <h2 className="mt-1 flex items-center gap-2 text-xl text-white">
+              <BookOpen size={17} className="text-academic-200" /> {entry.subject}
+            </h2>
+            <p className="mt-1 text-[11.5px] text-white/45">
+              {entry.students.length} student{entry.students.length === 1 ? '' : 's'} · CA {split.ca} · Exam {split.exam}
+            </p>
+          </div>
+        </div>
+
+        {entry.students.length === 0 ? (
+          <p className="mt-3 text-[12px] text-slate-400">No students in this class yet.</p>
+        ) : (
+          <>
+            <div className="mt-3 overflow-x-auto">
+              <table className="w-full min-w-[520px] border-collapse text-[11.5px]">
+                <thead>
+                  <tr className="border-b border-white/10 text-left text-[9.5px] uppercase tracking-[0.12em] text-white/45">
+                    <th className="py-2 pr-2 font-semibold">Student</th>
+                    <th className="w-24 px-2 py-2 font-semibold">CA ({split.ca})</th>
+                    <th className="w-24 px-2 py-2 font-semibold">Exam ({split.exam})</th>
+                    <th className="w-16 px-2 py-2 font-semibold">Total</th>
+                    <th className="w-16 px-2 py-2 font-semibold">Grade</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {entry.students.map((student) => {
+                    const key = scoreKey(entry.slug, entry.subject, student.id)
+                    const draft = scoreDrafts[key] ?? { ca: '', exam: '' }
+                    const total = (Number(draft.ca) || 0) + (Number(draft.exam) || 0)
+                    return (
+                      <tr key={student.id} className="border-b border-white/5">
+                        <td className="py-1.5 pr-2">
+                          <p className="text-[11.5px] font-medium text-white">{student.full_name}</p>
+                          <p className="font-mono text-[9.5px] text-white/35">{student.admission_no}</p>
+                        </td>
+                        <td className="px-1 py-1.5">
+                          <input
+                            type="number"
+                            min="0"
+                            max={split.ca}
+                            value={draft.ca}
+                            onChange={(event) => setScoreDraft(key, 'ca', event.target.value)}
+                            className="field !px-2 !py-1.5 !text-[11.5px]"
+                          />
+                        </td>
+                        <td className="px-1 py-1.5">
+                          <input
+                            type="number"
+                            min="0"
+                            max={split.exam}
+                            value={draft.exam}
+                            onChange={(event) => setScoreDraft(key, 'exam', event.target.value)}
+                            className="field !px-2 !py-1.5 !text-[11.5px]"
+                          />
+                        </td>
+                        <td className="px-2 py-1.5 font-semibold text-white">{total || ''}</td>
+                        <td className="px-2 py-1.5 font-semibold text-academic-200">
+                          {total ? gradeFor(total, entry.name).grade : '—'}
+                        </td>
+                      </tr>
+                    )
+                  })}
+                </tbody>
+              </table>
+            </div>
+            <button
+              type="button"
+              onClick={() => saveSubjectScores(entry, entry.subject)}
+              disabled={blockSaving}
+              className="btn-primary mt-3 !px-4 !py-2 !text-[11.5px] disabled:opacity-60"
+            >
+              {blockSaving ? <Loader2 size={13} className="animate-spin" /> : <Save size={13} />}
+              {blockSaving ? 'Saving…' : `Save ${entry.subject} scores`}
+            </button>
+          </>
+        )}
+      </div>
+    )
+  }
+
   return (
     <>
-      <PageHero
-        breadcrumb="Staff"
-        eyebrow="Staff Area"
-        title={session && profile ? `Welcome, ${profile.staff.full_name.split(' ')[0]}` : 'Staff Portal'}
-        text={
-          session && profile
-            ? `${(profile.staff.roles ?? []).join(' · ') || 'Staff'} · ${profile.staff.employment_type ?? 'Full Staff'} · ${profile.assignments?.length ?? 0} subject assignment${(profile.assignments?.length ?? 0) === 1 ? '' : 's'}${classTeacherSlugs.size ? ` · Class teacher for ${classTeacherSlugs.size} class${classTeacherSlugs.size === 1 ? '' : 'es'}` : ''}`
-            : 'Sign in to see the classes, students and results for the classes you are assigned to.'
-        }
-      />
+      {session && profile && (
+        <PageHero
+          breadcrumb="Staff"
+          eyebrow="Staff Area"
+          title={`Welcome, ${profile.staff.full_name.split(' ')[0]}`}
+          text={`${(profile.staff.roles ?? []).join(' · ') || 'Staff'} · ${profile.staff.employment_type ?? 'Full Staff'} · ${profile.assignments?.length ?? 0} subject assignment${(profile.assignments?.length ?? 0) === 1 ? '' : 's'}${classTeacherSlugs.size ? ` · Class teacher for ${classTeacherSlugs.size} class${classTeacherSlugs.size === 1 ? '' : 'es'}` : ''}`}
+        />
+      )}
 
-      <section className="section bg-royal-800">
+      <section
+        className={
+          session && profile
+            ? 'section bg-royal-800'
+            : 'min-h-screen bg-royal-800 px-4 pb-16 pt-[112px] sm:pt-[140px]'
+        }
+      >
         <div className="container-x">
           {!session ? (
             <Reveal>
@@ -655,49 +780,83 @@ export default function StaffPortal() {
                 ))}
               </div>
 
-              {(profile.assignments?.length ?? 0) > 0 && (
-                <div className="flex flex-wrap items-end justify-between gap-3 rounded-2xl border border-white/10 bg-white/[0.04] p-4">
-                  <div>
-                    <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-academic-200">Subject score entry</p>
-                    <p className="mt-1 text-[11.5px] text-white/45">
-                      You only see and fill the scores for the subjects assigned to you.
-                    </p>
-                  </div>
-                  <div className="flex flex-wrap items-end gap-2">
-                    <label className="block">
-                      <span className="field-label">Session</span>
-                      <input
-                        list="staff-score-sessions"
-                        value={scoreSession}
-                        onChange={(event) => setScoreSession(event.target.value)}
-                        className="field !w-36 !py-2 !text-[11.5px]"
-                      />
-                      <datalist id="staff-score-sessions">
-                        {sessionOptions().map((value) => <option key={value} value={value} />)}
-                      </datalist>
-                    </label>
-                    <label className="block">
-                      <span className="field-label">Term</span>
-                      <select
-                        value={scoreTerm}
-                        onChange={(event) => setScoreTerm(event.target.value)}
-                        className="field !w-36 !py-2 !text-[11.5px]"
+              {staffTabs.length > 0 && (
+                <div className="flex flex-wrap gap-1.5 rounded-2xl border border-white/10 bg-white/[0.04] p-1.5">
+                  {staffTabs.map((tab) => {
+                    const Icon = tab.icon
+                    return (
+                      <button
+                        key={tab.id}
+                        type="button"
+                        onClick={() => setStaffView(tab.id)}
+                        className={`inline-flex items-center gap-2 rounded-xl px-4 py-2 text-[12px] font-semibold transition-colors ${
+                          activeStaffView === tab.id
+                            ? 'bg-academic text-royal-900'
+                            : 'text-white/60 hover:bg-white/5 hover:text-white'
+                        }`}
                       >
-                        {TERMS.map((value) => <option key={value}>{value}</option>)}
-                      </select>
-                    </label>
-                    {scoresLoading && <Loader2 size={14} className="mb-2.5 animate-spin text-white/50" />}
-                  </div>
+                        <Icon size={14} /> {tab.label}
+                      </button>
+                    )
+                  })}
                 </div>
               )}
 
-              {classes.length === 0 ? (
+              {activeStaffView === 'subject' ? (
+                <div className="space-y-5">
+                  <p className="rounded-xl border border-academic-300/25 bg-academic/5 p-3.5 text-[12px] leading-relaxed text-academic-100">
+                    You only see and fill scores for the subjects the administrator assigned to you.
+                    Resultsheets are private to the administrator and the class teacher.
+                  </p>
+                  <div className="flex flex-wrap items-end justify-between gap-3 rounded-2xl border border-white/10 bg-white/[0.04] p-4">
+                    <div>
+                      <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-academic-200">Subject score entry</p>
+                      <p className="mt-1 text-[11.5px] text-white/45">
+                        Enter CA and exam scores for each student, one subject at a time.
+                      </p>
+                    </div>
+                    <div className="flex flex-wrap items-end gap-2">
+                      <label className="block">
+                        <span className="field-label">Session</span>
+                        <input
+                          list="staff-score-sessions"
+                          value={scoreSession}
+                          onChange={(event) => setScoreSession(event.target.value)}
+                          className="field !w-36 !py-2 !text-[11.5px]"
+                        />
+                        <datalist id="staff-score-sessions">
+                          {sessionOptions().map((value) => <option key={value} value={value} />)}
+                        </datalist>
+                      </label>
+                      <label className="block">
+                        <span className="field-label">Term</span>
+                        <select
+                          value={scoreTerm}
+                          onChange={(event) => setScoreTerm(event.target.value)}
+                          className="field !w-36 !py-2 !text-[11.5px]"
+                        >
+                          {TERMS.map((value) => <option key={value}>{value}</option>)}
+                        </select>
+                      </label>
+                      {scoresLoading && <Loader2 size={14} className="mb-2.5 animate-spin text-white/50" />}
+                    </div>
+                  </div>
+                  {subjectRows.length === 0 ? (
+                    <p className="rounded-2xl border border-dashed border-white/15 p-6 text-[13px] leading-relaxed text-slate-400">
+                      No subject has been assigned to you yet. The school administrator assigns
+                      subjects from the admin dashboard.
+                    </p>
+                  ) : (
+                    subjectRows.map((entry) => renderSubjectScoreCard(entry))
+                  )}
+                </div>
+              ) : classRows.length === 0 ? (
                 <p className="rounded-2xl border border-dashed border-white/15 p-6 text-[13px] leading-relaxed text-slate-400">
-                  No classes have been assigned to you yet. The school administrator assigns
-                  classes, subjects and class teachers from the admin dashboard.
+                  You are not a class teacher yet. The school administrator assigns class teachers
+                  from the admin dashboard. Use the Subject teacher tab for your score entry.
                 </p>
               ) : (
-                classes.map((row, index) => (
+                classRows.map((row, index) => (
                   <Reveal key={row.slug} delay={index * 40}>
                     <div className="rounded-3xl border border-white/10 bg-white/[0.04] p-6">
                       <div className="flex flex-wrap items-start justify-between gap-3">

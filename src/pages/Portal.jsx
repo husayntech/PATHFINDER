@@ -496,18 +496,22 @@ export default function Portal() {
 
   return (
     <>
-      <PageHero
-        breadcrumb="Portal"
-        eyebrow="Student Area"
-        title={session && student ? `Welcome, ${student.full_name.split(' ')[0]}` : 'Student Portal'}
-        text={
-          session && student
-            ? `${findClass(student.class_id)?.name ?? student.class_id} · ${student.admission_no}`
-            : 'Sign in to view your profile, practice quizzes, term results and progress.'
-        }
-      />
+      {session && student && (
+        <PageHero
+          breadcrumb="Portal"
+          eyebrow="Student Area"
+          title={`Welcome, ${student.full_name.split(' ')[0]}`}
+          text={`${findClass(student.class_id)?.name ?? student.class_id} · ${student.admission_no}`}
+        />
+      )}
 
-      <section className="section bg-royal-800">
+      <section
+        className={
+          session && student
+            ? 'section bg-royal-800'
+            : 'min-h-screen bg-royal-800 px-4 pb-16 pt-[112px] sm:pt-[140px]'
+        }
+      >
         <div className="container-x">
           {!session ? (
             <Reveal>
