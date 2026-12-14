@@ -128,25 +128,30 @@ export default function ReportSheet({
     }
   }, [classId])
 
+  // A subject with no scores yet still prints on the sheet, but with no total and no grade.
+  const hasScore = (value) => value !== null && value !== undefined && value !== ''
   const subjects = Array.isArray(result?.subjects) ? result.subjects : []
   const rows = subjects.map((row) => {
-    const total = Number(row.total) || (Number(row.ca) || 0) + (Number(row.exam) || 0)
+    const scored = hasScore(row.ca) || hasScore(row.exam) || hasScore(row.total)
+    const total = scored ? Number(row.total) || (Number(row.ca) || 0) + (Number(row.exam) || 0) : ''
     const stats = classStats[row.subject] ?? {}
     return {
       ...row,
+      scored,
       total,
-      grade: gradeFor(total, classId).grade,
+      grade: total === '' ? '' : gradeFor(total, classId).grade,
       class_highest: row.class_highest ?? row.classHighest ?? stats.highest ?? '',
       class_lowest: row.class_lowest ?? row.classLowest ?? stats.lowest ?? '',
       class_average: row.class_average ?? row.classAverage ?? stats.average ?? '',
     }
   })
-  const totalScore = rows.reduce((sum, row) => sum + (Number(row.total) || 0), 0)
+  const scoredRows = rows.filter((row) => row.scored)
+  const totalScore = scoredRows.reduce((sum, row) => sum + (Number(row.total) || 0), 0)
   const average =
     result?.average ??
-    (rows.length ? Math.round((totalScore / rows.length) * 10) / 10 : 0)
-  const passed = rows.filter((row) => Number(row.total) >= 40).length
-  const failed = rows.length - passed
+    (scoredRows.length ? Math.round((totalScore / scoredRows.length) * 10) / 10 : 0)
+  const passed = scoredRows.filter((row) => Number(row.total) >= 40).length
+  const failed = scoredRows.length - passed
   const termLabel = result?.term ? String(result.term).toUpperCase() : 'TERM'
   const subjectNote = String(classId).startsWith('JSS')
     ? classId === 'JSS 1'

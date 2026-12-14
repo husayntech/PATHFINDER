@@ -32,6 +32,7 @@ import {
   fetchMyStaffProfile,
   fetchNextAdmissionNo,
   fetchSubjectEntries,
+  listClassSubjects,
   listResultsForClasses,
   listStudentsInClasses,
   removeStudent,
@@ -234,10 +235,26 @@ export default function StaffPortal() {
   const [staffView, setStaffView] = useState('subject')
   const [selectedResults, setSelectedResults] = useState([])
   const [selectingClasses, setSelectingClasses] = useState({})
+  const [classSubjectRows, setClassSubjectRows] = useState([])
   const [downloadingResults, setDownloadingResults] = useState(false)
   const sheetsRef = useRef(null)
 
   const classValues = (slugs) => [...new Set(slugs.flatMap((slug) => [slug, classNameFor(slug)]))]
+
+  // Every subject the class offers, so a sheet shows them all even when only
+  // some subject teachers have entered scores.
+  const withAllSubjects = (result) => {
+    const slug = findClass(result?.class_id)?.id ?? result?.class_id
+    const offered = classSubjectRows.filter((row) => row.class_slug === slug).map((row) => row.subject)
+    if (!offered.length) return result
+    const key = (value) => String(value ?? '').trim().toLowerCase()
+    const saved = Array.isArray(result.subjects) ? result.subjects : []
+    const rows = offered.map(
+      (subject) => saved.find((row) => key(row.subject) === key(subject)) ?? { subject }
+    )
+    const extras = saved.filter((row) => !offered.some((subject) => key(subject) === key(row.subject)))
+    return { ...result, subjects: [...rows, ...extras] }
+  }
 
   const loadStudentsAndResults = async (slugs, classTeacherSlugs) => {
     if (!slugs.length) return
@@ -277,6 +294,22 @@ export default function StaffPortal() {
       .finally(() => {
         if (active) setLoading(false)
       })
+    return () => {
+      active = false
+    }
+  }, [session])
+
+  useEffect(() => {
+    if (!session?.user) {
+      setClassSubjectRows([])
+      return undefined
+    }
+    let active = true
+    listClassSubjects()
+      .then((rows) => {
+        if (active) setClassSubjectRows(rows)
+      })
+      .catch(() => {})
     return () => {
       active = false
     }
@@ -559,7 +592,7 @@ export default function StaffPortal() {
   }
 
   const openResult = (result, student) => {
-    setViewing({ result: { ...result, ratings: result.ratings ?? {} }, student })
+    setViewing({ result: withAllSubjects({ ...result, ratings: result.ratings ?? {} }), student })
     setReviewOpen(false)
     setNotice('')
   }
@@ -1403,7 +1436,7 @@ export default function StaffPortal() {
                   gender: student?.gender ?? row.students?.gender,
                   photoUrl: student?.photo_url ?? row.students?.photo_url,
                 }}
-                result={row}
+                result={withAllSubjects(row)}
               />
             )
           })}
