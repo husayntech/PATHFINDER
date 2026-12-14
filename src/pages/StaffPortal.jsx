@@ -236,6 +236,7 @@ export default function StaffPortal() {
   const [selectedResults, setSelectedResults] = useState([])
   const [selectingClasses, setSelectingClasses] = useState({})
   const [classSubjectRows, setClassSubjectRows] = useState([])
+  const [selectingStudents, setSelectingStudents] = useState({})
   const [downloadingResults, setDownloadingResults] = useState(false)
   const sheetsRef = useRef(null)
 
@@ -555,6 +556,15 @@ export default function StaffPortal() {
     setSelectedStudents((current) =>
       current.includes(studentId) ? current.filter((id) => id !== studentId) : [...current, studentId]
     )
+  }
+
+  const toggleStudentSelectMode = (row) => {
+    const isOn = Boolean(selectingStudents[row.slug])
+    setSelectingStudents((current) => ({ ...current, [row.slug]: !isOn }))
+    if (isOn) {
+      const ids = row.students.map((student) => student.id)
+      setSelectedStudents((current) => current.filter((id) => !ids.includes(id)))
+    }
   }
 
   const removeSelected = async (row) => {
@@ -1082,14 +1092,30 @@ export default function StaffPortal() {
                             <h3 className="flex items-center gap-2 text-[13px] font-semibold text-white">
                               <Users size={15} className="text-academic-200" /> Students
                             </h3>
-                            {row.isClassTeacher && selectedStudents.length > 0 && (
-                              <button
-                                type="button"
-                                onClick={() => removeSelected(row)}
-                                className="inline-flex items-center gap-1 rounded-full border border-rose-400/40 px-3 py-1 text-[10.5px] font-semibold text-rose-200 hover:bg-rose-500/10"
-                              >
-                                <Trash2 size={11} /> Remove selected ({selectedStudents.length})
-                              </button>
+                            {row.isClassTeacher && row.students.length > 0 && (
+                              <div className="flex flex-wrap items-center gap-2">
+                                <button
+                                  type="button"
+                                  onClick={() => toggleStudentSelectMode(row)}
+                                  className={`inline-flex items-center gap-1 rounded-full border px-2.5 py-1 text-[10px] font-semibold ${
+                                    selectingStudents[row.slug]
+                                      ? 'border-white/15 text-white/70 hover:text-white'
+                                      : 'border-academic-300/40 bg-academic/10 text-academic-100 hover:bg-academic/20'
+                                  }`}
+                                >
+                                  <CheckCircle2 size={11} />
+                                  {selectingStudents[row.slug] ? 'Done' : 'Select'}
+                                </button>
+                                {selectingStudents[row.slug] && selectedStudents.length > 0 && (
+                                  <button
+                                    type="button"
+                                    onClick={() => removeSelected(row)}
+                                    className="inline-flex items-center gap-1 rounded-full border border-rose-400/40 px-3 py-1 text-[10.5px] font-semibold text-rose-200 hover:bg-rose-500/10"
+                                  >
+                                    <Trash2 size={11} /> Remove selected ({selectedStudents.length})
+                                  </button>
+                                )}
+                              </div>
                             )}
                           </div>
                           {row.students.length === 0 ? (
@@ -1099,7 +1125,7 @@ export default function StaffPortal() {
                               {row.students.map((student) => (
                                 <li key={student.id} className="flex items-center justify-between gap-3 py-2">
                                   <div className="flex min-w-0 items-center gap-2.5">
-                                    {row.isClassTeacher && (
+                                    {row.isClassTeacher && selectingStudents[row.slug] && (
                                       <input
                                         type="checkbox"
                                         checked={selectedStudents.includes(student.id)}
