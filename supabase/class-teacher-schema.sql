@@ -178,6 +178,12 @@ end;
 $$;
 
 -- ------------------------------------------------------------- access policies
+-- A class teacher must be able to read the students in their own class.
+drop policy if exists "students class teacher read" on public.students;
+create policy "students class teacher read" on public.students
+  for select to authenticated
+  using (public.staff_class_teacher(class_id));
+
 drop policy if exists "students class teacher insert" on public.students;
 create policy "students class teacher insert" on public.students
   for insert to authenticated
