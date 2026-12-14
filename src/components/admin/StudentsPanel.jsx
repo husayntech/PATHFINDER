@@ -13,7 +13,6 @@ import {
   Upload,
   UserPlus,
   UserRound,
-  Wand2,
   X,
 } from 'lucide-react'
 import ReportSheet from '../ReportSheet'
@@ -26,19 +25,6 @@ import {
   updateStudentPhoto,
 } from '../../lib/schoolApi'
 import { ADMISSION_CLASSES } from '../../data/site'
-
-const DEMO_NAMES = [
-  'Abdul Kehinde Sulyman',
-  'Abdulrafiu Kehinde Sulyman',
-  'Abdulrafiu S. Kehinde',
-  'Kehinde Abdul Sulyman',
-  'Kehinde Sulyman Abdulrafiu',
-  'S. A. Kehinde',
-  'S. A. Sulyman',
-  'Sulyman A. Kehinde',
-  'Sulyman Abdul Kehinde',
-  'Sulyman Kehinde Abdulrafiu',
-]
 
 const EMPTY_ADD_FORM = {
   full_name: '',
@@ -69,7 +55,6 @@ export default function StudentsPanel() {
   const [addForm, setAddForm] = useState(EMPTY_ADD_FORM)
   const [addSaving, setAddSaving] = useState(false)
   const [addError, setAddError] = useState('')
-  const [demoIndex, setDemoIndex] = useState(0)
   const [selected, setSelected] = useState(null)
   const [results, setResults] = useState([])
   const [resultsLoading, setResultsLoading] = useState(false)
@@ -150,20 +135,6 @@ export default function StudentsPanel() {
 
   const updateAdd = (field, value) =>
     setAddForm((current) => ({ ...current, [field]: value }))
-
-  const fillDemo = () => {
-    const name = DEMO_NAMES[demoIndex % DEMO_NAMES.length]
-    setDemoIndex((index) => index + 1)
-    setAddError('')
-    setAddForm((current) => ({
-      ...current,
-      full_name: name,
-      admission_no: nextAdmissionNo(),
-      gender: current.gender || 'Male',
-      guardian_name: current.guardian_name || 'Kehinde Sulyman',
-      guardian_phone: current.guardian_phone || '08030000001',
-    }))
-  }
 
   const saveAdd = async (event) => {
     event.preventDefault()
@@ -402,13 +373,6 @@ export default function StudentsPanel() {
         <section className="rounded-2xl border border-white/10 bg-white/[0.03] p-5">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <h3 className="text-[15px] font-semibold text-white">Add a student</h3>
-            <button
-              type="button"
-              onClick={fillDemo}
-              className="inline-flex items-center gap-1.5 rounded-full border border-white/15 px-3 py-1.5 text-[10.5px] font-semibold text-white/70 hover:border-academic-300/50 hover:text-white"
-            >
-              <Wand2 size={12} /> Fill demo details
-            </button>
           </div>
           <form onSubmit={saveAdd} className="mt-4 grid gap-3 sm:grid-cols-2">
             <label className="block">
@@ -416,7 +380,7 @@ export default function StudentsPanel() {
               <input
                 value={addForm.full_name}
                 onChange={(event) => updateAdd('full_name', event.target.value)}
-                placeholder="e.g. Abdul Kehinde Sulyman"
+                placeholder="Full name"
                 className="field"
               />
             </label>
@@ -544,7 +508,7 @@ export default function StudentsPanel() {
               rows={6}
               value={batchText}
               onChange={(event) => setBatchText(event.target.value)}
-              placeholder={'Maryam Yusuf | PIC/2026/011 | Female\nAbdulrahman Bello | PIC/2026/012 | Male'}
+              placeholder={'Full name | Admission no | Gender\nFull name | Admission no | Gender'}
               className="field resize-y font-mono !text-[11.5px]"
             />
             {batchError && <p className="text-[11.5px] text-rose-300">{batchError}</p>}

@@ -308,7 +308,7 @@ export default function StaffPanel() {
             <input
               value={form.full_name}
               onChange={(event) => update('full_name', event.target.value)}
-              placeholder="e.g. Ustadh Abdulsalam Yusuf"
+              placeholder="Full name"
               className="field"
             />
           </label>
@@ -407,7 +407,7 @@ export default function StaffPanel() {
               rows={6}
               value={batchText}
               onChange={(event) => setBatchText(event.target.value)}
-              placeholder={'Ustadh Abdulsalam Yusuf | 0803 000 0000 | staff@school.com\nUstadhah Halima Bello'}
+              placeholder={'Full name | Phone | Email\nFull name | Phone | Email'}
               className="field resize-y font-mono !text-[11.5px]"
             />
             {batchError && <p className="text-[11.5px] text-rose-300">{batchError}</p>}

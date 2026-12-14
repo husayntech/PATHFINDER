@@ -1016,7 +1016,7 @@ export default function StaffPortal() {
                             rows={5}
                             value={batchText}
                             onChange={(event) => setBatchText(event.target.value)}
-                            placeholder={'Maryam Yusuf | PIC/2026/011 | Female\nAbdulrahman Bello | PIC/2026/012 | Male'}
+                            placeholder={'Full name | Admission no | Gender\nFull name | Admission no | Gender'}
                             className="field mt-2 resize-y font-mono !text-[11.5px]"
                           />
                           {studentError && <p className="mt-2 text-[11.5px] text-rose-300">{studentError}</p>}
