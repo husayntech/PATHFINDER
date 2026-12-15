@@ -234,7 +234,6 @@ export default function StaffPortal() {
   const [savingScores, setSavingScores] = useState('')
   const [staffView, setStaffView] = useState('subject')
   const [selectedResults, setSelectedResults] = useState([])
-  const [selectingClasses, setSelectingClasses] = useState({})
   const [classSubjectRows, setClassSubjectRows] = useState([])
   const [selectingStudents, setSelectingStudents] = useState({})
   const [downloadingResults, setDownloadingResults] = useState(false)
@@ -552,9 +551,32 @@ export default function StaffPortal() {
     }
   }
 
-  const toggleSelected = (studentId) => {
+  const toggleSelected = (row, student) => {
+    const ticked = selectedStudents.includes(student.id)
     setSelectedStudents((current) =>
-      current.includes(studentId) ? current.filter((id) => id !== studentId) : [...current, studentId]
+      ticked ? current.filter((id) => id !== student.id) : [...current, student.id]
+    )
+    const resultIds = row.results.filter((item) => item.student_id === student.id).map((item) => item.id)
+    if (resultIds.length) {
+      setSelectedResults((current) =>
+        ticked
+          ? current.filter((id) => !resultIds.includes(id))
+          : [...new Set([...current, ...resultIds])]
+      )
+    }
+  }
+
+  const toggleClassStudents = (row) => {
+    const ids = row.students.map((student) => student.id)
+    const resultIds = row.results.map((result) => result.id)
+    const allSelected = ids.length > 0 && ids.every((id) => selectedStudents.includes(id))
+    setSelectedStudents((current) =>
+      allSelected ? current.filter((id) => !ids.includes(id)) : [...new Set([...current, ...ids])]
+    )
+    setSelectedResults((current) =>
+      allSelected
+        ? current.filter((id) => !resultIds.includes(id))
+        : [...new Set([...current, ...resultIds])]
     )
   }
 
@@ -563,7 +585,9 @@ export default function StaffPortal() {
     setSelectingStudents((current) => ({ ...current, [row.slug]: !isOn }))
     if (isOn) {
       const ids = row.students.map((student) => student.id)
+      const resultIds = row.results.map((result) => result.id)
       setSelectedStudents((current) => current.filter((id) => !ids.includes(id)))
+      setSelectedResults((current) => current.filter((id) => !resultIds.includes(id)))
     }
   }
 
@@ -580,6 +604,8 @@ export default function StaffPortal() {
       setStudents((current) => current.filter((student) => !ids.includes(student.id)))
       setResults((current) => current.filter((result) => !ids.includes(result.student_id)))
       setSelectedStudents((current) => current.filter((id) => !ids.includes(id)))
+      const resultIds = results.filter((item) => ids.includes(item.student_id)).map((item) => item.id)
+      setSelectedResults((current) => current.filter((id) => !resultIds.includes(id)))
       if (viewing && ids.includes(viewing.student?.id)) setViewing(null)
       setNotice(`${ids.length} student${ids.length === 1 ? '' : 's'} removed.`)
     } catch (removeError) {
@@ -605,33 +631,6 @@ export default function StaffPortal() {
     setViewing({ result: withAllSubjects({ ...result, ratings: result.ratings ?? {} }), student })
     setReviewOpen(false)
     setNotice('')
-  }
-
-  const toggleResultSelected = (resultId) => {
-    setSelectedResults((current) =>
-      current.includes(resultId)
-        ? current.filter((id) => id !== resultId)
-        : [...current, resultId]
-    )
-  }
-
-  const toggleClassResults = (rows) => {
-    const ids = rows.map((row) => row.id)
-    setSelectedResults((current) => {
-      const allSelected = ids.length > 0 && ids.every((id) => current.includes(id))
-      return allSelected
-        ? current.filter((id) => !ids.includes(id))
-        : [...new Set([...current, ...ids])]
-    })
-  }
-
-  const toggleSelectMode = (row) => {
-    const isOn = Boolean(selectingClasses[row.slug])
-    setSelectingClasses((current) => ({ ...current, [row.slug]: !isOn }))
-    if (isOn) {
-      const ids = row.results.map((result) => result.id)
-      setSelectedResults((current) => current.filter((id) => !ids.includes(id)))
-    }
   }
 
   const downloadSelectedResults = async () => {
@@ -703,6 +702,9 @@ export default function StaffPortal() {
       setSavingReview(false)
     }
   }
+
+  const selectedStudentsIn = (row) => row.students.filter((student) => selectedStudents.includes(student.id))
+  const selectedResultsIn = (row) => row.results.filter((result) => selectedResults.includes(result.id))
 
   const viewingIsClassTeacher = viewing
     ? classTeacherSlugs.has(slugFor(viewing.result.class_id))
@@ -1086,112 +1088,41 @@ export default function StaffPortal() {
                       )}
 
                       {row.isClassTeacher ? (
-                      <div className="mt-6 grid gap-5 lg:grid-cols-2">
-                        <div>
-                          <div className="flex flex-wrap items-center justify-between gap-2">
-                            <h3 className="flex items-center gap-2 text-[13px] font-semibold text-white">
-                              <Users size={15} className="text-academic-200" /> Students
-                            </h3>
-                            {row.isClassTeacher && row.students.length > 0 && (
-                              <div className="flex flex-wrap items-center gap-2">
-                                <button
-                                  type="button"
-                                  onClick={() => toggleStudentSelectMode(row)}
-                                  className={`inline-flex items-center gap-1 rounded-full border px-2.5 py-1 text-[10px] font-semibold ${
-                                    selectingStudents[row.slug]
-                                      ? 'border-white/15 text-white/70 hover:text-white'
-                                      : 'border-academic-300/40 bg-academic/10 text-academic-100 hover:bg-academic/20'
-                                  }`}
-                                >
-                                  <CheckCircle2 size={11} />
-                                  {selectingStudents[row.slug] ? 'Done' : 'Select'}
-                                </button>
-                                {selectingStudents[row.slug] && selectedStudents.length > 0 && (
+                      <div className="mt-6">
+                        <div className="flex flex-wrap items-center justify-between gap-2">
+                          <h3 className="flex items-center gap-2 text-[13px] font-semibold text-white">
+                            <Users size={15} className="text-academic-200" /> Students
+                          </h3>
+                          {row.students.length > 0 && (
+                            <div className="flex flex-wrap items-center gap-2">
+                              <button
+                                type="button"
+                                onClick={() => toggleStudentSelectMode(row)}
+                                className={`inline-flex items-center gap-1 rounded-full border px-2.5 py-1 text-[10px] font-semibold ${
+                                  selectingStudents[row.slug]
+                                    ? 'border-white/15 text-white/70 hover:text-white'
+                                    : 'border-academic-300/40 bg-academic/10 text-academic-100 hover:bg-academic/20'
+                                }`}
+                              >
+                                <CheckCircle2 size={11} />
+                                {selectingStudents[row.slug] ? 'Done' : 'Select'}
+                              </button>
+                              {selectingStudents[row.slug] && (
+                                <>
                                   <button
                                     type="button"
-                                    onClick={() => removeSelected(row)}
-                                    className="inline-flex items-center gap-1 rounded-full border border-rose-400/40 px-3 py-1 text-[10.5px] font-semibold text-rose-200 hover:bg-rose-500/10"
+                                    onClick={() => toggleClassStudents(row)}
+                                    className="inline-flex items-center gap-1 rounded-full border border-white/15 px-2.5 py-1 text-[10px] font-semibold text-white/70 hover:text-white"
                                   >
-                                    <Trash2 size={11} /> Remove selected ({selectedStudents.length})
+                                    {row.students.length > 0 && row.students.every((student) => selectedStudents.includes(student.id))
+                                      ? 'Unselect all'
+                                      : 'Select all'}
                                   </button>
-                                )}
-                              </div>
-                            )}
-                          </div>
-                          {row.students.length === 0 ? (
-                            <p className="mt-3 text-[12px] text-slate-400">No students in this class yet.</p>
-                          ) : (
-                            <ul className="mt-3 divide-y divide-white/10">
-                              {row.students.map((student) => (
-                                <li key={student.id} className="flex items-center justify-between gap-3 py-2">
-                                  <div className="flex min-w-0 items-center gap-2.5">
-                                    {row.isClassTeacher && selectingStudents[row.slug] && (
-                                      <input
-                                        type="checkbox"
-                                        checked={selectedStudents.includes(student.id)}
-                                        onChange={() => toggleSelected(student.id)}
-                                        aria-label={`Select ${student.full_name}`}
-                                        className="h-3.5 w-3.5 accent-academic"
-                                      />
-                                    )}
-                                    <div className="min-w-0">
-                                      <p className="truncate text-[12px] font-medium text-white">{student.full_name}</p>
-                                      <p className="font-mono text-[10px] text-white/40">{student.admission_no}</p>
-                                    </div>
-                                  </div>
-                                  <div className="flex items-center gap-2">
-                                    <span className="text-[10px] text-white/40">{student.gender ?? '—'}</span>
-                                    {row.isClassTeacher && (
-                                      <button
-                                        type="button"
-                                        onClick={() => removeOne(student)}
-                                        aria-label={`Remove ${student.full_name}`}
-                                        className="text-white/30 hover:text-rose-300"
-                                      >
-                                        <Trash2 size={13} />
-                                      </button>
-                                    )}
-                                  </div>
-                                </li>
-                              ))}
-                            </ul>
-                          )}
-                        </div>
-
-                        <div>
-                          <div className="flex flex-wrap items-center justify-between gap-2">
-                            <h3 className="flex items-center gap-2 text-[13px] font-semibold text-white">
-                              <ClipboardList size={15} className="text-academic-200" /> Results
-                            </h3>
-                            {row.results.length > 0 && (
-                              <div className="flex flex-wrap items-center gap-2">
-                                <button
-                                  type="button"
-                                  onClick={() => toggleSelectMode(row)}
-                                  className={`inline-flex items-center gap-1 rounded-full border px-2.5 py-1 text-[10px] font-semibold ${
-                                    selectingClasses[row.slug]
-                                      ? 'border-white/15 text-white/70 hover:text-white'
-                                      : 'border-academic-300/40 bg-academic/10 text-academic-100 hover:bg-academic/20'
-                                  }`}
-                                >
-                                  <CheckCircle2 size={11} />
-                                  {selectingClasses[row.slug] ? 'Done' : 'Select'}
-                                </button>
-                                {selectingClasses[row.slug] && (
-                                  <>
-                                    <button
-                                      type="button"
-                                      onClick={() => toggleClassResults(row.results)}
-                                      className="inline-flex items-center gap-1 rounded-full border border-white/15 px-2.5 py-1 text-[10px] font-semibold text-white/70 hover:text-white"
-                                    >
-                                      {row.results.every((result) => selectedResults.includes(result.id))
-                                        ? 'Unselect all'
-                                        : 'Select all'}
-                                    </button>
+                                  {selectedResultsIn(row).length > 0 && (
                                     <button
                                       type="button"
                                       onClick={downloadSelectedResults}
-                                      disabled={!selectedResults.length || downloadingResults}
+                                      disabled={downloadingResults}
                                       className="inline-flex items-center gap-1 rounded-full border border-academic-300/40 bg-academic/10 px-2.5 py-1 text-[10px] font-semibold text-academic-100 hover:bg-academic/20 disabled:opacity-40"
                                     >
                                       {downloadingResults ? (
@@ -1201,57 +1132,83 @@ export default function StaffPortal() {
                                       )}
                                       {downloadingResults
                                         ? 'Building PDF…'
-                                        : `Download selected (${selectedResults.length})`}
+                                        : `Download selected (${selectedResultsIn(row).length})`}
                                     </button>
-                                  </>
-                                )}
-                              </div>
-                            )}
-                          </div>
-                          {row.results.length === 0 ? (
-                            <p className="mt-3 text-[12px] text-slate-400">No results recorded for this class yet.</p>
-                          ) : (
-                            <ul className="mt-3 divide-y divide-white/10">
-                              {row.results.map((result) => (
-                                <li key={result.id} className="flex flex-wrap items-center justify-between gap-2 py-2">
+                                  )}
+                                  {selectedStudentsIn(row).length > 0 && (
+                                    <button
+                                      type="button"
+                                      onClick={() => removeSelected(row)}
+                                      className="inline-flex items-center gap-1 rounded-full border border-rose-400/40 px-3 py-1 text-[10.5px] font-semibold text-rose-200 hover:bg-rose-500/10"
+                                    >
+                                      <Trash2 size={11} /> Remove selected ({selectedStudentsIn(row).length})
+                                    </button>
+                                  )}
+                                </>
+                              )}
+                            </div>
+                          )}
+                        </div>
+                        {row.students.length === 0 ? (
+                          <p className="mt-3 text-[12px] text-slate-400">No students in this class yet.</p>
+                        ) : (
+                          <ul className="mt-3 divide-y divide-white/10">
+                            {row.students.map((student) => {
+                              const result = row.results.find((item) => item.student_id === student.id)
+                              return (
+                                <li key={student.id} className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2 py-2">
                                   <div className="flex min-w-0 items-center gap-2.5">
-                                    {selectingClasses[row.slug] && (
+                                    {selectingStudents[row.slug] && (
                                       <input
                                         type="checkbox"
-                                        checked={selectedResults.includes(result.id)}
-                                        onChange={() => toggleResultSelected(result.id)}
-                                        aria-label={`Select ${result.students?.full_name ?? 'this result'}`}
-                                        className="h-3.5 w-3.5 shrink-0 accent-academic"
+                                        checked={selectedStudents.includes(student.id)}
+                                        onChange={() => toggleSelected(row, student)}
+                                        aria-label={`Select ${student.full_name}`}
+                                        className="h-3.5 w-3.5 accent-academic"
                                       />
                                     )}
                                     <div className="min-w-0">
-                                      <p className="truncate text-[12px] font-medium text-white">
-                                        {result.students?.full_name ?? 'Student'}
-                                      </p>
-                                      <p className="text-[10px] text-white/40">
-                                        {result.session} · {result.term} · Avg {result.average ?? '—'}%
-                                      </p>
+                                      <p className="truncate text-[12px] font-medium text-white">{student.full_name}</p>
+                                      <p className="font-mono text-[10px] text-white/40">{student.admission_no}</p>
                                     </div>
                                   </div>
-                                  <div className="flex items-center gap-2">
-                                    <span className={`rounded-full px-2 py-0.5 text-[8.5px] font-bold uppercase tracking-[0.12em] ${
-                                      result.published ? 'bg-emerald-400/15 text-emerald-200' : 'bg-white/10 text-white/50'
-                                    }`}>
-                                      {result.published ? 'Published' : 'Draft'}
-                                    </span>
+                                  <div className="flex flex-wrap items-center gap-2">
+                                    <span className="text-[10px] text-white/40">{student.gender ?? '—'}</span>
+                                    {result ? (
+                                      <>
+                                        <span className="text-[10.5px] text-white/50">
+                                          {result.session} · {result.term} · Avg {result.average ?? '—'}%
+                                        </span>
+                                        <span className={`rounded-full px-2 py-0.5 text-[8.5px] font-bold uppercase tracking-[0.12em] ${
+                                          result.published ? 'bg-emerald-400/15 text-emerald-200' : 'bg-white/10 text-white/50'
+                                        }`}>
+                                          {result.published ? 'Published' : 'Draft'}
+                                        </span>
+                                        <button
+                                          type="button"
+                                          onClick={() => openResult(result, result.students ?? student)}
+                                          className="inline-flex items-center gap-1 rounded-full border border-white/15 px-2.5 py-1 text-[10px] font-semibold text-white/70 hover:text-white"
+                                        >
+                                          <Eye size={11} /> View result
+                                        </button>
+                                      </>
+                                    ) : (
+                                      <span className="text-[10px] text-white/30">No result yet</span>
+                                    )}
                                     <button
                                       type="button"
-                                      onClick={() => openResult(result, result.students)}
-                                      className="inline-flex items-center gap-1 rounded-full border border-white/15 px-2.5 py-1 text-[10px] font-semibold text-white/70 hover:text-white"
+                                      onClick={() => removeOne(student)}
+                                      aria-label={`Remove ${student.full_name}`}
+                                      className="text-white/30 hover:text-rose-300"
                                     >
-                                      <Eye size={11} /> View
+                                      <Trash2 size={13} />
                                     </button>
                                   </div>
                                 </li>
-                              ))}
-                            </ul>
-                          )}
-                        </div>
+                              )
+                            })}
+                          </ul>
+                        )}
                       </div>
                       ) : (
                         <div className="mt-6 space-y-4">
