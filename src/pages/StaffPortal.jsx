@@ -1341,11 +1341,11 @@ export default function StaffPortal() {
                     onClick={() => setViewing(null)}
                     className="absolute inset-0 bg-transparent"
                   />
-                  <aside className="relative z-10 flex h-full w-full max-w-[740px] flex-col overflow-hidden border-l border-white/10 bg-royal-800 p-4 shadow-2xl sm:p-5">
-                  <div className="no-print mb-3 flex flex-wrap items-center justify-between gap-3">
-                    <p className="text-[11.5px] text-white/55">
+                  <aside className="relative z-10 flex h-full w-full max-w-[640px] flex-col overflow-hidden border-l border-white/10 bg-royal-800 p-2.5 shadow-2xl sm:p-3">
+                  <div className="no-print mb-2 flex flex-wrap items-center justify-between gap-2">
+                    <p className="text-[10.5px] text-white/55">
                       Report sheet preview
-                      {viewingIsClassTeacher && ' · you can edit the skills, behaviour and your remark'}
+                      {viewingIsClassTeacher && ' · edit skills, behaviour and remark'}
                     </p>
                     <div className="flex items-center gap-2">
                       {viewingIsClassTeacher && (
