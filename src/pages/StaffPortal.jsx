@@ -239,6 +239,8 @@ export default function StaffPortal() {
   const [selectingStudents, setSelectingStudents] = useState({})
   const [downloadingResults, setDownloadingResults] = useState(false)
   const sheetsRef = useRef(null)
+  const previewBoxRef = useRef(null)
+  const [previewZoom, setPreviewZoom] = useState(1)
 
   const classValues = (slugs) => [...new Set(slugs.flatMap((slug) => [slug, classNameFor(slug)]))]
 
@@ -631,8 +633,35 @@ export default function StaffPortal() {
   const openResult = (result, student) => {
     setViewing({ result: withAllSubjects({ ...result, ratings: result.ratings ?? {} }), student })
     setReviewOpen(false)
+    setPreviewZoom(1)
     setNotice('')
   }
+
+  // Scale the report sheet to fit the preview panel, so the full sheet is
+  // visible without scrolling.
+  useEffect(() => {
+    if (!viewing) return undefined
+    const fit = () => {
+      const box = previewBoxRef.current
+      const inner = box?.firstElementChild
+      if (!box || !inner) return
+      inner.style.zoom = '1'
+      const naturalWidth = inner.scrollWidth || 820
+      const naturalHeight = inner.scrollHeight || 1
+      const scale = Math.min(1, box.clientWidth / naturalWidth, box.clientHeight / naturalHeight)
+      const next = Math.max(0.35, Math.round(scale * 1000) / 1000)
+      inner.style.zoom = String(next)
+      setPreviewZoom((current) => (Math.abs(current - next) < 0.002 ? current : next))
+    }
+    const frame = requestAnimationFrame(fit)
+    const timers = [setTimeout(fit, 500), setTimeout(fit, 1500)]
+    window.addEventListener('resize', fit)
+    return () => {
+      cancelAnimationFrame(frame)
+      timers.forEach(clearTimeout)
+      window.removeEventListener('resize', fit)
+    }
+  }, [viewing, reviewOpen])
 
   const downloadSelectedResults = async () => {
     if (!selectedResults.length || downloadingResults) return
@@ -1310,9 +1339,9 @@ export default function StaffPortal() {
                     type="button"
                     aria-label="Close result preview"
                     onClick={() => setViewing(null)}
-                    className="absolute inset-0 bg-black/60 backdrop-blur-sm"
+                    className="absolute inset-0 bg-transparent"
                   />
-                  <aside className="relative z-10 flex h-full w-full max-w-[720px] flex-col overflow-y-auto border-l border-white/10 bg-royal-800 p-4 shadow-2xl sm:p-6">
+                  <aside className="relative z-10 flex h-full w-full max-w-[900px] flex-col overflow-hidden border-l border-white/10 bg-royal-800 p-4 shadow-2xl sm:p-5">
                   <div className="no-print mb-3 flex flex-wrap items-center justify-between gap-3">
                     <p className="text-[11.5px] text-white/55">
                       Report sheet preview
@@ -1372,20 +1401,24 @@ export default function StaffPortal() {
                     </div>
                   )}
 
-                  <ReportSheet
-                    student={{
-                      fullName: viewing.student?.full_name,
-                      admissionNo: viewing.student?.admission_no,
-                      classId: viewing.result.class_id,
-                      gender: viewing.student?.gender,
-                      photoUrl: viewing.student?.photo_url,
-                    }}
-                    result={viewing.result}
-                    ratingsEditable={reviewOpen && viewingIsClassTeacher}
-                    teacherRemarkEditable={reviewOpen && viewingIsClassTeacher}
-                    onFieldChange={updateViewingField}
-                    onRateChange={updateViewingRating}
-                  />
+                  <div ref={previewBoxRef} className="min-h-0 flex-1 overflow-hidden">
+                    <div style={{ zoom: previewZoom }}>
+                      <ReportSheet
+                        student={{
+                          fullName: viewing.student?.full_name,
+                          admissionNo: viewing.student?.admission_no,
+                          classId: viewing.result.class_id,
+                          gender: viewing.student?.gender,
+                          photoUrl: viewing.student?.photo_url,
+                        }}
+                        result={viewing.result}
+                        ratingsEditable={reviewOpen && viewingIsClassTeacher}
+                        teacherRemarkEditable={reviewOpen && viewingIsClassTeacher}
+                        onFieldChange={updateViewingField}
+                        onRateChange={updateViewingRating}
+                      />
+                    </div>
+                  </div>
                   </aside>
                 </div>
               ), document.body)}
