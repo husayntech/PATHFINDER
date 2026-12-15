@@ -1341,7 +1341,7 @@ export default function StaffPortal() {
                     onClick={() => setViewing(null)}
                     className="absolute inset-0 bg-transparent"
                   />
-                  <aside className="relative z-10 flex h-full w-full max-w-[900px] flex-col overflow-hidden border-l border-white/10 bg-royal-800 p-4 shadow-2xl sm:p-5">
+                  <aside className="relative z-10 flex h-full w-full max-w-[740px] flex-col overflow-hidden border-l border-white/10 bg-royal-800 p-4 shadow-2xl sm:p-5">
                   <div className="no-print mb-3 flex flex-wrap items-center justify-between gap-3">
                     <p className="text-[11.5px] text-white/55">
                       Report sheet preview
