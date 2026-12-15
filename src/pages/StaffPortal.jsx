@@ -681,10 +681,9 @@ export default function StaffPortal() {
           rect = sheet.getBoundingClientRect()
         }
         setPreviewZoom((current) => (Math.abs(current - next) < 0.002 ? current : next))
-        const minPanel = Math.min(660, window.innerWidth - 2)
         const desired = Math.min(
           window.innerWidth - 2,
-          Math.max(minPanel, Math.ceil(rect.width) + 1)
+          Math.max(Math.min(320, window.innerWidth - 2), Math.ceil(rect.width) + 1)
         )
         setPreviewPanelWidth((current) =>
           current !== null && Math.abs(current - desired) <= 1 ? current : desired
@@ -1408,7 +1407,6 @@ export default function StaffPortal() {
                   <div className="no-print flex flex-wrap items-center justify-between gap-2 px-2 py-1.5">
                     <p className="text-[10.5px] text-white/55">
                       Report sheet preview
-                      {viewingIsClassTeacher && ' · edit skills, behaviour and remark'}
                     </p>
                     <div className="flex items-center gap-2">
                       {viewingIsClassTeacher && (
