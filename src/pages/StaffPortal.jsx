@@ -661,8 +661,8 @@ export default function StaffPortal() {
         0.35,
         Math.min(
           1,
-          Math.round(((box.clientHeight - 1) / naturalHeight) * 1000) / 1000,
-          Math.floor(widthScale * 1000) / 1000,
+          Math.ceil(((box.clientHeight - 1) / naturalHeight) * 1000) / 1000,
+          Math.ceil(widthScale * 1000) / 1000,
           Math.floor((maxSheetWidth / naturalWidth) * 1000) / 1000
         )
       )
@@ -676,14 +676,15 @@ export default function StaffPortal() {
           1
         )
         if (fitFactor !== 1 && rect.height > 0 && rect.width > 0) {
-          next = Math.max(0.35, Math.round(next * fitFactor * 0.999 * 1000) / 1000)
+          next = Math.max(0.35, Math.round(next * fitFactor * 0.9995 * 1000) / 1000)
           inner.style.zoom = String(next)
           rect = sheet.getBoundingClientRect()
         }
         setPreviewZoom((current) => (Math.abs(current - next) < 0.002 ? current : next))
+        const minPanel = Math.min(660, window.innerWidth - 2)
         const desired = Math.min(
           window.innerWidth - 2,
-          Math.max(Math.min(320, window.innerWidth - 2), Math.ceil(rect.width) + 2)
+          Math.max(minPanel, Math.ceil(rect.width) + 1)
         )
         setPreviewPanelWidth((current) =>
           current !== null && Math.abs(current - desired) <= 1 ? current : desired
@@ -1472,7 +1473,7 @@ export default function StaffPortal() {
                     </div>
                   )}
 
-                  <div ref={previewBoxRef} className="min-h-0 flex-1 overflow-hidden">
+                  <div ref={previewBoxRef} className="min-h-0 flex-1 overflow-hidden bg-white">
                     <div style={{ zoom: previewZoom }}>
                       <ReportSheet
                         student={{
