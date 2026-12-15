@@ -682,7 +682,7 @@ export default function ReportSheet({
       </article>
 
       {actions && (
-        <div className="no-print mt-4 flex flex-wrap items-center justify-between gap-3">
+        <div className="no-print mx-auto mt-2 flex max-w-[820px] flex-wrap items-center justify-between gap-2">
           <p className="text-[12px] text-white/55">
             Check the preview above, then download the same sheet as a PDF.
           </p>

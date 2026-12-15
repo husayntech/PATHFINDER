@@ -240,7 +240,9 @@ export default function StaffPortal() {
   const [downloadingResults, setDownloadingResults] = useState(false)
   const sheetsRef = useRef(null)
   const previewBoxRef = useRef(null)
+  const viewSheetRef = useRef(null)
   const [previewZoom, setPreviewZoom] = useState(1)
+  const [downloadingView, setDownloadingView] = useState(false)
 
   const classValues = (slugs) => [...new Set(slugs.flatMap((slug) => [slug, classNameFor(slug)]))]
 
@@ -646,9 +648,10 @@ export default function StaffPortal() {
       const inner = box?.firstElementChild
       if (!box || !inner) return
       inner.style.zoom = '1'
-      const naturalWidth = inner.scrollWidth || 820
-      const naturalHeight = inner.scrollHeight || 1
-      const scale = Math.min(1, box.clientWidth / naturalWidth, box.clientHeight / naturalHeight)
+      const sheet = inner.querySelector('.rs-sheet')
+      const naturalWidth = sheet ? sheet.offsetWidth || 820 : inner.scrollWidth || 820
+      const naturalHeight = Math.max(inner.scrollHeight || 0, sheet?.offsetHeight || 0) || 1
+      const scale = 0.985 * Math.min(1, (box.clientWidth - 2) / naturalWidth, (box.clientHeight - 2) / naturalHeight)
       const next = Math.max(0.35, Math.round(scale * 1000) / 1000)
       inner.style.zoom = String(next)
       setPreviewZoom((current) => (Math.abs(current - next) < 0.002 ? current : next))
@@ -687,6 +690,28 @@ export default function StaffPortal() {
       setError(downloadError.message || 'Could not build the PDF. Please try again.')
     } finally {
       setDownloadingResults(false)
+    }
+  }
+
+  const downloadViewing = async () => {
+    const node = viewSheetRef.current?.querySelector('.rs-sheet')
+    if (!node || downloadingView || !viewing) return
+    setDownloadingView(true)
+    setError('')
+    try {
+      const fileName = [
+        viewing.student?.full_name ?? 'Report sheet',
+        viewing.result?.term ?? '',
+        viewing.result?.session ?? '',
+      ]
+        .join(' ')
+        .replace(/[^a-z0-9]+/gi, '-')
+        .replace(/^-+|-+$/g, '')
+      await downloadReportSheets([node], fileName || 'report-sheet')
+    } catch (downloadError) {
+      setError(downloadError.message || 'Could not build the PDF. Please try again.')
+    } finally {
+      setDownloadingView(false)
     }
   }
 
@@ -1341,8 +1366,8 @@ export default function StaffPortal() {
                     onClick={() => setViewing(null)}
                     className="absolute inset-0 bg-transparent"
                   />
-                  <aside className="relative z-10 flex h-full w-full max-w-[640px] flex-col overflow-hidden border-l border-white/10 bg-royal-800 p-2.5 shadow-2xl sm:p-3">
-                  <div className="no-print mb-2 flex flex-wrap items-center justify-between gap-2">
+                  <aside className="relative z-10 flex h-full w-full max-w-[740px] flex-col overflow-hidden border-l border-white/10 bg-royal-800 p-2 shadow-2xl">
+                  <div className="no-print mb-1.5 flex flex-wrap items-center justify-between gap-2">
                     <p className="text-[10.5px] text-white/55">
                       Report sheet preview
                       {viewingIsClassTeacher && ' · edit skills, behaviour and remark'}
@@ -1357,6 +1382,15 @@ export default function StaffPortal() {
                           <PenLine size={12} /> {reviewOpen ? 'Done editing' : 'Edit ratings & remark'}
                         </button>
                       )}
+                      <button
+                        type="button"
+                        onClick={downloadViewing}
+                        disabled={downloadingView}
+                        className="btn-primary !px-3.5 !py-1.5 !text-[11px] disabled:opacity-60"
+                      >
+                        {downloadingView ? <Loader2 size={12} className="animate-spin" /> : <Download size={12} />}
+                        {downloadingView ? 'Building PDF…' : 'Download PDF'}
+                      </button>
                       <button type="button" onClick={() => setViewing(null)} className="inline-flex items-center gap-1 text-[11.5px] font-semibold text-white/55 hover:text-white">
                         <X size={13} /> Close
                       </button>
@@ -1414,6 +1448,7 @@ export default function StaffPortal() {
                         result={viewing.result}
                         ratingsEditable={reviewOpen && viewingIsClassTeacher}
                         teacherRemarkEditable={reviewOpen && viewingIsClassTeacher}
+                        actions={false}
                         onFieldChange={updateViewingField}
                         onRateChange={updateViewingRating}
                       />
@@ -1462,6 +1497,27 @@ export default function StaffPortal() {
             )
           })}
       </div>
+
+      {/* Hidden copy of the open result, used for the single Download PDF button. */}
+      {viewing && (
+        <div
+          ref={viewSheetRef}
+          aria-hidden="true"
+          className="pointer-events-none fixed left-[-12000px] top-0 w-[820px]"
+        >
+          <ReportSheet
+            actions={false}
+            student={{
+              fullName: viewing.student?.full_name,
+              admissionNo: viewing.student?.admission_no,
+              classId: viewing.result.class_id,
+              gender: viewing.student?.gender,
+              photoUrl: viewing.student?.photo_url,
+            }}
+            result={viewing.result}
+          />
+        </div>
+      )}
     </>
   )
 }
