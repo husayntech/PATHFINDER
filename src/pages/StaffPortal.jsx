@@ -242,6 +242,7 @@ export default function StaffPortal() {
   const previewBoxRef = useRef(null)
   const viewSheetRef = useRef(null)
   const [previewZoom, setPreviewZoom] = useState(1)
+  const [previewPanelWidth, setPreviewPanelWidth] = useState(null)
   const [downloadingView, setDownloadingView] = useState(false)
 
   const classValues = (slugs) => [...new Set(slugs.flatMap((slug) => [slug, classNameFor(slug)]))]
@@ -636,11 +637,12 @@ export default function StaffPortal() {
     setViewing({ result: withAllSubjects({ ...result, ratings: result.ratings ?? {} }), student })
     setReviewOpen(false)
     setPreviewZoom(1)
+    setPreviewPanelWidth(null)
     setNotice('')
   }
 
-  // Scale the report sheet to fit the preview panel, so the full sheet is
-  // visible without scrolling.
+  // Scale the report sheet to the tallest size that fits the screen, then
+  // shrink the panel to the sheet width so there is no empty space.
   useEffect(() => {
     if (!viewing) return undefined
     const fit = () => {
@@ -651,10 +653,24 @@ export default function StaffPortal() {
       const sheet = inner.querySelector('.rs-sheet')
       const naturalWidth = sheet ? sheet.offsetWidth || 820 : inner.scrollWidth || 820
       const naturalHeight = Math.max(inner.scrollHeight || 0, sheet?.offsetHeight || 0) || 1
-      const scale = 0.985 * Math.min(1, (box.clientWidth - 2) / naturalWidth, (box.clientHeight - 2) / naturalHeight)
+      const maxSheetWidth = Math.max(320, window.innerWidth - 56)
+      const scale =
+        0.985 *
+        Math.min(
+          1,
+          Math.max(0.35, (box.clientHeight - 2) / naturalHeight),
+          maxSheetWidth / naturalWidth
+        )
       const next = Math.max(0.35, Math.round(scale * 1000) / 1000)
       inner.style.zoom = String(next)
       setPreviewZoom((current) => (Math.abs(current - next) < 0.002 ? current : next))
+      const desired = Math.min(
+        window.innerWidth - 16,
+        Math.max(Math.min(540, window.innerWidth - 16), Math.round(naturalWidth * next) + 22)
+      )
+      setPreviewPanelWidth((current) =>
+        current !== null && Math.abs(current - desired) <= 1 ? current : desired
+      )
     }
     const frame = requestAnimationFrame(fit)
     const timers = [setTimeout(fit, 500), setTimeout(fit, 1500)]
@@ -664,7 +680,7 @@ export default function StaffPortal() {
       timers.forEach(clearTimeout)
       window.removeEventListener('resize', fit)
     }
-  }, [viewing, reviewOpen])
+  }, [viewing, reviewOpen, previewPanelWidth])
 
   const downloadSelectedResults = async () => {
     if (!selectedResults.length || downloadingResults) return
@@ -1366,7 +1382,8 @@ export default function StaffPortal() {
                     onClick={() => setViewing(null)}
                     className="absolute inset-0 bg-transparent"
                   />
-                  <aside className="relative z-10 flex h-full w-full max-w-[740px] flex-col overflow-hidden border-l border-white/10 bg-royal-800 p-2 shadow-2xl">
+                  <aside className="relative z-10 flex h-full w-full max-w-[860px] flex-col overflow-hidden border-l border-white/10 bg-royal-800 p-2 shadow-2xl"
+                  style={previewPanelWidth ? { width: `${previewPanelWidth}px` } : undefined}>
                   <div className="no-print mb-1.5 flex flex-wrap items-center justify-between gap-2">
                     <p className="text-[10.5px] text-white/55">
                       Report sheet preview
