@@ -1156,7 +1156,7 @@ export default function StaffPortal() {
                             {row.students.map((student) => {
                               const result = row.results.find((item) => item.student_id === student.id)
                               return (
-                                <li key={student.id} className="grid gap-x-4 gap-y-1 py-1.5 sm:grid-cols-[auto_1fr] sm:items-center">
+                                <li key={student.id} className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 py-1.5">
                                   <div className="flex min-w-0 items-center gap-2">
                                     {selectingStudents[row.slug] && (
                                       <input
@@ -1172,7 +1172,7 @@ export default function StaffPortal() {
                                       <p className="font-mono text-[10px] text-white/40">{student.admission_no}</p>
                                     </div>
                                   </div>
-                                  <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
+                                  <div className="ml-auto flex flex-wrap items-center justify-end gap-x-2 gap-y-1">
                                     {result ? (
                                       <>
                                         <span className={`rounded-full px-2 py-0.5 text-[8.5px] font-bold uppercase tracking-[0.12em] ${
