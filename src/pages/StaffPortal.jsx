@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
+import { createPortal } from 'react-dom'
 import { Link } from 'react-router-dom'
 import {
   AlertCircle,
@@ -1303,8 +1304,15 @@ export default function StaffPortal() {
                 ))
               )}
 
-              {viewing && (
-                <div className="scroll-mt-28 rounded-3xl border border-white/10 bg-white/[0.04] p-4 sm:p-6">
+              {viewing && createPortal((
+                <div className="no-print fixed inset-0 z-50 flex justify-end">
+                  <button
+                    type="button"
+                    aria-label="Close result preview"
+                    onClick={() => setViewing(null)}
+                    className="absolute inset-0 bg-black/60 backdrop-blur-sm"
+                  />
+                  <aside className="relative z-10 flex h-full w-full max-w-[720px] flex-col overflow-y-auto border-l border-white/10 bg-royal-800 p-4 shadow-2xl sm:p-6">
                   <div className="no-print mb-3 flex flex-wrap items-center justify-between gap-3">
                     <p className="text-[11.5px] text-white/55">
                       Report sheet preview
@@ -1378,8 +1386,9 @@ export default function StaffPortal() {
                     onFieldChange={updateViewingField}
                     onRateChange={updateViewingRating}
                   />
+                  </aside>
                 </div>
-              )}
+              ), document.body)}
 
               <div className="flex flex-wrap items-center justify-between gap-3 border-t border-white/10 pt-5">
                 <p className="text-[10.5px] text-white/35">
