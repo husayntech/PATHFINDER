@@ -963,7 +963,7 @@ export default function StaffPortal() {
               ) : (
                 classRows.map((row, index) => (
                   <Reveal key={row.slug} delay={index * 40}>
-                    <div className="rounded-3xl border border-white/10 bg-white/[0.04] p-6">
+                    <div className="rounded-3xl border border-white/10 bg-white/[0.04] p-4 sm:p-5">
                       <div className="flex flex-wrap items-start justify-between gap-3">
                         <div>
                           <div className="flex flex-wrap items-center gap-2">
@@ -1088,7 +1088,7 @@ export default function StaffPortal() {
                       )}
 
                       {row.isClassTeacher ? (
-                      <div className="mt-6">
+                      <div className="mt-4">
                         <div className="flex flex-wrap items-center justify-between gap-2">
                           <h3 className="flex items-center gap-2 text-[13px] font-semibold text-white">
                             <Users size={15} className="text-academic-200" /> Students
@@ -1152,7 +1152,7 @@ export default function StaffPortal() {
                         {row.students.length === 0 ? (
                           <p className="mt-3 text-[12px] text-slate-400">No students in this class yet.</p>
                         ) : (
-                          <ul className="mt-3 divide-y divide-white/10">
+                          <ul className="mt-2 divide-y divide-white/10">
                             {row.students.map((student) => {
                               const result = row.results.find((item) => item.student_id === student.id)
                               return (
@@ -1173,12 +1173,8 @@ export default function StaffPortal() {
                                     </div>
                                   </div>
                                   <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
-                                    <span className="text-[10px] text-white/40">{student.gender ?? '—'}</span>
                                     {result ? (
                                       <>
-                                        <span className="text-[10.5px] text-white/50">
-                                          {result.session} · {result.term} · Avg {result.average ?? '—'}%
-                                        </span>
                                         <span className={`rounded-full px-2 py-0.5 text-[8.5px] font-bold uppercase tracking-[0.12em] ${
                                           result.published ? 'bg-emerald-400/15 text-emerald-200' : 'bg-white/10 text-white/50'
                                         }`}>
