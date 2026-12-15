@@ -652,21 +652,48 @@ export default function StaffPortal() {
       inner.style.zoom = '1'
       const sheet = inner.querySelector('.rs-sheet')
       const naturalWidth = sheet ? sheet.offsetWidth || 820 : inner.scrollWidth || 820
-      const naturalHeight = Math.max(inner.scrollHeight || 0, sheet?.offsetHeight || 0) || 1
-      const maxSheetWidth = Math.max(320, window.innerWidth - 56)
-      const scale =
-        0.985 *
+      const naturalHeight = sheet
+        ? sheet.getBoundingClientRect().height || 1
+        : inner.scrollHeight || 1
+      const maxSheetWidth = Math.max(320, window.innerWidth - 40)
+      const widthScale = box.clientWidth > 0 ? (box.clientWidth - 1) / naturalWidth : 1
+      let next = Math.max(
+        0.35,
         Math.min(
           1,
-          Math.max(0.35, (box.clientHeight - 2) / naturalHeight),
-          maxSheetWidth / naturalWidth
+          Math.round(((box.clientHeight - 1) / naturalHeight) * 1000) / 1000,
+          Math.floor(widthScale * 1000) / 1000,
+          Math.floor((maxSheetWidth / naturalWidth) * 1000) / 1000
         )
-      const next = Math.max(0.35, Math.round(scale * 1000) / 1000)
+      )
       inner.style.zoom = String(next)
+      // Correct for the real rendered size so the sheet touches the panel edge.
+      if (sheet) {
+        let rect = sheet.getBoundingClientRect()
+        const fitFactor = Math.min(
+          box.clientHeight / rect.height,
+          box.clientWidth / rect.width,
+          1
+        )
+        if (fitFactor !== 1 && rect.height > 0 && rect.width > 0) {
+          next = Math.max(0.35, Math.round(next * fitFactor * 0.999 * 1000) / 1000)
+          inner.style.zoom = String(next)
+          rect = sheet.getBoundingClientRect()
+        }
+        setPreviewZoom((current) => (Math.abs(current - next) < 0.002 ? current : next))
+        const desired = Math.min(
+          window.innerWidth - 2,
+          Math.max(Math.min(320, window.innerWidth - 2), Math.ceil(rect.width) + 2)
+        )
+        setPreviewPanelWidth((current) =>
+          current !== null && Math.abs(current - desired) <= 1 ? current : desired
+        )
+        return
+      }
       setPreviewZoom((current) => (Math.abs(current - next) < 0.002 ? current : next))
       const desired = Math.min(
-        window.innerWidth - 16,
-        Math.max(Math.min(540, window.innerWidth - 16), Math.round(naturalWidth * next) + 22)
+        window.innerWidth - 2,
+        Math.max(Math.min(320, window.innerWidth - 2), Math.round(naturalWidth * next) + 2)
       )
       setPreviewPanelWidth((current) =>
         current !== null && Math.abs(current - desired) <= 1 ? current : desired
@@ -1375,9 +1402,9 @@ export default function StaffPortal() {
                     onClick={() => setViewing(null)}
                     className="absolute inset-0 bg-transparent"
                   />
-                  <aside className="relative z-10 flex h-full w-full max-w-[860px] flex-col overflow-hidden border-l border-white/10 bg-royal-800 p-2 shadow-2xl"
+                  <aside className="relative z-10 flex h-full w-full max-w-[860px] flex-col overflow-hidden border-l border-white/10 bg-royal-800 shadow-2xl"
                   style={previewPanelWidth ? { width: `${previewPanelWidth}px` } : undefined}>
-                  <div className="no-print mb-1.5 flex flex-wrap items-center justify-between gap-2">
+                  <div className="no-print flex flex-wrap items-center justify-between gap-2 px-2 py-1.5">
                     <p className="text-[10.5px] text-white/55">
                       Report sheet preview
                       {viewingIsClassTeacher && ' · edit skills, behaviour and remark'}
@@ -1408,7 +1435,7 @@ export default function StaffPortal() {
                   </div>
 
                   {reviewOpen && viewingIsClassTeacher && (
-                    <div className="no-print mb-4 space-y-3 rounded-xl border border-academic/25 bg-academic/5 p-4">
+                    <div className="no-print mx-2 mb-2 space-y-3 rounded-xl border border-academic/25 bg-academic/5 p-4">
                       <label className="block">
                         <span className="field-label">Class teacher’s remark (suggestions for this grade)</span>
                         <select
