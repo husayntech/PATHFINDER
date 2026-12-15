@@ -1226,8 +1226,15 @@ export default function StaffPortal() {
                           <ul className="mt-2 divide-y divide-white/10">
                             {row.students.map((student) => {
                               const result = row.results.find((item) => item.student_id === student.id)
+                              const canOpen = Boolean(result) && !selectingStudents[row.slug]
                               return (
-                                <li key={student.id} className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 py-1.5">
+                                <li
+                                  key={student.id}
+                                  onClick={canOpen ? () => openResult(result, result.students ?? student) : undefined}
+                                  className={`flex flex-wrap items-center justify-between gap-x-4 gap-y-1 py-1.5 ${
+                                    canOpen ? 'cursor-pointer hover:bg-white/[0.04]' : ''
+                                  }`}
+                                >
                                   <div className="flex min-w-0 items-center gap-2">
                                     {selectingStudents[row.slug] && (
                                       <input
@@ -1244,27 +1251,13 @@ export default function StaffPortal() {
                                     </div>
                                   </div>
                                   <div className="ml-auto flex flex-wrap items-center justify-end gap-x-2 gap-y-1">
-                                    {result ? (
-                                      <>
-                                        <span className={`rounded-full px-2 py-0.5 text-[8.5px] font-bold uppercase tracking-[0.12em] ${
-                                          result.published ? 'bg-emerald-400/15 text-emerald-200' : 'bg-white/10 text-white/50'
-                                        }`}>
-                                          {result.published ? 'Published' : 'Draft'}
-                                        </span>
-                                        <button
-                                          type="button"
-                                          onClick={() => openResult(result, result.students ?? student)}
-                                          className="inline-flex items-center gap-1 rounded-full border border-white/15 px-2.5 py-1 text-[10px] font-semibold text-white/70 hover:text-white"
-                                        >
-                                          <Eye size={11} /> View result
-                                        </button>
-                                      </>
-                                    ) : (
-                                      <span className="text-[10px] text-white/30">No result yet</span>
-                                    )}
+                                    {!result && <span className="text-[10px] text-white/30">No result yet</span>}
                                     <button
                                       type="button"
-                                      onClick={() => removeOne(student)}
+                                      onClick={(event) => {
+                                        event.stopPropagation()
+                                        removeOne(student)
+                                      }}
                                       aria-label={`Remove ${student.full_name}`}
                                       className="text-white/30 hover:text-rose-300"
                                     >
