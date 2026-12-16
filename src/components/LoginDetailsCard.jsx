@@ -81,7 +81,7 @@ export default function LoginDetailsCard({ kind = 'staff', currentEmail, onSaved
             type="email"
             value={email}
             onChange={(event) => setEmail(event.target.value)}
-            placeholder="name@example.com"
+            placeholder="########"
             autoComplete="email"
             className="field"
           />
@@ -92,7 +92,7 @@ export default function LoginDetailsCard({ kind = 'staff', currentEmail, onSaved
             type="password"
             value={password}
             onChange={(event) => setPassword(event.target.value)}
-            placeholder="Leave blank to keep your password"
+            placeholder="########"
             autoComplete="new-password"
             className="field"
           />
@@ -103,7 +103,7 @@ export default function LoginDetailsCard({ kind = 'staff', currentEmail, onSaved
             type="password"
             value={confirm}
             onChange={(event) => setConfirm(event.target.value)}
-            placeholder="Repeat the new password"
+            placeholder="########"
             autoComplete="new-password"
             className="field"
           />

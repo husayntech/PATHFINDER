@@ -118,7 +118,7 @@ export default function FeesPanel() {
         <form onSubmit={submit} className="mt-4 grid gap-3 sm:grid-cols-2">
           <label className="block sm:col-span-2">
             <span className="field-label">Fee title</span>
-            <input value={form.title} onChange={(event) => update('title', event.target.value)} placeholder="Tuition Fee" className="field" />
+            <input value={form.title} onChange={(event) => update('title', event.target.value)} placeholder="########" className="field" />
           </label>
           <label className="block">
             <span className="field-label">Class</span>
@@ -154,7 +154,7 @@ export default function FeesPanel() {
               step="0.01"
               value={form.amount}
               onChange={(event) => update('amount', event.target.value)}
-              placeholder="45000"
+              placeholder="########"
               className="field"
             />
           </label>
@@ -167,7 +167,7 @@ export default function FeesPanel() {
             <input
               value={form.description}
               onChange={(event) => update('description', event.target.value)}
-              placeholder="What this fee covers"
+              placeholder="########"
               className="field"
             />
           </label>

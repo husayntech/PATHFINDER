@@ -231,7 +231,7 @@ export default function QuizzesPanel() {
                 <input
                   value={quizForm.subject}
                   onChange={(event) => setQuizForm((current) => ({ ...current, subject: event.target.value }))}
-                  placeholder="e.g. Mathematics"
+                  placeholder="########"
                   className="field"
                 />
               </label>
@@ -240,7 +240,7 @@ export default function QuizzesPanel() {
                 <input
                   value={quizForm.title}
                   onChange={(event) => setQuizForm((current) => ({ ...current, title: event.target.value }))}
-                  placeholder="e.g. Fractions practice test"
+                  placeholder="########"
                   className="field"
                 />
               </label>
@@ -260,7 +260,7 @@ export default function QuizzesPanel() {
                   min="0"
                   value={quizForm.duration_minutes}
                   onChange={(event) => setQuizForm((current) => ({ ...current, duration_minutes: event.target.value }))}
-                  placeholder="0 for no timer"
+                  placeholder="########"
                   className="field"
                 />
               </label>

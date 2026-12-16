@@ -110,7 +110,7 @@ function LoginCard() {
           <input
             value={admissionNo}
             onChange={(event) => setAdmissionNo(event.target.value)}
-            placeholder="PIC/2026/001"
+            placeholder="########"
             autoComplete="username"
             className="field"
           />
@@ -123,7 +123,7 @@ function LoginCard() {
               type={showPassword ? 'text' : 'password'}
               value={password}
               onChange={(event) => setPassword(event.target.value)}
-              placeholder="Your temporary password"
+              placeholder="########"
               autoComplete="current-password"
               className="field pr-11"
             />

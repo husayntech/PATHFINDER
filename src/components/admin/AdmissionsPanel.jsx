@@ -204,7 +204,7 @@ export default function AdmissionsPanel() {
           <input
             value={search}
             onChange={(event) => setSearch(event.target.value)}
-            placeholder="Search name, reference, phone or admission number"
+            placeholder="########"
             className="field pl-10"
           />
         </label>
@@ -385,7 +385,7 @@ export default function AdmissionsPanel() {
                     <input
                       value={password}
                       onChange={(event) => setPassword(event.target.value)}
-                      placeholder="Leave blank to generate one"
+                      placeholder="########"
                       className="field"
                     />
                   </label>

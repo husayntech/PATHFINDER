@@ -838,7 +838,7 @@ export default function ReportSheet({
                     className="rs-edit-remark"
                     rows={2}
                     value={result?.teacher_comment ?? ''}
-                    placeholder="Click here to choose a remark, or type your own."
+                    placeholder="########"
                     onFocus={() => setRemarkListOpen(true)}
                     onClick={() => setRemarkListOpen(true)}
                     onChange={(event) => editField('teacher_comment', event.target.value)}
@@ -850,7 +850,7 @@ export default function ReportSheet({
                           className="rs-remark-search"
                           type="text"
                           value={remarkQuery}
-                          placeholder="Search remarks…"
+                          placeholder="########"
                           onChange={(event) => setRemarkQuery(event.target.value)}
                         />
                         <button
