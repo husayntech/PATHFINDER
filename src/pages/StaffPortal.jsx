@@ -20,6 +20,7 @@ import {
   Users,
   X,
 } from 'lucide-react'
+import LoginDetailsCard from '../components/LoginDetailsCard'
 import PageHero from '../components/PageHero'
 import ReportSheet from '../components/ReportSheet'
 import Reveal from '../components/Reveal'
@@ -81,7 +82,6 @@ function LoginCard() {
         </span>
         <div>
           <h2 className="text-[1.2rem] text-white">Staff sign in</h2>
-          <p className="mt-0.5 text-[12px] text-slate-400">Use the login created by the school.</p>
         </div>
       </div>
 
@@ -143,14 +143,6 @@ function LoginCard() {
       </form>
 
       <div className="mt-6 space-y-2 border-t border-white/10 pt-5 text-[11.5px] leading-relaxed text-slate-400">
-        <p>
-          Staff logins are created by the school administrator. You will only see the classes you
-          are assigned to teach or manage as class teacher.
-        </p>
-        <p>
-          Student?{' '}
-          <Link to="/portal" className="font-semibold text-academic-200">Use the student portal</Link>.
-        </p>
         <p>
           Forgot your password? Contact the school office on{' '}
           <a href="tel:+2348026665485" className="font-semibold text-academic-200">0802 666 5485</a>.
@@ -246,6 +238,13 @@ export default function StaffPortal() {
   const handleSignOut = async () => {
     scrollToLoginRef.current = true
     await signOut()
+  }
+
+  const handleLoginSaved = (result) => {
+    if (!result?.email) return
+    setProfile((prev) =>
+      prev ? { ...prev, staff: { ...prev.staff, email: result.email } } : prev
+    )
   }
 
   useEffect(() => {
@@ -1419,6 +1418,12 @@ export default function StaffPortal() {
                   </aside>
                 </div>
               ), document.body)}
+
+              <LoginDetailsCard
+                kind="staff"
+                currentEmail={profile.staff.email || session.user.email}
+                onSaved={handleLoginSaved}
+              />
 
               <div className="flex flex-wrap items-center justify-between gap-3 border-t border-white/10 pt-5">
                 <p className="text-[10.5px] text-white/35">

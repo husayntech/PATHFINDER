@@ -23,6 +23,7 @@ import {
   TrendingUp,
   Wallet,
 } from 'lucide-react'
+import LoginDetailsCard from '../components/LoginDetailsCard'
 import PageHero from '../components/PageHero'
 import ReportSheet from '../components/ReportSheet'
 import Reveal from '../components/Reveal'
@@ -1069,6 +1070,16 @@ export default function Portal() {
                   )}
                 </div>
               </Reveal>
+
+              <LoginDetailsCard
+                kind="student"
+                currentEmail={student.email || ''}
+                onSaved={(result) => {
+                  if (result?.email) {
+                    setStudent((prev) => (prev ? { ...prev, email: result.email } : prev))
+                  }
+                }}
+              />
 
               <p className="text-[10.5px] text-white/35">
                 Signed in as {session.user.email} · Last portal load {formatDate(new Date())}

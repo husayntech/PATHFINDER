@@ -17,6 +17,23 @@ export function portalEmailFor(admissionNo) {
   return `${String(admissionNo).replace(/[^a-zA-Z0-9]/g, '').toLowerCase()}@students.pathfinders.local`
 }
 
+// Signed-in staff and students change their own email and/or password.
+export async function updateMyLogin({ email = null, password = null }) {
+  const { data, error } = await client().rpc('update_my_login', {
+    p_email: email,
+    p_password: password,
+  })
+  if (error) fail(error)
+  if (email) {
+    try {
+      await client().auth.refreshSession()
+    } catch {
+      // The next sign-in will use the new email.
+    }
+  }
+  return data
+}
+
 /* ------------------------------------------------------------ admissions */
 
 export async function submitSchoolApplication(values) {
