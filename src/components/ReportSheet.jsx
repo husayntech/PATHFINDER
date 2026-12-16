@@ -3,7 +3,7 @@ import { Download, Loader2 } from 'lucide-react'
 import { SCHOOL } from '../data/site'
 import { CLASSES, findClass } from '../data/classes'
 import { gradeFor, isSeniorClass, scoreSplitFor } from '../lib/grades'
-import { fetchSheetSignatures, listClassSubjectStats } from '../lib/schoolApi'
+import { fetchSheetSignatures, listClassSubjectStats, listClassSubjects } from '../lib/schoolApi'
 import {
   BEHAVIOUR_SKILLS,
   PRACTICAL_SKILLS,
@@ -216,6 +216,7 @@ export default function ReportSheet({
   const remarkPickerRef = useRef(null)
   const [downloading, setDownloading] = useState(false)
   const [classStats, setClassStats] = useState({})
+  const [classSubjectNames, setClassSubjectNames] = useState([])
   const [signatures, setSignatures] = useState(null)
   const [remarkListOpen, setRemarkListOpen] = useState(false)
   const [remarkQuery, setRemarkQuery] = useState('')
@@ -296,9 +297,63 @@ export default function ReportSheet({
     }
   }, [classId])
 
+  // List every subject in the class, even when no teacher has uploaded scores yet.
+  useEffect(() => {
+    if (!classId || classId === '—') {
+      setClassSubjectNames([])
+      return undefined
+    }
+    let active = true
+    const resolved = findClass(classId)
+    const classSlugs = new Set(
+      [classId, resolved?.id, resolved?.name]
+        .filter(Boolean)
+        .map((value) => String(value).trim().toLowerCase())
+    )
+    listClassSubjects()
+      .then((rows) => {
+        if (!active) return
+        const names = []
+        const seen = new Set()
+        rows.forEach((row) => {
+          if (!classSlugs.has(String(row.class_slug ?? '').trim().toLowerCase())) return
+          const name = String(row.subject ?? '').trim()
+          const key = name.toLowerCase()
+          if (!name || seen.has(key)) return
+          seen.add(key)
+          names.push(name)
+        })
+        setClassSubjectNames(names)
+      })
+      .catch(() => {})
+    return () => {
+      active = false
+    }
+  }, [classId])
+
   // A subject with no scores yet still prints on the sheet, but with no total and no grade.
   const hasScore = (value) => value !== null && value !== undefined && value !== ''
-  const subjects = Array.isArray(result?.subjects) ? result.subjects : []
+  const recordedSubjects = Array.isArray(result?.subjects) ? result.subjects : []
+  const subjects = (() => {
+    if (canEdit || classSubjectNames.length === 0) return recordedSubjects
+    const byName = new Map(
+      recordedSubjects.map((row) => [String(row.subject ?? '').trim().toLowerCase(), row])
+    )
+    const used = new Set()
+    const merged = classSubjectNames.map((name) => {
+      const key = name.toLowerCase()
+      used.add(key)
+      return byName.get(key) ?? { subject: name, ca: '', exam: '', total: '' }
+    })
+    recordedSubjects.forEach((row) => {
+      const key = String(row.subject ?? '').trim().toLowerCase()
+      if (!used.has(key)) {
+        used.add(key)
+        merged.push(row)
+      }
+    })
+    return merged
+  })()
   const rows = subjects.map((row) => {
     const scored = hasScore(row.ca) || hasScore(row.exam) || hasScore(row.total)
     const total = scored ? Number(row.total) || (Number(row.ca) || 0) + (Number(row.exam) || 0) : ''

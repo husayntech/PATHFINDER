@@ -14,6 +14,7 @@ import {
   GraduationCap,
   LineChart,
   Loader2,
+  Lock,
   LogOut,
   PlayCircle,
   ReceiptText,
@@ -436,6 +437,10 @@ export default function Portal() {
 
   const openResult = (result) => {
     if (!result) return
+    if (fees.length > 0 && feeSummary.balance > 0) {
+      document.getElementById('portal-results')?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+      return
+    }
     setSelectedResult(result)
     setTimeout(() => {
       document.getElementById('portal-report')?.scrollIntoView({ behavior: 'smooth', block: 'start' })
@@ -443,6 +448,10 @@ export default function Portal() {
   }
 
   const checkResult = () => {
+    if (fees.length > 0 && feeSummary.balance > 0) {
+      document.getElementById('portal-results')?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+      return
+    }
     if (latestResult) {
       openResult(latestResult)
       return
@@ -486,6 +495,12 @@ export default function Portal() {
     const paid = fees.reduce((sum, fee) => sum + Math.min(paidForFee(fee.id), Number(fee.amount || 0)), 0)
     return { billed, paid, balance: Math.max(billed - paid, 0) }
   }, [fees, feePayments])
+
+  const hasOutstandingFees = fees.length > 0 && feeSummary.balance > 0
+
+  useEffect(() => {
+    if (hasOutstandingFees) setSelectedResult(null)
+  }, [hasOutstandingFees])
 
   const startPayment = async (fee) => {
     if (!PAYSTACK_KEY) {
@@ -846,13 +861,33 @@ export default function Portal() {
                         You are signed in. Open a term to see your report sheet. No admission number is needed.
                       </p>
                     </div>
-                    {latestResult && (
+                    {latestResult && !hasOutstandingFees && (
                       <button type="button" onClick={() => openResult(latestResult)} className="btn-primary !px-4 !py-2 !text-[11.5px]">
                         <ClipboardList size={13} /> Check latest result
                       </button>
                     )}
                   </div>
-                  {results.length === 0 ? (
+                  {hasOutstandingFees ? (
+                    <div className="mt-4 rounded-xl border border-amber-300/30 bg-amber-400/10 p-4 text-[12px] leading-relaxed text-amber-100">
+                      <p className="flex items-center gap-2 font-semibold">
+                        <Lock size={15} /> Result locked
+                      </p>
+                      <p className="mt-1">
+                        Your result is locked because your school fees are not fully paid. Pay the full
+                        fees to see your result.
+                      </p>
+                      <p className="mt-1 font-semibold text-white">
+                        Outstanding balance: {money(feeSummary.balance)}
+                      </p>
+                      <button
+                        type="button"
+                        onClick={() => document.getElementById('portal-fees')?.scrollIntoView({ behavior: 'smooth', block: 'start' })}
+                        className="btn-outline mt-3 !px-3.5 !py-2 !text-[11.5px]"
+                      >
+                        <Wallet size={13} /> Go to school fees
+                      </button>
+                    </div>
+                  ) : results.length === 0 ? (
                     <p className="mt-4 rounded-xl border border-dashed border-white/10 p-4 text-[12px] text-slate-400">
                       No results have been published for your account yet.
                     </p>
@@ -882,7 +917,7 @@ export default function Portal() {
                 </div>
               </Reveal>
 
-              {selectedResult && (
+              {selectedResult && !hasOutstandingFees && (
                 <div id="portal-report" className="scroll-mt-28">
                   <ReportSheet
                     student={{
@@ -903,7 +938,7 @@ export default function Portal() {
               )}
 
               <Reveal>
-                <div className="rounded-3xl border border-white/10 bg-white/[0.04] p-6">
+                <div id="portal-fees" className="scroll-mt-28 rounded-3xl border border-white/10 bg-white/[0.04] p-6">
                   <div className="flex flex-wrap items-start justify-between gap-3">
                     <div>
                       <h2 className="flex items-center gap-2 text-lg text-white">
