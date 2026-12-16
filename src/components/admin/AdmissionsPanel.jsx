@@ -204,7 +204,7 @@ export default function AdmissionsPanel() {
           <input
             value={search}
             onChange={(event) => setSearch(event.target.value)}
-            placeholder="Sulyman Abdurrafiu"
+            placeholder="Search applicants"
             className="field pl-10"
           />
         </label>

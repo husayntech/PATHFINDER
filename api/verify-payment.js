@@ -79,7 +79,7 @@ export default async function handler(request, response) {
     }
 
     const normalize = (value) => clean(value).toLowerCase().replace(/\s+/g, '-')
-    if (normalize(student.class_id) !== fee.class_slug) {
+    if (fee.class_slug !== 'all' && normalize(student.class_id) !== fee.class_slug) {
       response.status(403).json({ error: 'This fee does not belong to your class.' })
       return
     }

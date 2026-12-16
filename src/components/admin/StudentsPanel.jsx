@@ -405,7 +405,7 @@ export default function StudentsPanel() {
               <input
                 value={addForm.admission_no}
                 onChange={(event) => updateAdd('admission_no', event.target.value)}
-                placeholder="08103300529"
+                placeholder="PIC/2026/001"
                 className="field"
               />
             </label>
@@ -524,7 +524,7 @@ export default function StudentsPanel() {
               rows={6}
               value={batchText}
               onChange={(event) => setBatchText(event.target.value)}
-              placeholder="Sulyman Abdurrafiu | 08103300529 | Male"
+              placeholder="Sulyman Abdurrafiu | PIC/2026/001 | Male"
               className="field resize-y font-mono !text-[11.5px]"
             />
             {batchError && <p className="text-[11.5px] text-rose-300">{batchError}</p>}
@@ -555,7 +555,7 @@ export default function StudentsPanel() {
           <input
             value={search}
             onChange={(event) => setSearch(event.target.value)}
-            placeholder="Sulyman Abdurrafiu"
+            placeholder="Search by name or admission number"
             className="field pl-10"
           />
         </label>

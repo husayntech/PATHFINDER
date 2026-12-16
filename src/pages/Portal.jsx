@@ -110,7 +110,7 @@ function LoginCard() {
           <input
             value={admissionNo}
             onChange={(event) => setAdmissionNo(event.target.value)}
-            placeholder="08103300529"
+            placeholder="PIC/2026/001"
             autoComplete="username"
             className="field"
           />

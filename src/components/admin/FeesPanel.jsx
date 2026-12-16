@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { AlertCircle, CheckCircle2, CreditCard, Loader2, Plus, Trash2, Wallet } from 'lucide-react'
+import { AlertCircle, CheckCircle2, ChevronDown, CreditCard, Loader2, Pencil, Plus, Trash2, Wallet } from 'lucide-react'
 import { CLASSES, classById } from '../../data/classes'
 import { currentSession, sessionOptions, TERMS } from '../../lib/grades'
 import {
@@ -7,14 +7,27 @@ import {
   deleteFeeItem,
   listFeeItems,
   listFeePayments,
+  updateFeeItem,
 } from '../../lib/schoolApi'
 
 const money = (value) =>
   `₦${Number(value || 0).toLocaleString('en-NG', { maximumFractionDigits: 2 })}`
 
+const FEE_TITLES = [
+  'Tuition Fee',
+  'Development Levy',
+  'Books & Stationery',
+  'Examination Fee',
+  'PTA Levy',
+  'Sports Fee',
+  'Uniform Fee',
+]
+
+const className = (slug) => (slug === 'all' ? 'All classes' : classById(slug)?.name ?? slug)
+
 const emptyForm = () => ({
   title: '',
-  class_slug: CLASSES[0].id,
+  class_slug: 'all',
   session: currentSession(),
   term: TERMS[0],
   amount: '',
@@ -26,6 +39,9 @@ export default function FeesPanel() {
   const [fees, setFees] = useState([])
   const [payments, setPayments] = useState([])
   const [form, setForm] = useState(emptyForm)
+  const [editingId, setEditingId] = useState(null)
+  const [formOpen, setFormOpen] = useState(false)
+  const [open, setOpen] = useState(true)
   const [loading, setLoading] = useState(true)
   const [saving, setSaving] = useState(false)
   const [error, setError] = useState('')
@@ -51,6 +67,35 @@ export default function FeesPanel() {
 
   const update = (field, value) => setForm((current) => ({ ...current, [field]: value }))
 
+  const openAdd = () => {
+    setEditingId(null)
+    setForm(emptyForm())
+    setFormOpen(true)
+    setOpen(true)
+  }
+
+  const openEdit = (fee) => {
+    setEditingId(fee.id)
+    setForm({
+      title: fee.title ?? '',
+      class_slug: fee.class_slug ?? 'all',
+      session: fee.session ?? currentSession(),
+      term: fee.term ?? TERMS[0],
+      amount: fee.amount != null ? String(fee.amount) : '',
+      due_date: fee.due_date ?? '',
+      description: fee.description ?? '',
+    })
+    setFormOpen(true)
+    setOpen(true)
+    setError('')
+  }
+
+  const closeForm = () => {
+    setFormOpen(false)
+    setEditingId(null)
+    setForm(emptyForm())
+  }
+
   const submit = async (event) => {
     event.preventDefault()
     if (!form.title.trim() || !form.session.trim() || !form.amount) {
@@ -60,19 +105,26 @@ export default function FeesPanel() {
     setSaving(true)
     setError('')
     setNotice('')
+    const payload = {
+      title: form.title.trim(),
+      class_slug: form.class_slug,
+      session: form.session.trim(),
+      term: form.term,
+      amount: Number(form.amount),
+      due_date: form.due_date || null,
+      description: form.description.trim() || null,
+    }
     try {
-      const saved = await addFeeItem({
-        title: form.title.trim(),
-        class_slug: form.class_slug,
-        session: form.session.trim(),
-        term: form.term,
-        amount: Number(form.amount),
-        due_date: form.due_date || null,
-        description: form.description.trim() || null,
-      })
+      const saved = editingId
+        ? await updateFeeItem(editingId, payload)
+        : await addFeeItem(payload)
       setFees((current) => [...current.filter((row) => row.id !== saved.id), saved])
-      setNotice(`${saved.title} published for ${classById(saved.class_slug)?.name ?? saved.class_slug}.`)
-      setForm(emptyForm())
+      setNotice(
+        editingId
+          ? `${saved.title} updated for ${className(saved.class_slug)}.`
+          : `${saved.title} published for ${className(saved.class_slug)}.`
+      )
+      closeForm()
     } catch (saveError) {
       setError(saveError.message || 'Could not save this fee.')
     } finally {
@@ -86,6 +138,7 @@ export default function FeesPanel() {
     try {
       await deleteFeeItem(fee.id)
       setFees((current) => current.filter((row) => row.id !== fee.id))
+      if (editingId === fee.id) closeForm()
       setNotice('Fee removed.')
     } catch (deleteError) {
       setError(deleteError.message || 'Could not remove this fee.')
@@ -97,7 +150,7 @@ export default function FeesPanel() {
       <div>
         <h2 className="text-xl text-white">Fees</h2>
         <p className="mt-1 max-w-2xl text-[12.5px] leading-relaxed text-slate-400">
-          Publish tuition and other fees per class, session and term. Students see them in the
+          Publish fees for one class or all classes, per session and term. Students see them in the
           student portal and can pay by card when Paystack is configured.
         </p>
       </div>
@@ -114,113 +167,171 @@ export default function FeesPanel() {
       )}
 
       <section className="rounded-2xl border border-white/10 bg-white/[0.03] p-5">
-        <h3 className="text-[15px] font-semibold text-white">New fee</h3>
-        <form onSubmit={submit} className="mt-4 grid gap-3 sm:grid-cols-2">
-          <label className="block sm:col-span-2">
-            <span className="field-label">Fee title</span>
-            <input value={form.title} onChange={(event) => update('title', event.target.value)} placeholder="Sulyman Abdurrafiu" className="field" />
-          </label>
-          <label className="block">
-            <span className="field-label">Class</span>
-            <select value={form.class_slug} onChange={(event) => update('class_slug', event.target.value)} className="field">
-              {CLASSES.map((schoolClass) => (
-                <option key={schoolClass.id} value={schoolClass.id}>{schoolClass.name}</option>
-              ))}
-            </select>
-          </label>
-          <label className="block">
-            <span className="field-label">Session</span>
-            <input
-              list="fee-sessions"
-              value={form.session}
-              onChange={(event) => update('session', event.target.value)}
-              className="field"
-            />
-            <datalist id="fee-sessions">
-              {sessionOptions().map((value) => <option key={value} value={value} />)}
-            </datalist>
-          </label>
-          <label className="block">
-            <span className="field-label">Term</span>
-            <select value={form.term} onChange={(event) => update('term', event.target.value)} className="field">
-              {TERMS.map((value) => <option key={value}>{value}</option>)}
-            </select>
-          </label>
-          <label className="block">
-            <span className="field-label">Amount (₦)</span>
-            <input
-              type="number"
-              min="0"
-              step="0.01"
-              value={form.amount}
-              onChange={(event) => update('amount', event.target.value)}
-              placeholder="08103300529"
-              className="field"
-            />
-          </label>
-          <label className="block">
-            <span className="field-label">Due date</span>
-            <input type="date" value={form.due_date} onChange={(event) => update('due_date', event.target.value)} className="field" />
-          </label>
-          <label className="block sm:col-span-2">
-            <span className="field-label">Description (optional)</span>
-            <input
-              value={form.description}
-              onChange={(event) => update('description', event.target.value)}
-              placeholder="Sulyman Abdurrafiu"
-              className="field"
-            />
-          </label>
-          <button type="submit" disabled={saving} className="btn-primary self-end !px-5 !py-2.5 !text-[12px] disabled:opacity-60">
-            {saving ? <Loader2 size={14} className="animate-spin" /> : <Plus size={14} />}
-            {saving ? 'Saving…' : 'Publish fee'}
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <button
+            type="button"
+            onClick={() => setOpen((value) => !value)}
+            aria-expanded={open}
+            className="flex items-center gap-2 text-left text-[15px] font-semibold text-white"
+          >
+            <Wallet size={16} className="text-academic-200" />
+            Fees
+            <span className="text-[11px] font-normal text-white/45">({fees.length})</span>
+            <ChevronDown size={16} className={`text-white/50 transition-transform ${open ? 'rotate-180' : ''}`} />
           </button>
-        </form>
-      </section>
+          <button
+            type="button"
+            onClick={() => (formOpen && !editingId ? closeForm() : openAdd())}
+            className="btn-primary !px-4 !py-2 !text-[11.5px]"
+          >
+            {formOpen && !editingId ? 'Close form' : <><Plus size={14} /> Add fee</>}
+          </button>
+        </div>
 
-      <section className="rounded-2xl border border-white/10 bg-white/[0.03] p-5">
-        <h3 className="flex items-center gap-2 text-[15px] font-semibold text-white">
-          <Wallet size={16} className="text-academic-200" /> Published fees
-          <span className="text-[11px] font-normal text-white/45">({fees.length})</span>
-        </h3>
-        {loading ? (
-          <p className="mt-4 flex items-center gap-2 text-[12.5px] text-white/50">
-            <Loader2 size={14} className="animate-spin" /> Loading…
-          </p>
-        ) : fees.length === 0 ? (
-          <p className="mt-4 text-[12.5px] text-slate-400">No fees published yet.</p>
-        ) : (
-          <div className="mt-4 overflow-x-auto">
-            <table className="w-full min-w-[640px] border-collapse text-[12px]">
-              <thead>
-                <tr className="border-b border-white/10 text-left text-[9.5px] uppercase tracking-[0.12em] text-white/45">
-                  <th className="py-2 pr-3 font-semibold">Fee</th>
-                  <th className="px-3 py-2 font-semibold">Class</th>
-                  <th className="px-3 py-2 font-semibold">Session / Term</th>
-                  <th className="px-3 py-2 font-semibold">Amount</th>
-                  <th className="px-3 py-2" />
-                </tr>
-              </thead>
-              <tbody>
-                {fees.map((fee) => (
-                  <tr key={fee.id} className="border-b border-white/5">
-                    <td className="py-3 pr-3">
-                      <p className="font-medium text-white">{fee.title}</p>
-                      {fee.due_date && <p className="text-[10px] text-white/40">Due {fee.due_date}</p>}
-                    </td>
-                    <td className="px-3 py-3 text-white/65">{classById(fee.class_slug)?.name ?? fee.class_slug}</td>
-                    <td className="px-3 py-3 text-white/65">{fee.session} · {fee.term}</td>
-                    <td className="px-3 py-3 font-semibold text-white">{money(fee.amount)}</td>
-                    <td className="px-3 py-3 text-right">
-                      <button type="button" onClick={() => remove(fee)} aria-label={`Remove ${fee.title}`} className="text-white/35 hover:text-rose-300">
-                        <Trash2 size={14} />
-                      </button>
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
+        {open && (
+          <>
+            {formOpen && (
+              <form onSubmit={submit} className="mt-4 rounded-xl border border-white/10 bg-white/[0.03] p-4">
+                <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-academic-200">
+                  {editingId ? 'Edit fee' : 'New fee'}
+                </p>
+                <div className="mt-3 grid gap-3 sm:grid-cols-2">
+                  <label className="block sm:col-span-2">
+                    <span className="field-label">Fee title</span>
+                    <input
+                      list="fee-titles"
+                      value={form.title}
+                      onChange={(event) => update('title', event.target.value)}
+                      placeholder="Tuition Fee"
+                      className="field"
+                    />
+                    <datalist id="fee-titles">
+                      {FEE_TITLES.map((value) => <option key={value} value={value} />)}
+                    </datalist>
+                  </label>
+                  <label className="block">
+                    <span className="field-label">Class</span>
+                    <select value={form.class_slug} onChange={(event) => update('class_slug', event.target.value)} className="field">
+                      <option value="all">All classes</option>
+                      {CLASSES.map((schoolClass) => (
+                        <option key={schoolClass.id} value={schoolClass.id}>{schoolClass.name}</option>
+                      ))}
+                    </select>
+                  </label>
+                  <label className="block">
+                    <span className="field-label">Session</span>
+                    <input
+                      list="fee-sessions"
+                      value={form.session}
+                      onChange={(event) => update('session', event.target.value)}
+                      placeholder="2026/2027"
+                      className="field"
+                    />
+                    <datalist id="fee-sessions">
+                      {sessionOptions().map((value) => <option key={value} value={value} />)}
+                    </datalist>
+                  </label>
+                  <label className="block">
+                    <span className="field-label">Term</span>
+                    <select value={form.term} onChange={(event) => update('term', event.target.value)} className="field">
+                      {TERMS.map((value) => <option key={value}>{value}</option>)}
+                    </select>
+                  </label>
+                  <label className="block">
+                    <span className="field-label">Amount (₦)</span>
+                    <input
+                      type="number"
+                      min="0"
+                      step="0.01"
+                      value={form.amount}
+                      onChange={(event) => update('amount', event.target.value)}
+                      placeholder="45000"
+                      className="field"
+                    />
+                  </label>
+                  <label className="block">
+                    <span className="field-label">Due date</span>
+                    <input type="date" value={form.due_date} onChange={(event) => update('due_date', event.target.value)} className="field" />
+                  </label>
+                  <label className="block sm:col-span-2">
+                    <span className="field-label">Description (optional)</span>
+                    <input
+                      value={form.description}
+                      onChange={(event) => update('description', event.target.value)}
+                      placeholder="Optional note about this fee"
+                      className="field"
+                    />
+                  </label>
+                </div>
+                <div className="mt-3 flex flex-wrap gap-2">
+                  <button type="submit" disabled={saving} className="btn-primary !px-5 !py-2.5 !text-[12px] disabled:opacity-60">
+                    {saving ? <Loader2 size={14} className="animate-spin" /> : <Plus size={14} />}
+                    {saving ? 'Saving…' : editingId ? 'Update fee' : 'Publish fee'}
+                  </button>
+                  <button type="button" onClick={closeForm} className="btn-outline !px-4 !py-2.5 !text-[12px]">
+                    Cancel
+                  </button>
+                </div>
+              </form>
+            )}
+
+            <div className="mt-4">
+              {loading ? (
+                <p className="flex items-center gap-2 text-[12.5px] text-white/50">
+                  <Loader2 size={14} className="animate-spin" /> Loading…
+                </p>
+              ) : fees.length === 0 ? (
+                <p className="text-[12.5px] text-slate-400">No fees published yet.</p>
+              ) : (
+                <div className="overflow-x-auto">
+                  <table className="w-full min-w-[640px] border-collapse text-[12px]">
+                    <thead>
+                      <tr className="border-b border-white/10 text-left text-[9.5px] uppercase tracking-[0.12em] text-white/45">
+                        <th className="py-2 pr-3 font-semibold">Fee</th>
+                        <th className="px-3 py-2 font-semibold">Class</th>
+                        <th className="px-3 py-2 font-semibold">Session / Term</th>
+                        <th className="px-3 py-2 font-semibold">Amount</th>
+                        <th className="px-3 py-2" />
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {fees.map((fee) => (
+                        <tr key={fee.id} className={`border-b border-white/5 ${editingId === fee.id ? 'bg-academic/10' : ''}`}>
+                          <td className="py-3 pr-3">
+                            <p className="font-medium text-white">{fee.title}</p>
+                            {fee.due_date && <p className="text-[10px] text-white/40">Due {fee.due_date}</p>}
+                          </td>
+                          <td className="px-3 py-3 text-white/65">{className(fee.class_slug)}</td>
+                          <td className="px-3 py-3 text-white/65">{fee.session} · {fee.term}</td>
+                          <td className="px-3 py-3 font-semibold text-white">{money(fee.amount)}</td>
+                          <td className="px-3 py-3">
+                            <div className="flex items-center justify-end gap-3">
+                              <button
+                                type="button"
+                                onClick={() => openEdit(fee)}
+                                aria-label={`Edit ${fee.title}`}
+                                className="text-white/45 hover:text-academic-200"
+                              >
+                                <Pencil size={14} />
+                              </button>
+                              <button
+                                type="button"
+                                onClick={() => remove(fee)}
+                                aria-label={`Remove ${fee.title}`}
+                                className="text-white/35 hover:text-rose-300"
+                              >
+                                <Trash2 size={14} />
+                              </button>
+                            </div>
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              )}
+            </div>
+          </>
         )}
       </section>
 

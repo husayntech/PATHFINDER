@@ -242,7 +242,7 @@ export async function listFeesForClasses(classSlugs) {
   const { data, error } = await client()
     .from('fee_items')
     .select('*')
-    .in('class_slug', values)
+    .in('class_slug', [...values, 'all'])
     .eq('active', true)
     .order('session', { ascending: false })
     .order('term')
@@ -290,6 +290,12 @@ export async function listFeeItems() {
 
 export async function addFeeItem(values) {
   const { data, error } = await client().from('fee_items').insert(values).select().single()
+  if (error) fail(error)
+  return data
+}
+
+export async function updateFeeItem(id, values) {
+  const { data, error } = await client().from('fee_items').update(values).eq('id', id).select().single()
   if (error) fail(error)
   return data
 }

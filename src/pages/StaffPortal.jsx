@@ -1075,6 +1075,7 @@ export default function StaffPortal() {
                                 value={addForm.admission_no}
                                 onChange={(event) => setAddForm((current) => ({ ...current, admission_no: event.target.value }))}
                                 className="field"
+                                placeholder="PIC/2026/001"
                               />
                             </label>
                             <label className="block">
@@ -1112,7 +1113,7 @@ export default function StaffPortal() {
                             rows={5}
                             value={batchText}
                             onChange={(event) => setBatchText(event.target.value)}
-                            placeholder="Sulyman Abdurrafiu | 08103300529 | sulyman@example.com"
+                            placeholder="Sulyman Abdurrafiu | PIC/2026/001 | Male"
                             className="field mt-2 resize-y font-mono !text-[11.5px]"
                           />
                           {studentError && <p className="mt-2 text-[11.5px] text-rose-300">{studentError}</p>}
