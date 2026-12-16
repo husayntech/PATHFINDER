@@ -214,7 +214,7 @@ export default function ClassesPanel() {
                               addSubject(schoolClass, custom[schoolClass.id] ?? '')
                               setCustom((current) => ({ ...current, [schoolClass.id]: '' }))
                             }}
-                            placeholder="########"
+                            placeholder="Sulyman Abdurrafiu"
                             aria-label={`Other subject for ${schoolClass.name}`}
                             className="field flex-1 !text-[12px]"
                           />

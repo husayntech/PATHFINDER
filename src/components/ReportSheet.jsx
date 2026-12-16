@@ -838,7 +838,7 @@ export default function ReportSheet({
                     className="rs-edit-remark"
                     rows={2}
                     value={result?.teacher_comment ?? ''}
-                    placeholder="########"
+                    placeholder="Sulyman Abdurrafiu"
                     onFocus={() => setRemarkListOpen(true)}
                     onClick={() => setRemarkListOpen(true)}
                     onChange={(event) => editField('teacher_comment', event.target.value)}
@@ -850,7 +850,7 @@ export default function ReportSheet({
                           className="rs-remark-search"
                           type="text"
                           value={remarkQuery}
-                          placeholder="########"
+                          placeholder="Sulyman Abdurrafiu"
                           onChange={(event) => setRemarkQuery(event.target.value)}
                         />
                         <button

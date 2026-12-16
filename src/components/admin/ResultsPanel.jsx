@@ -482,7 +482,7 @@ export default function ResultsPanel() {
                     lookup()
                   }
                 }}
-                placeholder="########"
+                placeholder="Sulyman Abdurrafiu"
                 className="field !py-2 !pl-8 !text-[11.5px]"
               />
             </label>
@@ -686,7 +686,7 @@ export default function ResultsPanel() {
             <input
               value={listSearch}
               onChange={(event) => setListSearch(event.target.value)}
-              placeholder="########"
+              placeholder="Sulyman Abdurrafiu"
               className="field !w-44 !py-2 !text-[11.5px]"
             />
             <button type="button" onClick={loadList} className="text-white/50 hover:text-white" aria-label="Refresh results">

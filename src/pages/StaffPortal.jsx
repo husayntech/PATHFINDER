@@ -92,7 +92,7 @@ function LoginCard() {
             type="email"
             value={email}
             onChange={(event) => setEmail(event.target.value)}
-            placeholder="########"
+            placeholder="sulyman@example.com"
             autoComplete="username"
             className="field"
           />
@@ -105,7 +105,7 @@ function LoginCard() {
               type={showPassword ? 'text' : 'password'}
               value={password}
               onChange={(event) => setPassword(event.target.value)}
-              placeholder="########"
+              placeholder="Enter password"
               autoComplete="current-password"
               className="field pr-11"
             />
@@ -1066,7 +1066,7 @@ export default function StaffPortal() {
                                 value={addForm.full_name}
                                 onChange={(event) => setAddForm((current) => ({ ...current, full_name: event.target.value }))}
                                 className="field"
-                                placeholder="########"
+                                placeholder="Sulyman Abdurrafiu"
                               />
                             </label>
                             <label className="block">
@@ -1112,7 +1112,7 @@ export default function StaffPortal() {
                             rows={5}
                             value={batchText}
                             onChange={(event) => setBatchText(event.target.value)}
-                            placeholder="########"
+                            placeholder="Sulyman Abdurrafiu | 08103300529 | sulyman@example.com"
                             className="field mt-2 resize-y font-mono !text-[11.5px]"
                           />
                           {studentError && <p className="mt-2 text-[11.5px] text-rose-300">{studentError}</p>}
