@@ -641,8 +641,10 @@ export default function StaffPortal() {
     setNotice('')
   }
 
-  // Scale the report sheet to the tallest size that fits the screen, then
-  // shrink the panel to the sheet width so there is no empty space.
+  // Show the report sheet at its full size (like the printed page) and let the
+  // preview box scroll. Only shrink the sheet when the screen is too narrow.
+  // The height of the box never changes the size, so opening the edit panel
+  // does not shrink the sheet.
   useEffect(() => {
     if (!viewing) return undefined
     const fit = () => {
@@ -652,62 +654,29 @@ export default function StaffPortal() {
       inner.style.zoom = '1'
       const sheet = inner.querySelector('.rs-sheet')
       const naturalWidth = sheet ? sheet.offsetWidth || 820 : inner.scrollWidth || 820
-      const naturalHeight = sheet
-        ? sheet.getBoundingClientRect().height || 1
-        : inner.scrollHeight || 1
-      const maxSheetWidth = Math.max(320, window.innerWidth - 40)
-      const widthScale = box.clientWidth > 0 ? (box.clientWidth - 1) / naturalWidth : 1
-      let next = Math.max(
-        0.35,
-        Math.min(
-          1,
-          Math.ceil(((box.clientHeight - 1) / naturalHeight) * 1000) / 1000,
-          Math.ceil(widthScale * 1000) / 1000,
-          Math.floor((maxSheetWidth / naturalWidth) * 1000) / 1000
-        )
-      )
+      const avail = box.clientWidth > 0 ? box.clientWidth : window.innerWidth - 12
+      const next = Math.max(0.35, Math.min(1, Math.floor((avail / naturalWidth) * 1000) / 1000))
       inner.style.zoom = String(next)
-      // Correct for the real rendered size so the sheet touches the panel edge.
-      if (sheet) {
-        let rect = sheet.getBoundingClientRect()
-        const fitFactor = Math.min(
-          box.clientHeight / rect.height,
-          box.clientWidth / rect.width,
-          1
-        )
-        if (fitFactor !== 1 && rect.height > 0 && rect.width > 0) {
-          next = Math.max(0.35, Math.round(next * fitFactor * 0.9995 * 1000) / 1000)
-          inner.style.zoom = String(next)
-          rect = sheet.getBoundingClientRect()
-        }
-        setPreviewZoom((current) => (Math.abs(current - next) < 0.002 ? current : next))
-        const desired = Math.min(
-          window.innerWidth - 2,
-          Math.max(Math.min(320, window.innerWidth - 2), Math.ceil(rect.width) + 1)
-        )
-        setPreviewPanelWidth((current) =>
-          current !== null && Math.abs(current - desired) <= 1 ? current : desired
-        )
-        return
-      }
       setPreviewZoom((current) => (Math.abs(current - next) < 0.002 ? current : next))
+      const scrollbar = Math.max(0, box.offsetWidth - box.clientWidth)
+      const sheetWidth = sheet ? sheet.getBoundingClientRect().width : naturalWidth * next
       const desired = Math.min(
-        window.innerWidth - 2,
-        Math.max(Math.min(320, window.innerWidth - 2), Math.round(naturalWidth * next) + 2)
+        window.innerWidth,
+        Math.max(Math.min(320, window.innerWidth), Math.ceil(sheetWidth) + 1 + scrollbar)
       )
       setPreviewPanelWidth((current) =>
         current !== null && Math.abs(current - desired) <= 1 ? current : desired
       )
     }
     const frame = requestAnimationFrame(fit)
-    const timers = [setTimeout(fit, 500), setTimeout(fit, 1500)]
+    const timer = setTimeout(fit, 400)
     window.addEventListener('resize', fit)
     return () => {
       cancelAnimationFrame(frame)
-      timers.forEach(clearTimeout)
+      clearTimeout(timer)
       window.removeEventListener('resize', fit)
     }
-  }, [viewing, reviewOpen, previewPanelWidth])
+  }, [viewing, previewPanelWidth])
 
   const downloadSelectedResults = async () => {
     if (!selectedResults.length || downloadingResults) return
@@ -1471,7 +1440,7 @@ export default function StaffPortal() {
                     </div>
                   )}
 
-                  <div ref={previewBoxRef} className="min-h-0 flex-1 overflow-hidden bg-white">
+                  <div ref={previewBoxRef} className="rs-preview-scroll min-h-0 flex-1 overflow-y-auto overflow-x-hidden bg-white">
                     <div style={{ zoom: previewZoom }}>
                       <ReportSheet
                         student={{
