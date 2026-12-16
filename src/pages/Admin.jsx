@@ -103,9 +103,6 @@ function LoginForm() {
         <Lock size={22} />
       </span>
       <h1 className="mt-5 text-2xl">Administrator sign in</h1>
-      <p className="mt-2 text-[13px] leading-relaxed text-slate-300">
-        Only school administrators can edit the website. Visitors never see editing tools.
-      </p>
 
       <form onSubmit={submit} className="mt-6 space-y-4">
         <label className="block">
@@ -228,17 +225,7 @@ export default function Admin() {
   if (!canEdit) {
     return (
       <Shell>
-        <p className="mx-auto mb-4 max-w-md rounded-xl border border-amber-300/30 bg-amber-400/10 p-3.5 text-[12.5px] leading-relaxed text-amber-100">
-          You are signed in as <strong>{session.user.email}</strong>{' '}
-          (<strong>{role ?? 'no role'}</strong>), which cannot open the administrator dashboard.
-          Sign in below with an administrator account, or sign out to switch.
-        </p>
         <LoginForm />
-        <div className="mt-4 text-center">
-          <button type="button" onClick={signOut} className="btn-outline !px-4 !py-2.5 !text-[12px]">
-            <LogOut size={14} /> Sign out of {session.user.email}
-          </button>
-        </div>
       </Shell>
     )
   }
