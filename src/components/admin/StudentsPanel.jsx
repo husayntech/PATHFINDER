@@ -1,8 +1,7 @@
-import { useEffect, useMemo, useRef, useState } from 'react'
+import React, { useEffect, useMemo, useRef, useState } from 'react'
 import {
   AlertCircle,
   CheckCircle2,
-  ChevronRight,
   Eye,
   FileText,
   Loader2,
@@ -22,11 +21,13 @@ import {
   addStudent,
   deleteStudent,
   fetchStudentResults,
+  listClassSubjects,
   listStudents,
   updateStudent,
   updateStudentPhoto,
 } from '../../lib/schoolApi'
 import { ADMISSION_CLASSES } from '../../data/site'
+import { CLASSES, findClass } from '../../data/classes'
 
 const EMPTY_ADD_FORM = {
   full_name: '',
@@ -43,11 +44,12 @@ const EMPTY_ADD_FORM = {
 
 export default function StudentsPanel() {
   const [students, setStudents] = useState([])
+  const [classSubjects, setClassSubjects] = useState([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
   const [notice, setNotice] = useState('')
   const [search, setSearch] = useState('')
-  const [classFilter, setClassFilter] = useState('All')
+  const [classFilter, setClassFilter] = useState('All classes')
   const [adding, setAdding] = useState(false)
   const [batchOpen, setBatchOpen] = useState(false)
   const [batchText, setBatchText] = useState('')
@@ -72,7 +74,12 @@ export default function StudentsPanel() {
   const load = async () => {
     setLoading(true)
     try {
-      setStudents(await listStudents())
+      const [rows, subjectRows] = await Promise.all([
+        listStudents(),
+        listClassSubjects().catch(() => []),
+      ])
+      setStudents(rows)
+      setClassSubjects(subjectRows)
       setError('')
     } catch (loadError) {
       setError(loadError.message || 'Could not load students.')
@@ -99,7 +106,7 @@ export default function StudentsPanel() {
     }
   }
 
-  const open = async (student) => {
+  const open = async (student, { showResultsheet = false } = {}) => {
     setSelected(student)
     setViewing(null)
     setPhotoError('')
@@ -108,6 +115,57 @@ export default function StudentsPanel() {
     setEditError('')
     setResults([])
     setResultsLoading(true)
+    try {
+      const rows = await fetchStudentResults(student.id)
+      setResults(rows)
+      if (showResultsheet && rows.length) setViewing(rows[0])
+    } catch (loadError) {
+      setError(loadError.message || 'Could not load this student’s results.')
+    } finally {
+      setResultsLoading(false)
+    }
+  }
+
+  const openResultsheet = async (student) => {
+    setSelected(student)
+    setViewing(null)
+    setPhotoError('')
+    setEditing(false)
+    setEditForm(null)
+    setEditError('')
+    setResults([])
+    setResultsLoading(true)
+    try {
+      const rows = await fetchStudentResults(student.id)
+      setResults(rows)
+      if (rows.length) setViewing(rows[0])
+    } catch (loadError) {
+      setError(loadError.message || 'Could not load this student’s results.')
+    } finally {
+      setResultsLoading(false)
+    }
+  }
+
+  const openEdit = async (student) => {
+    setSelected(student)
+    setViewing(null)
+    setPhotoError('')
+    setResults([])
+    setResultsLoading(true)
+    setEditing(true)
+    setEditError('')
+    setEditForm({
+      full_name: student.full_name ?? '',
+      admission_no: student.admission_no ?? '',
+      class_id: student.class_id ?? '',
+      gender: student.gender ?? '',
+      dob: student.dob ? String(student.dob).slice(0, 10) : '',
+      email: student.email ?? '',
+      phone: student.phone ?? '',
+      guardian_name: student.guardian_name ?? '',
+      guardian_phone: student.guardian_phone ?? '',
+      status: student.status ?? 'Active',
+    })
     try {
       setResults(await fetchStudentResults(student.id))
     } catch (loadError) {
@@ -145,7 +203,7 @@ export default function StudentsPanel() {
     setAddForm({
       ...EMPTY_ADD_FORM,
       admission_no: nextAdmissionNo(),
-      class_id: classFilter === 'All' ? ADMISSION_CLASSES[0] : classFilter,
+      class_id: classFilter === 'All classes' ? ADMISSION_CLASSES[0] : classFilter,
     })
   }
 
@@ -191,7 +249,7 @@ export default function StudentsPanel() {
     setAdding(false)
     setBatchError('')
     setNotice('')
-    setBatchClass(classFilter === 'All' ? ADMISSION_CLASSES[0] : classFilter)
+    setBatchClass(classFilter === 'All classes' ? ADMISSION_CLASSES[0] : classFilter)
   }
 
   const saveBatch = async (event) => {
@@ -330,10 +388,36 @@ export default function StudentsPanel() {
     }
   }
 
+  const subjectCountByClass = useMemo(() => {
+    const savedBySlug = new Map()
+    for (const row of classSubjects) {
+      const set = savedBySlug.get(row.class_slug) ?? new Set()
+      set.add(row.subject)
+      savedBySlug.set(row.class_slug, set)
+    }
+    const counts = {}
+    for (const schoolClass of CLASSES) {
+      const saved = savedBySlug.get(schoolClass.id)
+      counts[schoolClass.name] = saved && saved.size ? saved.size : schoolClass.subjects.length
+    }
+    return counts
+  }, [classSubjects])
+
+  const classOptions = useMemo(() => {
+    const names = new Set(ADMISSION_CLASSES)
+    students.forEach((row) => row.class_id && names.add(row.class_id))
+    return ['All classes', ...names]
+  }, [students])
+
+  const subjectsCountFor = (className) => {
+    if (subjectCountByClass[className] !== undefined) return subjectCountByClass[className]
+    return findClass(className)?.subjects.length ?? 0
+  }
+
   const filtered = useMemo(() => {
     const term = search.trim().toLowerCase()
     return students.filter((row) => {
-      const matchesClass = classFilter === 'All' || row.class_id === classFilter
+      const matchesClass = classFilter === 'All classes' || row.class_id === classFilter
       const matchesSearch =
         !term ||
         row.full_name?.toLowerCase().includes(term) ||
@@ -344,13 +428,30 @@ export default function StudentsPanel() {
     })
   }, [students, search, classFilter])
 
+  const groupedByClass = useMemo(() => {
+    const map = new Map()
+    for (const row of filtered) {
+      const key = row.class_id || 'Unassigned'
+      const list = map.get(key) ?? []
+      list.push(row)
+      map.set(key, list)
+    }
+    const order = (name) => {
+      const index = ADMISSION_CLASSES.indexOf(name)
+      return index === -1 ? ADMISSION_CLASSES.length : index
+    }
+    return Array.from(map.entries()).sort((a, b) => order(a[0]) - order(b[0]))
+  }, [filtered])
+
   return (
     <div className="space-y-5">
-      <div className="flex flex-wrap items-center justify-between gap-3">
+      <header className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <h2 className="text-xl text-white">Students</h2>
-          <p className="mt-1 text-[12.5px] text-slate-400">
-            Every admitted student, their contact details and published or draft results.
+          <p className="text-[10px] font-bold uppercase tracking-[0.16em] text-academic-200">Registry</p>
+          <h1 className="mt-1 text-xl text-white">Student registration</h1>
+          <p className="mt-1 max-w-2xl text-[12.5px] text-slate-400">
+            Register learners with their full details and subjects. These records feed the
+            attendance sheet, resultsheets and the student portal.
           </p>
         </div>
         <div className="flex flex-wrap items-center gap-2">
@@ -359,20 +460,20 @@ export default function StudentsPanel() {
             onClick={batchOpen ? () => setBatchOpen(false) : openBatch}
             className="btn-outline !px-4 !py-2.5 !text-[12px]"
           >
-            <UserRound size={14} /> {batchOpen ? 'Close batch form' : 'Add several'}
+            <UserRound size={14} /> Batch add
           </button>
           <button
             type="button"
             onClick={adding ? () => setAdding(false) : openAdd}
             className="btn-primary !px-4 !py-2.5 !text-[12px]"
           >
-            <UserPlus size={14} /> {adding ? 'Close form' : 'Add student'}
+            <UserPlus size={14} /> Register learner
           </button>
-          <button type="button" onClick={load} className="btn-outline !px-4 !py-2.5 !text-[12px]">
-            <RefreshCw size={14} className={loading ? 'animate-spin' : ''} /> Refresh
+          <button type="button" onClick={load} aria-label="Refresh students" className="btn-outline !px-3 !py-2.5 !text-[12px]">
+            <RefreshCw size={14} className={loading ? 'animate-spin' : ''} />
           </button>
         </div>
-      </div>
+      </header>
 
       {error && (
         <p role="alert" className="flex items-start gap-2 rounded-xl border border-rose-400/30 bg-rose-500/10 p-3.5 text-[12.5px] text-rose-200">
@@ -388,7 +489,7 @@ export default function StudentsPanel() {
       {adding && (
         <section className="rounded-2xl border border-white/10 bg-white/[0.03] p-5">
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <h3 className="text-[15px] font-semibold text-white">Add a student</h3>
+            <h3 className="text-[15px] font-semibold text-white">Register a learner</h3>
           </div>
           <form onSubmit={saveAdd} className="mt-4 grid gap-3 sm:grid-cols-2">
             <label className="block">
@@ -459,6 +560,7 @@ export default function StudentsPanel() {
                 type="email"
                 value={addForm.email}
                 onChange={(event) => updateAdd('email', event.target.value)}
+                placeholder="sulyman@example.com"
                 className="field"
               />
             </label>
@@ -467,6 +569,7 @@ export default function StudentsPanel() {
               <input
                 value={addForm.phone}
                 onChange={(event) => updateAdd('phone', event.target.value)}
+                placeholder="08103300529"
                 className="field"
               />
             </label>
@@ -475,6 +578,7 @@ export default function StudentsPanel() {
               <input
                 value={addForm.guardian_name}
                 onChange={(event) => updateAdd('guardian_name', event.target.value)}
+                placeholder="Sulyman Abdurrafiu"
                 className="field"
               />
             </label>
@@ -483,6 +587,7 @@ export default function StudentsPanel() {
               <input
                 value={addForm.guardian_phone}
                 onChange={(event) => updateAdd('guardian_phone', event.target.value)}
+                placeholder="08103300529"
                 className="field"
               />
             </label>
@@ -494,7 +599,7 @@ export default function StudentsPanel() {
                 className="btn-primary !px-5 !py-2.5 !text-[12px] disabled:opacity-60"
               >
                 {addSaving ? <Loader2 size={14} className="animate-spin" /> : <UserPlus size={14} />}
-                {addSaving ? 'Saving…' : 'Add student'}
+                {addSaving ? 'Saving…' : 'Register learner'}
               </button>
             </div>
           </form>
@@ -503,13 +608,13 @@ export default function StudentsPanel() {
 
       {batchOpen && (
         <section className="rounded-2xl border border-white/10 bg-white/[0.03] p-5">
-          <h3 className="text-[15px] font-semibold text-white">Add several students</h3>
+          <h3 className="text-[15px] font-semibold text-white">Batch add learners</h3>
           <p className="mt-1 text-[11.5px] text-white/45">
-            One student per line: Full name | Admission no (optional) | Gender
+            One learner per line: Full name | Admission no (optional) | Gender
           </p>
           <form onSubmit={saveBatch} className="mt-3 space-y-3">
             <label className="block sm:max-w-xs">
-              <span className="field-label">Class for all these students</span>
+              <span className="field-label">Class for all these learners</span>
               <select
                 value={batchClass}
                 onChange={(event) => setBatchClass(event.target.value)}
@@ -535,7 +640,7 @@ export default function StudentsPanel() {
                 className="btn-primary !px-5 !py-2.5 !text-[12px] disabled:opacity-60"
               >
                 {batchSaving ? <Loader2 size={14} className="animate-spin" /> : <UserPlus size={14} />}
-                {batchSaving ? 'Adding…' : 'Add all students'}
+                {batchSaving ? 'Adding…' : 'Batch add'}
               </button>
               <button
                 type="button"
@@ -549,67 +654,145 @@ export default function StudentsPanel() {
         </section>
       )}
 
-      <div className="grid gap-4 sm:grid-cols-[1fr_170px]">
-        <label className="relative block">
-          <Search size={15} className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-white/40" />
-          <input
-            value={search}
-            onChange={(event) => setSearch(event.target.value)}
-            placeholder="Search by name or admission number"
-            className="field pl-10"
-          />
-        </label>
-        <select value={classFilter} onChange={(event) => setClassFilter(event.target.value)} className="field">
-          <option value="All">All classes</option>
-          {ADMISSION_CLASSES.map((name) => (
-            <option key={name} value={name}>{name}</option>
-          ))}
-        </select>
-      </div>
-
       <div className={`grid gap-5 ${selected ? 'xl:grid-cols-[1fr_420px]' : ''}`}>
-        <div className="overflow-hidden rounded-2xl border border-white/10 bg-white/[0.03]">
+        <section className="overflow-hidden rounded-2xl border border-white/10 bg-white/[0.03]">
+          <div className="border-b border-white/10 p-4">
+            <div className="flex flex-wrap items-baseline justify-between gap-2">
+              <h2 className="text-[15px] font-semibold text-white">Registered learners</h2>
+              <p className="text-[11.5px] text-white/45">
+                {filtered.length} of {students.length} records in view
+              </p>
+            </div>
+            <div className="mt-3 grid gap-3 sm:grid-cols-[1fr_190px]">
+              <label className="relative block">
+                <Search size={15} className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-white/40" />
+                <input
+                  type="search"
+                  value={search}
+                  onChange={(event) => setSearch(event.target.value)}
+                  placeholder="Search name or admission no."
+                  aria-label="Search name or admission no."
+                  className="field pl-10"
+                />
+              </label>
+              <select
+                value={classFilter}
+                onChange={(event) => setClassFilter(event.target.value)}
+                aria-label="Filter by class"
+                className="field"
+              >
+                {classOptions.map((name) => (
+                  <option key={name} value={name}>{name}</option>
+                ))}
+              </select>
+            </div>
+          </div>
+
           {loading ? (
             <div className="flex items-center gap-2 p-6 text-[13px] text-white/55">
-              <Loader2 size={16} className="animate-spin" /> Loading students…
+              <Loader2 size={16} className="animate-spin" /> Loading learners…
             </div>
-          ) : filtered.length === 0 ? (
+          ) : groupedByClass.length === 0 ? (
             <p className="p-6 text-[12.5px] text-slate-400">
-              No students match this view. Use “Add student” above to create one, or approve an
+              No learners match this view. Use “Register learner” above to create one, or approve an
               application.
             </p>
           ) : (
-            <ul className="divide-y divide-white/10">
-              {filtered.map((student) => (
-                <li key={student.id} className="flex items-center gap-1 pr-2">
-                  <button
-                    type="button"
-                    onClick={() => open(student)}
-                    className={`flex flex-1 items-center justify-between gap-3 px-4 py-3.5 text-left transition-colors hover:bg-white/[0.04] ${
-                      selected?.id === student.id ? 'bg-white/[0.06]' : ''
-                    }`}
-                  >
-                    <div className="min-w-0">
-                      <p className="truncate text-[13px] font-semibold text-white">{student.full_name}</p>
-                      <p className="mt-0.5 text-[11px] text-white/45">
-                        {student.admission_no} · {student.class_id} · {student.status}
-                      </p>
-                    </div>
-                    <ChevronRight size={15} className="shrink-0 text-white/35" />
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => remove(student)}
-                    aria-label={`Delete ${student.full_name}`}
-                    className="shrink-0 p-2 text-white/35 hover:text-rose-300"
-                  >
-                    <Trash2 size={14} />
-                  </button>
-                </li>
-              ))}
-            </ul>
+            <div className="overflow-x-auto">
+              <table className="w-full min-w-[640px] border-collapse text-left">
+                <thead>
+                  <tr className="border-b border-white/10 text-[10px] font-bold uppercase tracking-[0.14em] text-white/40">
+                    <th className="px-4 py-3">Learner</th>
+                    <th className="px-4 py-3">Guardian</th>
+                    <th className="px-4 py-3">Subjects</th>
+                    <th className="px-4 py-3">Status</th>
+                    <th className="px-4 py-3">Record</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {groupedByClass.map(([className, learners]) => (
+                    <React.Fragment key={className}>
+                      <tr className="border-b border-white/10 bg-white/[0.03]">
+                        <td colSpan={5} className="px-4 py-2.5">
+                          <strong className="text-[12px] font-semibold text-white">{className}</strong>
+                          <span className="text-[10.5px] font-semibold uppercase tracking-[0.12em] text-white/40">
+                            {' '}— {learners.length} learner{learners.length === 1 ? '' : 's'}
+                          </span>
+                        </td>
+                      </tr>
+                      {learners.map((learner) => (
+                        <tr
+                          key={learner.id}
+                          className={`border-b border-white/[0.06] align-middle transition-colors hover:bg-white/[0.03] ${
+                            selected?.id === learner.id ? 'bg-white/[0.05]' : ''
+                          }`}
+                        >
+                          <td className="px-4 py-3">
+                            <button
+                              type="button"
+                              onClick={() => open(learner)}
+                              className="block text-left"
+                            >
+                              <span className="block text-[12.5px] font-semibold text-white hover:text-academic-200">
+                                {learner.full_name}
+                              </span>
+                              <span className="mt-0.5 block font-mono text-[10.5px] text-white/45">
+                                {learner.admission_no}
+                              </span>
+                            </button>
+                          </td>
+                          <td className="px-4 py-3 text-[12px] text-white/70">
+                            {learner.guardian_name || '—'}
+                          </td>
+                          <td className="px-4 py-3 text-[12px] text-white/70">
+                            {subjectsCountFor(learner.class_id)} subjects
+                          </td>
+                          <td className="px-4 py-3">
+                            <span
+                              className={`inline-flex rounded-full border px-2 py-0.5 text-[10px] font-semibold ${
+                                learner.status === 'Inactive'
+                                  ? 'border-white/15 bg-white/[0.04] text-white/50'
+                                  : 'border-emerald-400/30 bg-emerald-500/10 text-emerald-200'
+                              }`}
+                            >
+                              {learner.status || 'Active'}
+                            </span>
+                          </td>
+                          <td className="px-4 py-3">
+                            <div className="flex flex-wrap items-center gap-1.5">
+                              <button
+                                type="button"
+                                onClick={() => openResultsheet(learner)}
+                                className="inline-flex items-center gap-1 rounded-full border border-white/15 px-2.5 py-1 text-[10.5px] font-semibold text-white/75 hover:border-academic-300/50 hover:text-white"
+                              >
+                                <FileText size={11} /> Resultsheet
+                              </button>
+                              <button
+                                type="button"
+                                onClick={() => openEdit(learner)}
+                                className="inline-flex items-center gap-1 rounded-full border border-white/15 px-2.5 py-1 text-[10.5px] font-semibold text-white/75 hover:border-academic-300/50 hover:text-white"
+                              >
+                                <Pencil size={11} /> Edit
+                              </button>
+                              <button
+                                type="button"
+                                onClick={() => remove(learner)}
+                                aria-label={`Delete ${learner.full_name}`}
+                                className="inline-flex items-center gap-1 rounded-full border border-white/15 px-2.5 py-1 text-[10.5px] font-semibold text-white/55 hover:border-rose-400/40 hover:text-rose-300"
+                              >
+                                <Trash2 size={11} /> Delete
+                              </button>
+                            </div>
+                          </td>
+                        </tr>
+                      ))}
+                    </React.Fragment>
+                  ))}
+                </tbody>
+              </table>
+            </div>
           )}
-        </div>
+        </section>
 
         {selected && (
           <div className="space-y-4 xl:sticky xl:top-6 xl:self-start">
@@ -631,7 +814,7 @@ export default function StudentsPanel() {
                   </div>
                   <div className="min-w-0">
                     <p className="text-[10px] font-bold uppercase tracking-[0.14em] text-academic-200">
-                      Student record
+                      Learner record
                     </p>
                     <h3 className="mt-1 text-[15px] font-semibold text-white">{selected.full_name}</h3>
                     <p className="font-mono text-[11px] text-white/45">{selected.admission_no}</p>
@@ -663,7 +846,7 @@ export default function StudentsPanel() {
                     </div>
                   </div>
                 </div>
-                <button type="button" onClick={close} aria-label="Close student" className="text-white/45 hover:text-white">
+                <button type="button" onClick={close} aria-label="Close learner" className="text-white/45 hover:text-white">
                   <X size={17} />
                 </button>
               </div>
@@ -816,7 +999,7 @@ export default function StudentsPanel() {
                   <Loader2 size={13} className="animate-spin" /> Loading…
                 </p>
               ) : results.length === 0 ? (
-                <p className="mt-3 text-[12px] text-slate-400">No results recorded for this student.</p>
+                <p className="mt-3 text-[12px] text-slate-400">No results recorded for this learner.</p>
               ) : (
                 <ul className="mt-3 divide-y divide-white/10">
                   {results.map((result) => (
@@ -841,10 +1024,15 @@ export default function StudentsPanel() {
                 </ul>
               )}
             </div>
-
           </div>
         )}
       </div>
+
+      {!selected && (
+        <p className="flex items-center gap-2 text-[11.5px] text-white/35">
+          <UserRound size={13} /> Select a learner or use “Resultsheet” to see their details and results.
+        </p>
+      )}
 
       {viewing && selected && (
         <div className="fixed inset-0 z-[80] overflow-y-auto bg-black/80 p-3 sm:p-6">
@@ -873,12 +1061,6 @@ export default function StudentsPanel() {
             />
           </div>
         </div>
-      )}
-
-      {!selected && (
-        <p className="flex items-center gap-2 text-[11.5px] text-white/35">
-          <UserRound size={13} /> Select a student to see their details and results.
-        </p>
       )}
     </div>
   )
