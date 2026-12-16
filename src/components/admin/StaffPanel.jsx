@@ -5,7 +5,6 @@ import {
   CheckCircle2,
   ChevronDown,
   ClipboardCopy,
-  KeyRound,
   Loader2,
   Pencil,
   Plus,
@@ -50,8 +49,7 @@ export default function StaffPanel() {
   const [form, setForm] = useState(EMPTY_FORM)
   const [editingId, setEditingId] = useState(null)
   const [addOpen, setAddOpen] = useState(false)
-  const [creatingId, setCreatingId] = useState(null)
-  const [credentials, setCredentials] = useState(null)
+  const [credentials, setCredentials] = useState([])
   const [copied, setCopied] = useState(false)
   const [batchOpen, setBatchOpen] = useState(false)
   const [batchText, setBatchText] = useState('')
@@ -117,6 +115,13 @@ export default function StaffPanel() {
       setError('Choose at least one role for this staff member.')
       return
     }
+    const email = form.email.trim().toLowerCase()
+    const editingMember = editingId ? staff.find((item) => item.id === editingId) : null
+    const needsLogin = !editingId || !editingMember?.user_id
+    if (needsLogin && (!email || !email.includes('@'))) {
+      setError('Enter the staff member’s email. It is their login username.')
+      return
+    }
     setSaving(true)
     setError('')
     setNotice('')
@@ -125,16 +130,36 @@ export default function StaffPanel() {
         full_name: form.full_name.trim(),
         roles: form.roles,
         phone: form.phone.trim() || null,
-        email: form.email.trim() || null,
+        email: email || null,
         employment_type: form.employment_type,
       }
       if (editingId) {
         await updateStaff(editingId, values)
+        resetForm()
+        if (needsLogin) {
+          try {
+            const login = await createStaffAccount(editingId)
+            setCredentials([{ ...login, staffId: editingId }])
+            setNotice('Staff details updated and login created.')
+          } catch (loginError) {
+            setCredentials([])
+            setError(`Staff details updated, but the login could not be created: ${loginError.message}`)
+          }
+        } else {
+          setNotice('Staff details updated.')
+        }
       } else {
-        await addStaff(values)
+        const added = await addStaff(values)
+        resetForm()
+        try {
+          const login = await createStaffAccount(added.id)
+          setCredentials([{ ...login, staffId: added.id }])
+          setNotice('Staff member added and login created.')
+        } catch (loginError) {
+          setCredentials([])
+          setError(`Staff member added, but the login could not be created: ${loginError.message}`)
+        }
       }
-      resetForm()
-      setNotice(editingId ? 'Staff details updated.' : 'Staff member added.')
       await load()
     } catch (saveError) {
       setError(saveError.message || 'Could not save this staff member.')
@@ -158,11 +183,13 @@ export default function StaffPanel() {
     setNotice('')
     const added = []
     const failed = []
+    const logins = []
     try {
       for (const line of lines) {
         const [namePart, phonePart, emailPart] = line.split('|').map((part) => part?.trim())
         const fullName = namePart?.replace(/,/g, ' ').trim()
-        if (!fullName) {
+        const email = (emailPart ?? '').toLowerCase()
+        if (!fullName || !email || !email.includes('@')) {
           failed.push(line)
           continue
         }
@@ -171,14 +198,21 @@ export default function StaffPanel() {
             full_name: fullName,
             roles: [batchRole],
             phone: phonePart || null,
-            email: emailPart || null,
+            email,
             employment_type: 'Full Staff',
           })
           added.push(saved)
+          try {
+            const login = await createStaffAccount(saved.id)
+            logins.push({ ...login, staffId: saved.id })
+          } catch {
+            failed.push(line)
+          }
         } catch {
           failed.push(line)
         }
       }
+      setCredentials(logins)
       setBatchText('')
       setNotice(
         `${added.length} staff member${added.length === 1 ? '' : 's'} added.` +
@@ -204,7 +238,7 @@ export default function StaffPanel() {
     try {
       await deleteStaff(member.id)
       setNotice('Staff member removed.')
-      if (credentials?.staffId === member.id) setCredentials(null)
+      setCredentials((list) => list.filter((item) => item.staffId !== member.id))
       if (editingId === member.id) resetForm()
       await load()
     } catch (deleteError) {
@@ -212,31 +246,18 @@ export default function StaffPanel() {
     }
   }
 
-  const createLogin = async (member) => {
-    setCreatingId(member.id)
-    setError('')
-    setNotice('')
-    setCredentials(null)
-    try {
-      const result = await createStaffAccount(member.id)
-      setCredentials({ ...result, staffId: member.id })
-      setNotice(`${member.full_name} can now sign in to the staff portal.`)
-      await load()
-    } catch (createError) {
-      setError(createError.message || 'Could not create a login for this staff member.')
-    } finally {
-      setCreatingId(null)
-    }
-  }
-
   const copyCredentials = async () => {
-    if (!credentials) return
-    const text = [
-      `Staff: ${credentials.fullName}`,
-      `Email: ${credentials.email}`,
-      `Temporary password: ${credentials.tempPassword}`,
-      'Staff portal: /staff',
-    ].join('\n')
+    if (!credentials.length) return
+    const text = credentials
+      .map((item) =>
+        [
+          `Staff: ${item.fullName}`,
+          `Email: ${item.email}`,
+          `Temporary password: ${item.tempPassword}`,
+          'Staff portal: /staff',
+        ].join('\n')
+      )
+      .join('\n\n')
     try {
       await navigator.clipboard.writeText(text)
       setCopied(true)
@@ -276,24 +297,33 @@ export default function StaffPanel() {
         </p>
       )}
 
-      {credentials && (
+      {credentials.length > 0 && (
         <section className="rounded-2xl border border-academic-300/30 bg-academic/10 p-5">
           <p className="flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-[0.14em] text-academic-200">
-            <ShieldCheck size={13} /> Staff login created
+            <ShieldCheck size={13} />
+            {credentials.length === 1 ? 'Staff login created' : 'Staff logins created'}
           </p>
-          <dl className="mt-3 grid gap-2 text-[12px] sm:grid-cols-2">
-            <div>
-              <dt className="text-white/45">Email</dt>
-              <dd className="break-all font-mono font-semibold text-white">{credentials.email}</dd>
-            </div>
-            <div>
-              <dt className="text-white/45">Temporary password</dt>
-              <dd className="font-mono font-semibold text-white">{credentials.tempPassword}</dd>
-            </div>
-          </dl>
+          <div className="mt-3 space-y-4">
+            {credentials.map((item) => (
+              <div key={item.staffId}>
+                <p className="text-[12px] font-semibold text-white">{item.fullName}</p>
+                <dl className="mt-1.5 grid gap-2 text-[12px] sm:grid-cols-2">
+                  <div>
+                    <dt className="text-white/45">Email</dt>
+                    <dd className="break-all font-mono font-semibold text-white">{item.email}</dd>
+                  </div>
+                  <div>
+                    <dt className="text-white/45">Temporary password</dt>
+                    <dd className="font-mono font-semibold text-white">{item.tempPassword}</dd>
+                  </div>
+                </dl>
+              </div>
+            ))}
+          </div>
           <p className="mt-3 text-[10.5px] leading-relaxed text-white/55">
-            Give these details to {credentials.fullName}. They sign in at <strong>/staff</strong> and
-            only see the classes they are assigned to. The password is only shown now.
+            Give these details to the staff member. They sign in at <strong>/staff</strong> with their
+            email and temporary password. They can change both in the staff portal. The password is
+            only shown now.
           </p>
           <button type="button" onClick={copyCredentials} className="btn-outline mt-3 !px-3.5 !py-2 !text-[11.5px]">
             {copied ? <Check size={13} /> : <ClipboardCopy size={13} />}
@@ -407,7 +437,7 @@ export default function StaffPanel() {
         <section className="rounded-2xl border border-white/10 bg-white/[0.03] p-5">
           <h3 className="text-[15px] font-semibold text-white">Add several staff members</h3>
           <p className="mt-1 text-[11.5px] text-white/45">
-            One staff member per line: Full name | Phone (optional) | Email (optional)
+            One staff member per line: Full name | Phone (optional) | Email (required)
           </p>
           <form onSubmit={saveBatch} className="mt-3 space-y-3">
             <label className="block sm:max-w-xs">
@@ -468,28 +498,26 @@ export default function StaffPanel() {
             {staff.map((member) => (
               <li key={member.id} className="flex flex-wrap items-center justify-between gap-3 py-3">
                 <div className="min-w-0">
-                  <p className="flex flex-wrap items-center gap-2 truncate text-[12.5px] font-semibold text-white">
-                    {member.full_name}
-                    <span className="rounded-full bg-white/10 px-2 py-0.5 text-[9px] font-bold uppercase tracking-[0.12em] text-white/55">
-                      {member.employment_type ?? 'Full Staff'}
-                    </span>
-                    {member.user_id ? (
-                      <span className="rounded-full bg-emerald-400/15 px-2 py-0.5 text-[9px] font-bold uppercase tracking-[0.12em] text-emerald-200">
-                        Login active
-                      </span>
-                    ) : (
-                      <span className="rounded-full bg-white/10 px-2 py-0.5 text-[9px] font-bold uppercase tracking-[0.12em] text-white/45">
-                        No login
-                      </span>
-                    )}
-                  </p>
+                  <p className="truncate text-[12.5px] font-semibold text-white">{member.full_name}</p>
                   <p className="text-[11px] text-white/45">
                     {normalizeRoles(member.roles).length ? normalizeRoles(member.roles).join(' · ') : 'No role set'}
                     {member.phone ? ` · ${member.phone}` : ''}
                     {member.email ? ` · ${member.email}` : ''}
                   </p>
                 </div>
-                <div className="flex items-center gap-3">
+                <div className="flex flex-wrap items-center gap-2 sm:gap-3">
+                  <span className="rounded-full bg-white/10 px-2 py-0.5 text-[9px] font-bold uppercase tracking-[0.12em] text-white/55">
+                    {member.employment_type ?? 'Full Staff'}
+                  </span>
+                  {member.user_id ? (
+                    <span className="rounded-full bg-emerald-400/15 px-2 py-0.5 text-[9px] font-bold uppercase tracking-[0.12em] text-emerald-200">
+                      Login active
+                    </span>
+                  ) : (
+                    <span className="rounded-full bg-white/10 px-2 py-0.5 text-[9px] font-bold uppercase tracking-[0.12em] text-white/45">
+                      No login
+                    </span>
+                  )}
                   <button
                     type="button"
                     onClick={() => startEdit(member)}
@@ -497,21 +525,6 @@ export default function StaffPanel() {
                   >
                     <Pencil size={12} /> Edit
                   </button>
-                  {!member.user_id && (
-                    <button
-                      type="button"
-                      onClick={() => createLogin(member)}
-                      disabled={creatingId === member.id}
-                      className="inline-flex items-center gap-1.5 rounded-full border border-white/15 px-3 py-1.5 text-[10.5px] font-semibold text-white/70 hover:border-academic-300/50 hover:text-white disabled:opacity-50"
-                    >
-                      {creatingId === member.id ? (
-                        <Loader2 size={12} className="animate-spin" />
-                      ) : (
-                        <KeyRound size={12} />
-                      )}
-                      {creatingId === member.id ? 'Creating…' : 'Create login'}
-                    </button>
-                  )}
                   <button
                     type="button"
                     onClick={() => remove(member)}
