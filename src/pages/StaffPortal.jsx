@@ -199,6 +199,8 @@ export default function StaffPortal() {
   const sheetsRef = useRef(null)
   const previewBoxRef = useRef(null)
   const viewSheetRef = useRef(null)
+  const loginRef = useRef(null)
+  const scrollToLoginRef = useRef(false)
   const [previewZoom, setPreviewZoom] = useState(1)
   const [previewPanelWidth, setPreviewPanelWidth] = useState(null)
   const [downloadingView, setDownloadingView] = useState(false)
@@ -229,6 +231,21 @@ export default function StaffPortal() {
     } else {
       setResults([])
     }
+  }
+
+  // After sign-out, jump to the sign-in form so the user does not scroll up.
+  useEffect(() => {
+    if (session || !scrollToLoginRef.current) return undefined
+    scrollToLoginRef.current = false
+    const frame = requestAnimationFrame(() => {
+      loginRef.current?.scrollIntoView({ block: 'start' })
+    })
+    return () => cancelAnimationFrame(frame)
+  }, [session])
+
+  const handleSignOut = async () => {
+    scrollToLoginRef.current = true
+    await signOut()
   }
 
   useEffect(() => {
@@ -843,9 +860,11 @@ export default function StaffPortal() {
       >
         <div className="container-x">
           {!session ? (
-            <Reveal>
-              <LoginCard />
-            </Reveal>
+            <div ref={loginRef} className="scroll-mt-24">
+              <Reveal>
+                <LoginCard />
+              </Reveal>
+            </div>
           ) : loading ? (
             <div className="flex items-center gap-2 text-[13px] text-white/60">
               <Loader2 size={17} className="animate-spin" /> Loading your assignments…
@@ -856,7 +875,9 @@ export default function StaffPortal() {
                 You are signed in as <strong>{session.user.email}</strong>, which is not a staff
                 account. Enter a staff email and password below to continue.
               </p>
-              <LoginCard />
+              <div ref={loginRef} className="scroll-mt-24">
+                <LoginCard />
+              </div>
               <div className="mt-4 flex flex-wrap justify-center gap-3">
                 {(role === 'admin' || role === 'editor') && (
                   <Link to="/admin" className="btn-primary !px-4 !py-2.5 !text-[12px]">
@@ -864,7 +885,7 @@ export default function StaffPortal() {
                   </Link>
                 )}
                 <Link to="/portal" className="btn-outline !px-4 !py-2.5 !text-[12px]">Student portal</Link>
-                <button type="button" onClick={signOut} className="btn-outline !px-4 !py-2.5 !text-[12px]">
+                <button type="button" onClick={handleSignOut} className="btn-outline !px-4 !py-2.5 !text-[12px]">
                   Sign out of {session.user.email}
                 </button>
               </div>
@@ -1403,7 +1424,7 @@ export default function StaffPortal() {
                 <p className="text-[10.5px] text-white/35">
                   Signed in as {session.user.email} · You can only see classes assigned to you.
                 </p>
-                <button type="button" onClick={signOut} className="btn-outline !px-4 !py-2 !text-[11.5px]">
+                <button type="button" onClick={handleSignOut} className="btn-outline !px-4 !py-2 !text-[11.5px]">
                   <LogOut size={13} /> Sign out
                 </button>
               </div>

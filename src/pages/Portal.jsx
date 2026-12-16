@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import {
   AlertCircle,
@@ -321,6 +321,23 @@ export default function Portal() {
   const [feeError, setFeeError] = useState('')
   const [feeNotice, setFeeNotice] = useState('')
   const [payingFee, setPayingFee] = useState('')
+  const loginRef = useRef(null)
+  const scrollToLoginRef = useRef(false)
+
+  // After sign-out, jump to the sign-in form so the user does not scroll up.
+  useEffect(() => {
+    if (session || !scrollToLoginRef.current) return undefined
+    scrollToLoginRef.current = false
+    const frame = requestAnimationFrame(() => {
+      loginRef.current?.scrollIntoView({ block: 'start' })
+    })
+    return () => cancelAnimationFrame(frame)
+  }, [session])
+
+  const handleSignOut = async () => {
+    scrollToLoginRef.current = true
+    await signOut()
+  }
 
   useEffect(() => {
     let active = true
@@ -514,9 +531,11 @@ export default function Portal() {
       >
         <div className="container-x">
           {!session ? (
-            <Reveal>
-              <LoginCard />
-            </Reveal>
+            <div ref={loginRef} className="scroll-mt-24">
+              <Reveal>
+                <LoginCard />
+              </Reveal>
+            </div>
           ) : loading ? (
             <div className="flex items-center gap-2 text-[13px] text-white/60">
               <Loader2 size={17} className="animate-spin" /> Loading your portal…
@@ -527,14 +546,16 @@ export default function Portal() {
                 You are signed in as <strong>{session.user.email}</strong>, which is not a student
                 account. Enter a student admission number and password below to continue.
               </p>
-              <LoginCard />
+              <div ref={loginRef} className="scroll-mt-24">
+                <LoginCard />
+              </div>
               <div className="mt-4 flex flex-wrap justify-center gap-3">
                 {(role === 'admin' || role === 'editor') && (
                   <Link to="/admin" className="btn-primary !px-4 !py-2.5 !text-[12px]">
                     Open admin dashboard
                   </Link>
                 )}
-                <button type="button" onClick={signOut} className="btn-outline !px-4 !py-2.5 !text-[12px]">
+                <button type="button" onClick={handleSignOut} className="btn-outline !px-4 !py-2.5 !text-[12px]">
                   Sign out of {session.user.email}
                 </button>
               </div>
@@ -591,7 +612,7 @@ export default function Portal() {
                       <Link to="/results" className="btn-outline !px-4 !py-2 !text-[11.5px]">
                         <ClipboardList size={13} /> Result lookup
                       </Link>
-                      <button type="button" onClick={signOut} className="btn-outline !px-4 !py-2 !text-[11.5px]">
+                      <button type="button" onClick={handleSignOut} className="btn-outline !px-4 !py-2 !text-[11.5px]">
                         <LogOut size={13} /> Sign out
                       </button>
                     </div>
