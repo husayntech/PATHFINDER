@@ -14,6 +14,126 @@ import '../styles/report-sheet.css'
 
 const SCHOOL_PHONES = '08054508624, 08032096267, 08060391189'
 
+// Suggested class teacher's remarks. The teacher picks one with a click, or types
+// a different remark in the box. Groups keep the long list easy to browse.
+const CLASS_TEACHER_REMARK_GROUPS = [
+  {
+    title: 'Outstanding performance',
+    items: [
+      'An outstanding result. Keep up the excellent work.',
+      'An excellent result. You are a shining example to your classmates.',
+      'Brilliant performance. Maintain this high standard next term.',
+      'A very impressive result. Keep aiming for the top.',
+      'Excellent all-round performance. Well done and keep it up.',
+      'Superb result. Your hard work has paid off greatly.',
+      'A truly remarkable performance. Continue to excel.',
+      'Exceptional result. You have made the school proud.',
+    ],
+  },
+  {
+    title: 'Very good',
+    items: [
+      'A very good result. Keep working hard to reach the top.',
+      'Very good performance. A little more effort will make it excellent.',
+      'A strong result. Stay focused and keep improving.',
+      'Well done. You have done very well this term.',
+      'A commendable result. Keep up the good effort.',
+      'Very good work. Continue to revise and aim higher.',
+      'A pleasing performance. You are on the right path.',
+      'Great result. Keep this momentum going next term.',
+    ],
+  },
+  {
+    title: 'Good',
+    items: [
+      'A good result. With more consistency you can reach the top.',
+      'Good performance. Revise more and aim higher next term.',
+      'A steady result. Keep working hard and stay focused.',
+      'Well done. A little more effort will take you further.',
+      'A good result. Pay more attention to the weaker subjects.',
+      'Good work this term. Keep building on this progress.',
+      'A fair result with room for growth. Keep pushing forward.',
+      'You have done well. More practice will bring better grades.',
+    ],
+  },
+  {
+    title: 'Average / fair',
+    items: [
+      'A fair result. More study time will improve your scores.',
+      'You can do better. Pay more attention in class and revise.',
+      'An average result. Work on the weaker subjects next term.',
+      'Keep improving. Consistent revision will raise your grade.',
+      'A moderate result. You need to put in more effort.',
+      'This result is not bad, but you can achieve much more.',
+      'You are capable of better. Study harder next term.',
+      'An average performance. Focus on daily revision and ask questions.',
+    ],
+  },
+  {
+    title: 'Needs improvement',
+    items: [
+      'This result needs serious improvement. Please study harder.',
+      'Work much harder next term and attend extra lessons.',
+      'A poor result. Seek help in the weak subjects and revise daily.',
+      'You must take your studies more seriously next term.',
+      'This result is below your ability. Make a fresh start next term.',
+      'More effort is needed. Do not give up; work harder.',
+      'You need to improve greatly. Attend lessons and revise regularly.',
+      'A weak result. Set a clear study plan for next term.',
+    ],
+  },
+  {
+    title: 'Behaviour & conduct',
+    items: [
+      'Your conduct this term is very good. Keep it up.',
+      'You are well behaved and respectful. Well done.',
+      'A polite and obedient student. Continue to be a good example.',
+      'Your behaviour has improved greatly. Keep it up.',
+      'You are friendly and helpful to others. Well done.',
+      'Be more attentive and avoid distractions in class.',
+      'You need to improve your behaviour and follow class rules.',
+      'Control your talking in class and focus on your studies.',
+    ],
+  },
+  {
+    title: 'Effort & attitude',
+    items: [
+      'You show a positive attitude to learning. Keep it up.',
+      'You are hardworking and diligent. Well done.',
+      'Your effort in class is commendable. Keep working hard.',
+      'You need to participate more actively in class activities.',
+      'Be more serious with your studies and avoid lateness to class.',
+      'You need to complete your assignments regularly.',
+      'Your attitude to school work is encouraging. Keep it up.',
+      'Put more effort into your studies and be more focused.',
+    ],
+  },
+  {
+    title: 'Attendance & punctuality',
+    items: [
+      'Your attendance this term is very good. Keep it up.',
+      'You are punctual and regular in school. Well done.',
+      'Your attendance is satisfactory. Continue to be regular.',
+      'You need to improve your attendance next term.',
+      'Avoid absenting yourself from school without a good reason.',
+      'Be more regular and punctual in school next term.',
+    ],
+  },
+  {
+    title: 'General encouragement',
+    items: [
+      'I am proud of your progress this term. Keep it up.',
+      'Have a wonderful holiday, and come back ready to learn.',
+      'You have great potential. Work hard to achieve it.',
+      'Do not give up. With determination you will improve.',
+      'Believe in yourself and keep working hard.',
+      'Stay disciplined and focused next term.',
+      'Your parents will be happy with this result. Keep it up.',
+      'We look forward to better performance next term.',
+    ],
+  },
+]
+
 function ordinal(value) {
   const number = Number(value)
   if (!number) return '—'
@@ -92,9 +212,57 @@ export default function ReportSheet({
   const editRate = onRateChange
 
   const sheetRef = useRef(null)
+  const remarkEditorRef = useRef(null)
+  const remarkPickerRef = useRef(null)
   const [downloading, setDownloading] = useState(false)
   const [classStats, setClassStats] = useState({})
   const [signatures, setSignatures] = useState(null)
+  const [remarkListOpen, setRemarkListOpen] = useState(false)
+  const [remarkQuery, setRemarkQuery] = useState('')
+
+  // Close the remark list when the teacher clicks outside it or presses Escape.
+  useEffect(() => {
+    if (!remarkListOpen) return undefined
+    const onPointerDown = (event) => {
+      if (remarkEditorRef.current && !remarkEditorRef.current.contains(event.target)) {
+        setRemarkListOpen(false)
+      }
+    }
+    const onKeyDown = (event) => {
+      if (event.key === 'Escape') setRemarkListOpen(false)
+    }
+    document.addEventListener('mousedown', onPointerDown)
+    document.addEventListener('keydown', onKeyDown)
+    return () => {
+      document.removeEventListener('mousedown', onPointerDown)
+      document.removeEventListener('keydown', onKeyDown)
+    }
+  }, [remarkListOpen])
+
+  // When the list opens near the bottom of the screen, scroll the preview box
+  // so the teacher can see the suggestions at once without scrolling by hand.
+  useEffect(() => {
+    if (!remarkListOpen) return undefined
+    const frame = requestAnimationFrame(() => {
+      remarkPickerRef.current?.scrollIntoView({ block: 'nearest' })
+    })
+    return () => cancelAnimationFrame(frame)
+  }, [remarkListOpen])
+
+  useEffect(() => {
+    if (!canEditTeacherRemark) {
+      setRemarkListOpen(false)
+      setRemarkQuery('')
+    }
+  }, [canEditTeacherRemark])
+
+  const remarkSearch = remarkQuery.trim().toLowerCase()
+  const visibleRemarkGroups = CLASS_TEACHER_REMARK_GROUPS.map((group) => ({
+    ...group,
+    items: remarkSearch
+      ? group.items.filter((item) => item.toLowerCase().includes(remarkSearch))
+      : group.items,
+  })).filter((group) => group.items.length > 0)
 
   useEffect(() => {
     if (!classId || classId === '—' || !session || !term) {
@@ -610,12 +778,63 @@ export default function ReportSheet({
             <div className="rs-remark-card">
               <div className="rs-r-label">Class Teacher’s Remark:</div>
               {canEditTeacherRemark && editField ? (
-                <textarea
-                  className="rs-edit-remark"
-                  rows={2}
-                  value={result?.teacher_comment ?? ''}
-                  onChange={(event) => editField('teacher_comment', event.target.value)}
-                />
+                <div className="rs-remark-editor" ref={remarkEditorRef}>
+                  <textarea
+                    className="rs-edit-remark"
+                    rows={2}
+                    value={result?.teacher_comment ?? ''}
+                    placeholder="Click here to choose a remark, or type your own."
+                    onFocus={() => setRemarkListOpen(true)}
+                    onClick={() => setRemarkListOpen(true)}
+                    onChange={(event) => editField('teacher_comment', event.target.value)}
+                  />
+                  {remarkListOpen && (
+                    <div className="rs-remark-picker" ref={remarkPickerRef}>
+                      <div className="rs-remark-picker-head">
+                        <input
+                          className="rs-remark-search"
+                          type="text"
+                          value={remarkQuery}
+                          placeholder="Search remarks…"
+                          onChange={(event) => setRemarkQuery(event.target.value)}
+                        />
+                        <button
+                          type="button"
+                          className="rs-remark-close"
+                          onMouseDown={(event) => event.preventDefault()}
+                          onClick={() => setRemarkListOpen(false)}
+                        >
+                          Close
+                        </button>
+                      </div>
+                      <div className="rs-remark-picker-list">
+                        {visibleRemarkGroups.length === 0 && (
+                          <div className="rs-remark-empty">No remark matches your search. You can still type your own remark above.</div>
+                        )}
+                        {visibleRemarkGroups.map((group) => (
+                          <div key={group.title} className="rs-remark-group">
+                            <div className="rs-remark-group-title">{group.title}</div>
+                            {group.items.map((remark) => (
+                              <button
+                                key={remark}
+                                type="button"
+                                className={`rs-remark-option${result?.teacher_comment === remark ? ' rs-remark-option-on' : ''}`}
+                                onMouseDown={(event) => event.preventDefault()}
+                                onClick={() => {
+                                  editField('teacher_comment', remark)
+                                  setRemarkListOpen(false)
+                                  setRemarkQuery('')
+                                }}
+                              >
+                                {remark}
+                              </button>
+                            ))}
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+                  )}
+                </div>
               ) : (
                 <div className="rs-r-line">{result?.teacher_comment || ''}</div>
               )}
