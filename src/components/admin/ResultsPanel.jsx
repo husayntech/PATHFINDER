@@ -67,8 +67,6 @@ export default function ResultsPanel() {
   const [notice, setNotice] = useState('')
 
   const [results, setResults] = useState([])
-  const [listLoading, setListLoading] = useState(true)
-  const [listSearch, setListSearch] = useState('')
 
   const classOptions = useMemo(() => sessionOptions(), [])
 
@@ -127,13 +125,10 @@ export default function ResultsPanel() {
   }, [classStudents, studentSearch])
 
   const loadList = async () => {
-    setListLoading(true)
     try {
       setResults(await listResults())
     } catch (listError) {
       setError(listError.message || 'Could not load saved results.')
-    } finally {
-      setListLoading(false)
     }
   }
 
@@ -218,7 +213,7 @@ export default function ResultsPanel() {
     clearFields()
   }
 
-  const selectStudent = async (record) => {
+  const openStudentResult = async (record, targetSession, targetTerm) => {
     const slug = findClass(record.class_id)?.id ?? classId
     setClassId(slug)
     setStudent(record)
@@ -238,7 +233,7 @@ export default function ResultsPanel() {
     setNotice('')
     setDetailLoading(true)
     try {
-      const existing = await findResultForStudent(record.id, session, term)
+      const existing = await findResultForStudent(record.id, targetSession, targetTerm)
       if (existing) {
         applyResult(existing)
         setNotice('Loaded the saved result for this session and term.')
@@ -248,6 +243,14 @@ export default function ResultsPanel() {
     } finally {
       setDetailLoading(false)
     }
+  }
+
+  const selectStudent = (record) => openStudentResult(record, session, term)
+
+  const changePeriod = (nextSession, nextTerm) => {
+    setSession(nextSession)
+    setTerm(nextTerm)
+    if (student) openStudentResult(student, nextSession, nextTerm)
   }
 
   const lookup = () => {
@@ -366,26 +369,6 @@ export default function ResultsPanel() {
     }
   }
 
-  const editFromList = async (row) => {
-    setStudent({
-      id: row.student_id,
-      full_name: row.students?.full_name ?? '',
-      admission_no: row.students?.admission_no ?? '',
-      class_id: row.class_id,
-      gender: row.students?.gender ?? '',
-      photo_url: row.students?.photo_url ?? '',
-    })
-    setClassId(findClass(row.class_id)?.id ?? classId)
-    setStudentSearch(row.students?.admission_no ?? '')
-    try {
-      const existing = await findResultForStudent(row.student_id, row.session, row.term)
-      if (existing) applyResult(existing)
-      window.scrollTo({ top: 0, behavior: 'smooth' })
-    } catch (loadError) {
-      setError(loadError.message || 'Could not load that result.')
-    }
-  }
-
   const togglePublished = async (row) => {
     try {
       await updateResult(row.id, { published: !row.published })
@@ -401,7 +384,7 @@ export default function ResultsPanel() {
       await deleteResult(row.id)
       if (resultId === row.id) {
         clearFields()
-        setStudent(null)
+        setRows(student ? blankRows(subjectsFor(student.class_id)) : [])
       }
       await loadList()
       setNotice('Result deleted.')
@@ -410,15 +393,8 @@ export default function ResultsPanel() {
     }
   }
 
-  const filteredResults = results.filter((row) => {
-    const query = listSearch.trim().toLowerCase()
-    if (!query) return true
-    return (
-      row.students?.full_name?.toLowerCase().includes(query) ||
-      row.students?.admission_no?.toLowerCase().includes(query) ||
-      row.session?.toLowerCase().includes(query)
-    )
-  })
+  const currentResult =
+    student && resultId ? results.find((row) => row.id === resultId) ?? null : null
 
   return (
     <div className="space-y-6">
@@ -471,6 +447,30 @@ export default function ResultsPanel() {
             <h3 className="text-[10px] font-bold uppercase tracking-[0.14em] text-white/45">
               Students · {classById(classId)?.name}
             </h3>
+            <div className="mt-2 grid grid-cols-2 gap-2">
+              <label className="block">
+                <span className="field-label">Session</span>
+                <input
+                  list="result-sessions-side"
+                  value={session}
+                  onChange={(event) => changePeriod(event.target.value, term)}
+                  className="field !py-2 !text-[11.5px]"
+                />
+                <datalist id="result-sessions-side">
+                  {classOptions.map((value) => <option key={value} value={value} />)}
+                </datalist>
+              </label>
+              <label className="block">
+                <span className="field-label">Term</span>
+                <select
+                  value={term}
+                  onChange={(event) => changePeriod(session, event.target.value)}
+                  className="field !py-2 !text-[11.5px]"
+                >
+                  {TERMS.map((value) => <option key={value}>{value}</option>)}
+                </select>
+              </label>
+            </div>
             <label className="relative mt-2 block">
               <Search size={13} className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-white/40" />
               <input
@@ -482,7 +482,7 @@ export default function ResultsPanel() {
                     lookup()
                   }
                 }}
-                placeholder="Search by name or admission number"
+                placeholder="Search name or admission no."
                 className="field !py-2 !pl-8 !text-[11.5px]"
               />
             </label>
@@ -497,7 +497,11 @@ export default function ResultsPanel() {
               </p>
             ) : (
               <ul className="mt-2 max-h-[420px] divide-y divide-white/10 overflow-y-auto">
-                {visibleStudents.map((record) => (
+                {visibleStudents.map((record) => {
+                  const saved = results.find(
+                    (row) => row.student_id === record.id && row.session === session && row.term === term
+                  )
+                  return (
                   <li key={record.id}>
                     <button
                       type="button"
@@ -515,17 +519,28 @@ export default function ResultsPanel() {
                           </span>
                         )}
                       </span>
-                      <span className="min-w-0">
+                      <span className="min-w-0 flex-1">
                         <span className="block truncate text-[11.5px] font-semibold text-white">
                           {record.full_name}
                         </span>
                         <span className="block truncate font-mono text-[10px] text-white/40">
                           {record.admission_no}
                         </span>
+                        {saved && (
+                          <span className="mt-1 flex items-center gap-1.5">
+                            <span className={`rounded-full px-2 py-0.5 text-[8.5px] font-bold uppercase tracking-[0.1em] ${
+                              saved.published ? 'bg-emerald-400/15 text-emerald-200' : 'bg-white/10 text-white/50'
+                            }`}>
+                              {saved.published ? 'Published' : 'Draft'}
+                            </span>
+                            <span className="text-[9.5px] text-white/40">Avg {saved.average ?? '—'}%</span>
+                          </span>
+                        )}
                       </span>
                     </button>
                   </li>
-                ))}
+                  )
+                })}
               </ul>
             )}
           </section>
@@ -550,39 +565,47 @@ export default function ResultsPanel() {
                       {student.admission_no} · {student.class_id}
                     </p>
                   </div>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setStudent(null)
-                      clearFields()
-                    }}
-                    className="text-[11.5px] font-semibold text-white/55 hover:text-white"
-                  >
-                    Clear
-                  </button>
+                  <div className="flex flex-wrap items-center gap-3">
+                    {currentResult && (
+                      <button
+                        type="button"
+                        onClick={() => togglePublished(currentResult)}
+                        className={`rounded-full px-2.5 py-1 text-[9.5px] font-bold uppercase tracking-[0.12em] ${
+                          currentResult.published ? 'bg-emerald-400/15 text-emerald-200' : 'bg-white/10 text-white/50'
+                        }`}
+                      >
+                        {currentResult.published ? 'Published' : 'Draft'}
+                      </button>
+                    )}
+                    {currentResult && (
+                      <button
+                        type="button"
+                        onClick={() => remove(currentResult)}
+                        aria-label="Delete result"
+                        className="text-white/40 hover:text-rose-300"
+                      >
+                        <Trash2 size={14} />
+                      </button>
+                    )}
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setStudent(null)
+                        clearFields()
+                      }}
+                      className="text-[11.5px] font-semibold text-white/55 hover:text-white"
+                    >
+                      Clear
+                    </button>
+                  </div>
                 </div>
 
-                <div className="mt-4 grid gap-3 sm:grid-cols-[1fr_1fr_auto]">
-                  <label className="block">
-                    <span className="field-label">Session</span>
-                    <input
-                      list="result-sessions"
-                      value={session}
-                      onChange={(event) => setSession(event.target.value)}
-                      className="field"
-                    />
-                    <datalist id="result-sessions">
-                      {classOptions.map((value) => <option key={value} value={value} />)}
-                    </datalist>
-                  </label>
-                  <label className="block">
-                    <span className="field-label">Term</span>
-                    <select value={term} onChange={(event) => setTerm(event.target.value)} className="field">
-                      {TERMS.map((value) => <option key={value}>{value}</option>)}
-                    </select>
-                  </label>
-                  <button type="button" onClick={loadSaved} className="btn-outline self-end !px-4 !py-3 !text-[11.5px]">
-                    <RefreshCw size={13} /> Load saved
+                <div className="mt-4 flex flex-wrap items-center justify-between gap-2">
+                  <p className="text-[11.5px] text-white/55">
+                    {session} · {term}
+                  </p>
+                  <button type="button" onClick={loadSaved} className="btn-outline !px-4 !py-2 !text-[11.5px]">
+                    <RefreshCw size={13} /> Reload saved
                   </button>
                 </div>
 
@@ -677,73 +700,6 @@ export default function ResultsPanel() {
         </section>
       )}
 
-      <section className="rounded-2xl border border-white/10 bg-white/[0.03] p-5">
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <h3 className="flex items-center gap-2 text-[15px] font-semibold text-white">
-            <FilePlus2 size={16} className="text-academic-200" /> Saved results
-          </h3>
-          <div className="flex items-center gap-2">
-            <input
-              value={listSearch}
-              onChange={(event) => setListSearch(event.target.value)}
-              placeholder="Search saved results"
-              className="field !w-44 !py-2 !text-[11.5px]"
-            />
-            <button type="button" onClick={loadList} className="text-white/50 hover:text-white" aria-label="Refresh results">
-              <RefreshCw size={14} className={listLoading ? 'animate-spin' : ''} />
-            </button>
-          </div>
-        </div>
-
-        {listLoading ? (
-          <p className="mt-4 flex items-center gap-2 text-[12.5px] text-white/50">
-            <Loader2 size={14} className="animate-spin" /> Loading…
-          </p>
-        ) : filteredResults.length === 0 ? (
-          <p className="mt-4 text-[12.5px] text-slate-400">No results saved yet.</p>
-        ) : (
-          <ul className="mt-4 divide-y divide-white/10">
-            {filteredResults.map((row) => (
-              <li key={row.id} className="flex flex-wrap items-center justify-between gap-3 py-3">
-                <div className="min-w-0">
-                  <p className="truncate text-[12.5px] font-semibold text-white">
-                    {row.students?.full_name ?? 'Student'}
-                  </p>
-                  <p className="text-[11px] text-white/45">
-                    {row.students?.admission_no} · {findClass(row.class_id)?.name ?? row.class_id} · {row.session} · {row.term} · Avg {row.average ?? '—'}%
-                  </p>
-                </div>
-                <div className="flex flex-wrap items-center gap-2">
-                  <button
-                    type="button"
-                    onClick={() => togglePublished(row)}
-                    className={`rounded-full px-2.5 py-1 text-[9.5px] font-bold uppercase tracking-[0.12em] ${
-                      row.published ? 'bg-emerald-400/15 text-emerald-200' : 'bg-white/10 text-white/50'
-                    }`}
-                  >
-                    {row.published ? 'Published' : 'Draft'}
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => editFromList(row)}
-                    className="rounded-full border border-white/15 px-3 py-1.5 text-[10.5px] font-semibold text-white/70 hover:text-white"
-                  >
-                    Edit
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => remove(row)}
-                    aria-label="Delete result"
-                    className="text-white/35 hover:text-rose-300"
-                  >
-                    <Trash2 size={14} />
-                  </button>
-                </div>
-              </li>
-            ))}
-          </ul>
-        )}
-      </section>
     </div>
   )
 }
