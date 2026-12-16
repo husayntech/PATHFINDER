@@ -3,6 +3,7 @@ import {
   AlertCircle,
   Check,
   CheckCircle2,
+  ChevronDown,
   ClipboardCopy,
   KeyRound,
   Loader2,
@@ -48,6 +49,7 @@ export default function StaffPanel() {
   const [notice, setNotice] = useState('')
   const [form, setForm] = useState(EMPTY_FORM)
   const [editingId, setEditingId] = useState(null)
+  const [addOpen, setAddOpen] = useState(false)
   const [creatingId, setCreatingId] = useState(null)
   const [credentials, setCredentials] = useState(null)
   const [copied, setCopied] = useState(false)
@@ -78,10 +80,12 @@ export default function StaffPanel() {
   const resetForm = () => {
     setForm(EMPTY_FORM)
     setEditingId(null)
+    setAddOpen(false)
   }
 
   const startEdit = (member) => {
     setEditingId(member.id)
+    setAddOpen(true)
     setForm({
       full_name: member.full_name ?? '',
       roles: normalizeRoles(member.roles),
@@ -299,9 +303,23 @@ export default function StaffPanel() {
       )}
 
       <section className="rounded-2xl border border-white/10 bg-white/[0.03] p-5">
-        <h3 className="text-[15px] font-semibold text-white">
-          {editingId ? 'Edit staff member' : 'Add a staff member'}
-        </h3>
+        <button
+          type="button"
+          onClick={() => !editingId && setAddOpen((open) => !open)}
+          aria-expanded={addOpen || Boolean(editingId)}
+          className="flex w-full items-center justify-between gap-3 text-left"
+        >
+          <h3 className="text-[15px] font-semibold text-white">
+            {editingId ? 'Edit staff member' : 'Add a staff member'}
+          </h3>
+          {!editingId && (
+            <ChevronDown
+              size={17}
+              className={`text-white/55 transition-transform ${addOpen ? 'rotate-180' : ''}`}
+            />
+          )}
+        </button>
+        {(addOpen || editingId) && (
         <form onSubmit={submit} className="mt-4 grid gap-3 sm:grid-cols-2">
           <label className="block">
             <span className="field-label">Full name</span>
@@ -382,6 +400,7 @@ export default function StaffPanel() {
             )}
           </div>
         </form>
+        )}
       </section>
 
       {batchOpen && (
