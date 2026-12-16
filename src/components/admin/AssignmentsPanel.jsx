@@ -25,9 +25,7 @@ export default function AssignmentsPanel() {
   const [staffId, setStaffId] = useState('')
   const [classSlug, setClassSlug] = useState(CLASSES[0].id)
   const [subjects, setSubjects] = useState([])
-  const [ctStaffId, setCtStaffId] = useState('')
-  const [ctClassSlug, setCtClassSlug] = useState(CLASSES[0].id)
-  const [ctSaving, setCtSaving] = useState(false)
+  const [makeClassTeacher, setMakeClassTeacher] = useState(false)
   const [subjectMenuOpen, setSubjectMenuOpen] = useState(false)
   const subjectMenuRef = useRef(null)
 
@@ -49,7 +47,6 @@ export default function AssignmentsPanel() {
       setAssignments(assignmentRows)
       setClassTeachers(classTeacherRows)
       setStaffId((current) => current || staffRows[0]?.id || '')
-      setCtStaffId((current) => current || staffRows[0]?.id || '')
       setError('')
     } catch (loadError) {
       setError(loadError.message || 'Could not load assignments.')
@@ -101,8 +98,8 @@ export default function AssignmentsPanel() {
       setError('Add a staff member first.')
       return
     }
-    if (!subjects.length) {
-      setError('Choose at least one subject for this class.')
+    if (!subjects.length && !makeClassTeacher) {
+      setError('Choose at least one subject, or make this staff member the class teacher.')
       return
     }
     setSaving(true)
@@ -123,15 +120,24 @@ export default function AssignmentsPanel() {
         }
       }
       if (created.length) setAssignments((current) => [...current, ...created])
+      let teacherSaved = false
+      if (makeClassTeacher) {
+        const saved = await saveClassTeacher(classSlug, staffId)
+        setClassTeachers((current) => [
+          ...current.filter((row) => row.class_slug !== saved.class_slug),
+          saved,
+        ])
+        teacherSaved = true
+      }
       setSubjects([])
-      const addedText = `${created.length} assignment${created.length === 1 ? '' : 's'} added`
-      setNotice(
-        skipped
-          ? `${addedText} · ${skipped} already existed for this class.`
-          : `${addedText}. Add another class or more subjects for the same staff member.`
-      )
+      setMakeClassTeacher(false)
+      const parts = []
+      if (created.length) parts.push(`${created.length} assignment${created.length === 1 ? '' : 's'} added`)
+      if (teacherSaved) parts.push(`${classById(classSlug)?.name ?? classSlug} class teacher saved`)
+      if (skipped) parts.push(`${skipped} already existed for this class`)
+      setNotice(`${parts.join(' · ')}. Pick another class to repeat for the same staff member.`)
     } catch (saveError) {
-      setError(saveError.message || 'Could not add these assignments.')
+      setError(saveError.message || 'Could not save this assignment.')
     } finally {
       setSaving(false)
     }
@@ -145,29 +151,6 @@ export default function AssignmentsPanel() {
       setNotice('Assignment removed.')
     } catch (deleteError) {
       setError(deleteError.message || 'Could not remove this assignment.')
-    }
-  }
-
-  const assignClassTeacher = async (event) => {
-    event.preventDefault()
-    if (!ctStaffId) {
-      setError('Add a staff member first.')
-      return
-    }
-    setCtSaving(true)
-    setError('')
-    setNotice('')
-    try {
-      const saved = await saveClassTeacher(ctClassSlug, ctStaffId)
-      setClassTeachers((current) => [
-        ...current.filter((row) => row.class_slug !== saved.class_slug),
-        saved,
-      ])
-      setNotice(`${classById(ctClassSlug)?.name ?? ctClassSlug} class teacher saved.`)
-    } catch (saveError) {
-      setError(saveError.message || 'Could not save the class teacher.')
-    } finally {
-      setCtSaving(false)
     }
   }
 
@@ -189,16 +172,26 @@ export default function AssignmentsPanel() {
       list.push(assignment)
       map.set(assignment.class_slug, list)
     }
-    return [...map.entries()].sort(([a], [b]) => a.localeCompare(b))
-  }, [assignments])
+    const teacherBySlug = new Map(classTeachers.map((row) => [row.class_slug, row]))
+    const slugs = new Set([...map.keys(), ...teacherBySlug.keys()])
+    return [...slugs]
+      .sort((a, b) => a.localeCompare(b))
+      .map((slug) => ({
+        slug,
+        rows: map.get(slug) ?? [],
+        classTeacher: teacherBySlug.get(slug) ?? null,
+      }))
+  }, [assignments, classTeachers])
+
+  const totalCount = assignments.length + classTeachers.length
 
   return (
     <div className="space-y-6">
       <div>
         <h2 className="text-xl text-white">Assignment</h2>
         <p className="mt-1 max-w-2xl text-[12.5px] leading-relaxed text-slate-400">
-          Assign a staff member to one or more subjects in a class. A staff member can have as
-          many assignments as needed — repeat this form for every class they teach.
+          Assign a staff member to subjects and, if needed, as class teacher for a class. Repeat
+          this form for every class they teach.
         </p>
       </div>
 
@@ -214,7 +207,7 @@ export default function AssignmentsPanel() {
       )}
 
       <section className="rounded-2xl border border-white/10 bg-white/[0.03] p-5">
-        <h3 className="text-[15px] font-semibold text-white">New assignment</h3>
+        <h3 className="text-[15px] font-semibold text-white">Assign teacher</h3>
         {loading ? (
           <p className="mt-4 flex items-center gap-2 text-[12.5px] text-white/50">
             <Loader2 size={14} className="animate-spin" /> Loading…
@@ -301,6 +294,21 @@ export default function AssignmentsPanel() {
                 )}
               </div>
             </div>
+            <label className="flex cursor-pointer items-start gap-3 rounded-xl border border-white/10 bg-white/[0.02] p-3.5 sm:col-span-2">
+              <input
+                type="checkbox"
+                checked={makeClassTeacher}
+                onChange={(event) => setMakeClassTeacher(event.target.checked)}
+                className="mt-0.5 h-4 w-4 accent-academic"
+              />
+              <span>
+                <span className="block text-[12.5px] text-white">Also make class teacher for this class</span>
+                <span className="mt-0.5 block text-[11.5px] leading-relaxed text-slate-400">
+                  A class teacher manages the students and report sheets for one class. They can add
+                  or remove students, view results, and edit only skills &amp; behaviour and their remark.
+                </span>
+              </span>
+            </label>
             <button
               type="submit"
               disabled={saving}
@@ -314,70 +322,9 @@ export default function AssignmentsPanel() {
       </section>
 
       <section className="rounded-2xl border border-white/10 bg-white/[0.03] p-5">
-        <h3 className="text-[15px] font-semibold text-white">Class teachers</h3>
-        <p className="mt-1 text-[12px] leading-relaxed text-slate-400">
-          A class teacher manages the students and report sheets for one class. They can add or
-          remove students, view results, and edit only skills &amp; behaviour and their remark.
-        </p>
-        {loading ? (
-          <p className="mt-4 flex items-center gap-2 text-[12.5px] text-white/50">
-            <Loader2 size={14} className="animate-spin" /> Loading…
-          </p>
-        ) : staff.length === 0 ? (
-          <p className="mt-3 text-[12.5px] text-slate-400">Add staff first.</p>
-        ) : (
-          <form onSubmit={assignClassTeacher} className="mt-4 grid gap-3 sm:grid-cols-[1fr_1fr_auto]">
-            <label className="block">
-              <span className="field-label">Staff member</span>
-              <select value={ctStaffId} onChange={(event) => setCtStaffId(event.target.value)} className="field">
-                {staff.map((member) => (
-                  <option key={member.id} value={member.id}>
-                    {member.full_name} — {(member.roles ?? []).join(', ') || 'No role set'}
-                  </option>
-                ))}
-              </select>
-            </label>
-            <label className="block">
-              <span className="field-label">Class</span>
-              <select value={ctClassSlug} onChange={(event) => setCtClassSlug(event.target.value)} className="field">
-                {CLASSES.map((schoolClass) => (
-                  <option key={schoolClass.id} value={schoolClass.id}>{schoolClass.name}</option>
-                ))}
-              </select>
-            </label>
-            <button type="submit" disabled={ctSaving} className="btn-primary self-end !px-5 !py-2.5 !text-[12px] disabled:opacity-60">
-              {ctSaving ? <Loader2 size={14} className="animate-spin" /> : <Plus size={14} />}
-              {ctSaving ? 'Saving…' : 'Assign class teacher'}
-            </button>
-          </form>
-        )}
-
-        {classTeachers.length > 0 && (
-          <ul className="mt-4 divide-y divide-white/10">
-            {classTeachers.map((row) => (
-              <li key={row.class_slug} className="flex flex-wrap items-center justify-between gap-3 py-2.5">
-                <div>
-                  <p className="text-[12.5px] text-white">{row.staff?.full_name ?? 'Staff member'}</p>
-                  <p className="text-[11px] text-white/45">{classById(row.class_slug)?.name ?? row.class_slug}</p>
-                </div>
-                <button
-                  type="button"
-                  onClick={() => unassignClassTeacher(row)}
-                  aria-label={`Remove class teacher for ${row.class_slug}`}
-                  className="text-white/35 hover:text-rose-300"
-                >
-                  <Trash2 size={14} />
-                </button>
-              </li>
-            ))}
-          </ul>
-        )}
-      </section>
-
-      <section className="rounded-2xl border border-white/10 bg-white/[0.03] p-5">
         <h3 className="flex items-center gap-2 text-[15px] font-semibold text-white">
           <ClipboardList size={16} className="text-academic-200" /> Current assignments
-          <span className="text-[11px] font-normal text-white/45">({assignments.length})</span>
+          <span className="text-[11px] font-normal text-white/45">({totalCount})</span>
         </h3>
 
         {!loading && grouped.length === 0 && (
@@ -385,14 +332,19 @@ export default function AssignmentsPanel() {
         )}
 
         <div className="mt-4 space-y-2">
-          {grouped.map(([slug, rows]) => (
-            <details key={slug} className="group rounded-xl border border-white/10 bg-white/[0.02]">
+          {grouped.map(({ slug, rows, classTeacher }) => (
+            <details key={slug} className="group rounded-xl border border-white/10 bg-white/[0.02]" open={grouped.length === 1}>
               <summary className="flex cursor-pointer list-none items-center justify-between gap-3 px-3.5 py-3 text-[12.5px] text-white [&::-webkit-details-marker]:hidden">
-                <span className="flex items-center gap-2">
+                <span className="flex flex-wrap items-center gap-2">
                   {classById(slug)?.name ?? slug}
                   <span className="text-[11px] font-normal text-white/45">
-                    {rows.length} subject{rows.length === 1 ? '' : 's'}
+                    {rows.length ? `${rows.length} subject${rows.length === 1 ? '' : 's'}` : 'no subjects'}
                   </span>
+                  {classTeacher && (
+                    <span className="rounded-full border border-academic/30 bg-academic/10 px-2 py-0.5 text-[10.5px] text-academic-200">
+                      Class teacher: {classTeacher.staff?.full_name ?? 'Staff member'}
+                    </span>
+                  )}
                 </span>
                 <ChevronDown
                   size={15}
@@ -400,6 +352,24 @@ export default function AssignmentsPanel() {
                 />
               </summary>
               <ul className="divide-y divide-white/10 border-t border-white/10 px-3.5">
+                {classTeacher && (
+                  <li className="flex flex-wrap items-center justify-between gap-3 py-2.5">
+                    <div className="min-w-0">
+                      <p className="truncate text-[12.5px] text-white">
+                        {classTeacher.staff?.full_name ?? 'Staff member'}
+                      </p>
+                      <p className="text-[11px] text-academic-200">Class teacher</p>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => unassignClassTeacher(classTeacher)}
+                      aria-label={`Remove class teacher for ${slug}`}
+                      className="text-white/35 hover:text-rose-300"
+                    >
+                      <Trash2 size={14} />
+                    </button>
+                  </li>
+                )}
                 {rows.map((row) => (
                   <li key={row.id} className="flex flex-wrap items-center justify-between gap-3 py-2.5">
                     <div className="min-w-0">
