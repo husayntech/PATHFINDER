@@ -9,6 +9,7 @@ import {
   RefreshCw,
   Save,
   Search,
+  Send,
   Trash2,
   UserRound,
 } from 'lucide-react'
@@ -18,6 +19,7 @@ import {
   listClassSubjects,
   listResults,
   listStudents,
+  publishClassResults,
   saveResult,
   updateResult,
   updateStudent,
@@ -63,6 +65,7 @@ export default function ResultsPanel() {
   const [published, setPublished] = useState(false)
 
   const [saving, setSaving] = useState(false)
+  const [publishAllBusy, setPublishAllBusy] = useState(false)
   const [error, setError] = useState('')
   const [notice, setNotice] = useState('')
 
@@ -378,6 +381,53 @@ export default function ResultsPanel() {
     }
   }
 
+  const classDrafts = useMemo(
+    () =>
+      results.filter(
+        (row) =>
+          findClass(row.class_id)?.id === classId &&
+          row.session === session &&
+          row.term === term &&
+          !row.published
+      ).length,
+    [results, classId, session, term]
+  )
+
+  const publishAllDrafts = async () => {
+    setPublishAllBusy(true)
+    setError('')
+    setNotice('')
+    try {
+      let changed
+      try {
+        changed = await publishClassResults(classId, session, term, true)
+      } catch (rpcError) {
+        // Older database without the RPC yet: the admin can update the drafts directly.
+        const targets = results.filter(
+          (row) =>
+            findClass(row.class_id)?.id === classId &&
+            row.session === session &&
+            row.term === term &&
+            !row.published
+        )
+        if (!targets.length) throw rpcError
+        for (const row of targets) await updateResult(row.id, { published: true })
+        changed = targets.length
+      }
+      await loadList()
+      if (student) setPublished(true)
+      setNotice(
+        changed
+          ? `${changed} result${changed === 1 ? '' : 's'} published for ${classById(classId)?.name} · ${session} · ${term}.`
+          : 'All results for this class and term are already published.'
+      )
+    } catch (publishError) {
+      setError(publishError.message || 'Could not publish the results.')
+    } finally {
+      setPublishAllBusy(false)
+    }
+  }
+
   const remove = async (row) => {
     if (!window.confirm(`Delete the ${row.term} ${row.session} result for ${row.students?.full_name}?`)) return
     try {
@@ -471,6 +521,15 @@ export default function ResultsPanel() {
                 </select>
               </label>
             </div>
+            <button
+              type="button"
+              onClick={publishAllDrafts}
+              disabled={publishAllBusy || classDrafts === 0}
+              className="btn-primary mt-2 w-full !px-3 !py-2 !text-[11px] disabled:opacity-45"
+            >
+              {publishAllBusy ? <Loader2 size={12} className="animate-spin" /> : <Send size={12} />}
+              {publishAllBusy ? 'Publishing…' : `Publish all (${classDrafts})`}
+            </button>
             <label className="relative mt-2 block">
               <Search size={13} className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-white/40" />
               <input

@@ -477,6 +477,28 @@ export async function saveClassTeacherReview(resultId, ratings, teacherComment) 
   if (error) fail(error)
 }
 
+// Admin or the class teacher publishes or unpublishes one result.
+export async function setResultPublished(resultId, published) {
+  const { error } = await client().rpc('set_result_published', {
+    result_uuid: resultId,
+    published_input: Boolean(published),
+  })
+  if (error) fail(error)
+}
+
+// Admin or the class teacher publishes or unpublishes every result for a
+// class, session and term. Returns the number of results that changed.
+export async function publishClassResults(classValue, session, term, published = true) {
+  const { data, error } = await client().rpc('publish_class_results', {
+    class_input: classValue,
+    session_input: session,
+    term_input: term,
+    published_input: Boolean(published),
+  })
+  if (error) fail(error)
+  return Number(data) || 0
+}
+
 export async function removeStudent(studentId) {
   const { error } = await client().rpc('remove_student', { student_uuid: studentId })
   if (error) fail(error)

@@ -14,6 +14,7 @@ import {
   LogOut,
   PenLine,
   Save,
+  Send,
   ShieldCheck,
   Trash2,
   UserPlus,
@@ -37,9 +38,11 @@ import {
   listClassSubjects,
   listResultsForClasses,
   listStudentsInClasses,
+  publishClassResults,
   removeStudent,
   saveClassTeacherReview,
   saveSubjectEntry,
+  setResultPublished,
 } from '../lib/schoolApi'
 
 const scoreKey = (slug, subject, studentId) => `${slug}|${subject}|${studentId}`
@@ -177,6 +180,8 @@ export default function StaffPortal() {
   const [selectedStudents, setSelectedStudents] = useState([])
   const [reviewOpen, setReviewOpen] = useState(false)
   const [savingReview, setSavingReview] = useState(false)
+  const [publishingResult, setPublishingResult] = useState(false)
+  const [publishingAll, setPublishingAll] = useState(false)
   const [studentError, setStudentError] = useState('')
   const [scoreSession, setScoreSession] = useState(currentSession())
   const [scoreTerm, setScoreTerm] = useState(TERMS[0])
@@ -717,6 +722,66 @@ export default function StaffPortal() {
     })
   }
 
+  const togglePublishViewing = async () => {
+    if (!viewing) return
+    setPublishingResult(true)
+    setError('')
+    setNotice('')
+    try {
+      const next = !viewing.result.published
+      await setResultPublished(viewing.result.id, next)
+      setResults((current) =>
+        current.map((row) =>
+          row.id === viewing.result.id ? { ...row, published: next } : row
+        )
+      )
+      setViewing((current) =>
+        current ? { ...current, result: { ...current.result, published: next } } : current
+      )
+      setNotice(next ? 'Result published. Students can now see it.' : 'Result saved as a draft.')
+    } catch (publishError) {
+      setError(publishError.message || 'Could not change the published state.')
+    } finally {
+      setPublishingResult(false)
+    }
+  }
+
+  const publishAllViewing = async () => {
+    if (!viewing) return
+    setPublishingAll(true)
+    setError('')
+    setNotice('')
+    try {
+      const changed = await publishClassResults(
+        viewing.result.class_id,
+        viewing.result.session,
+        viewing.result.term,
+        true
+      )
+      setResults((current) =>
+        current.map((row) =>
+          slugFor(row.class_id) === slugFor(viewing.result.class_id) &&
+          row.session === viewing.result.session &&
+          row.term === viewing.result.term
+            ? { ...row, published: true }
+            : row
+        )
+      )
+      setViewing((current) =>
+        current ? { ...current, result: { ...current.result, published: true } } : current
+      )
+      setNotice(
+        changed
+          ? `${changed} result${changed === 1 ? '' : 's'} published for ${classNameFor(slugFor(viewing.result.class_id))} · ${viewing.result.term}.`
+          : 'All results for this class and term are already published.'
+      )
+    } catch (publishError) {
+      setError(publishError.message || 'Could not publish the results.')
+    } finally {
+      setPublishingAll(false)
+    }
+  }
+
   const saveReview = async () => {
     if (!viewing) return
     setSavingReview(true)
@@ -750,6 +815,15 @@ export default function StaffPortal() {
   const viewingIsClassTeacher = viewing
     ? classTeacherSlugs.has(slugFor(viewing.result.class_id))
     : false
+  const viewingDrafts = viewing
+    ? results.filter(
+        (row) =>
+          slugFor(row.class_id) === slugFor(viewing.result.class_id) &&
+          row.session === viewing.result.session &&
+          row.term === viewing.result.term &&
+          !row.published
+      ).length
+    : 0
   const renderSubjectScoreCard = (entry) => {
     const split = scoreSplitFor(entry.name)
     const blockKey = `${entry.slug}|${entry.subject}`
@@ -1353,6 +1427,43 @@ export default function StaffPortal() {
                       Report sheet preview
                     </p>
                     <div className="flex items-center gap-2">
+                      {viewingIsClassTeacher && (
+                        <span
+                          className={`rounded-full px-2.5 py-1 text-[9px] font-bold uppercase tracking-[0.12em] ${
+                            viewing.result.published
+                              ? 'bg-emerald-400/15 text-emerald-200'
+                              : 'bg-white/10 text-white/50'
+                          }`}
+                        >
+                          {viewing.result.published ? 'Published' : 'Draft'}
+                        </span>
+                      )}
+                      {viewingIsClassTeacher && viewingDrafts > 0 && (
+                        <button
+                          type="button"
+                          onClick={publishAllViewing}
+                          disabled={publishingAll}
+                          className="inline-flex items-center gap-1 rounded-full border border-white/20 px-3 py-1.5 text-[11px] font-semibold text-white/75 hover:text-white disabled:opacity-60"
+                        >
+                          {publishingAll ? <Loader2 size={12} className="animate-spin" /> : <Send size={12} />}
+                          {publishingAll ? 'Publishing…' : `Publish all (${viewingDrafts})`}
+                        </button>
+                      )}
+                      {viewingIsClassTeacher && (
+                        <button
+                          type="button"
+                          onClick={togglePublishViewing}
+                          disabled={publishingResult}
+                          className="inline-flex items-center gap-1 rounded-full border border-white/20 px-3 py-1.5 text-[11px] font-semibold text-white/75 hover:text-white disabled:opacity-60"
+                        >
+                          {publishingResult ? <Loader2 size={12} className="animate-spin" /> : null}
+                          {publishingResult
+                            ? 'Saving…'
+                            : viewing.result.published
+                              ? 'Unpublish'
+                              : 'Publish'}
+                        </button>
+                      )}
                       {viewingIsClassTeacher && !reviewOpen && (
                         <button
                           type="button"
