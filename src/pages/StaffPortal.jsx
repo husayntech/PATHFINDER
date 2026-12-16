@@ -163,48 +163,6 @@ function LoginCard() {
 const classNameFor = (slug) => classById(slug)?.name ?? slug
 const slugFor = (value) => findClass(value)?.id ?? value
 
-// Suggested class-teacher remarks, grouped by the student's overall grade.
-const REMARK_BANDS = {
-  excellent: [
-    'An excellent result. Keep up the outstanding work.',
-    'Brilliant performance. Maintain this standard next term.',
-    'Excellent all-round performance. Well done.',
-    'A very impressive result. Keep aiming higher.',
-  ],
-  good: [
-    'A good result. With more consistency you can reach the top.',
-    'Good performance. Revise more and aim higher next term.',
-    'A steady result. Keep working hard and stay focused.',
-    'Well done. A little more effort will take you further.',
-  ],
-  credit: [
-    'A fair result. More study time will improve your scores.',
-    'You can do better. Pay more attention in class and revise.',
-    'An average result. Work on the weaker subjects next term.',
-    'Keep improving. Consistent revision will raise your grade.',
-  ],
-  weak: [
-    'This result needs serious improvement. Please study harder.',
-    'Work much harder next term and attend extra lessons.',
-    'A poor result. Seek help in the weak subjects and revise daily.',
-    'You must take your studies more seriously next term.',
-  ],
-}
-
-function remarkOptionsFor(average, classId) {
-  const grade = gradeFor(average, classId).grade
-  if (classId && /^SSS/i.test(String(findClass(classId)?.name ?? classId))) {
-    if (['A1', 'B2', 'B3'].includes(grade)) return REMARK_BANDS.excellent
-    if (['C4', 'C5', 'C6'].includes(grade)) return REMARK_BANDS.credit
-    if (['D7', 'E8'].includes(grade)) return REMARK_BANDS.good
-    return REMARK_BANDS.weak
-  }
-  if (grade === 'A') return REMARK_BANDS.excellent
-  if (grade === 'C') return REMARK_BANDS.good
-  if (grade === 'P') return REMARK_BANDS.credit
-  return REMARK_BANDS.weak
-}
-
 export default function StaffPortal() {
   usePageMeta(
     'Staff Portal',
@@ -776,10 +734,6 @@ export default function StaffPortal() {
   const viewingIsClassTeacher = viewing
     ? classTeacherSlugs.has(slugFor(viewing.result.class_id))
     : false
-  const remarkOptions = viewing
-    ? remarkOptionsFor(viewing.result.average ?? 0, viewing.result.class_id)
-    : []
-
   const renderSubjectScoreCard = (entry) => {
     const split = scoreSplitFor(entry.name)
     const blockKey = `${entry.slug}|${entry.subject}`
@@ -1378,14 +1332,34 @@ export default function StaffPortal() {
                       Report sheet preview
                     </p>
                     <div className="flex items-center gap-2">
-                      {viewingIsClassTeacher && (
+                      {viewingIsClassTeacher && !reviewOpen && (
                         <button
                           type="button"
-                          onClick={() => setReviewOpen((value) => !value)}
+                          onClick={() => setReviewOpen(true)}
                           className="inline-flex items-center gap-1 rounded-full border border-white/20 px-3 py-1.5 text-[11px] font-semibold text-white/75 hover:text-white"
                         >
-                          <PenLine size={12} /> {reviewOpen ? 'Done editing' : 'Edit ratings & remark'}
+                          <PenLine size={12} /> Edit ratings &amp; remark
                         </button>
+                      )}
+                      {viewingIsClassTeacher && reviewOpen && (
+                        <>
+                          <button
+                            type="button"
+                            onClick={() => setReviewOpen(false)}
+                            className="inline-flex items-center gap-1 rounded-full border border-white/20 px-3 py-1.5 text-[11px] font-semibold text-white/75 hover:text-white"
+                          >
+                            Done editing
+                          </button>
+                          <button
+                            type="button"
+                            onClick={saveReview}
+                            disabled={savingReview}
+                            className="btn-primary !px-3.5 !py-1.5 !text-[11px] disabled:opacity-60"
+                          >
+                            {savingReview ? <Loader2 size={12} className="animate-spin" /> : <Save size={12} />}
+                            {savingReview ? 'Saving…' : 'Save'}
+                          </button>
+                        </>
                       )}
                       <button
                         type="button"
@@ -1401,44 +1375,6 @@ export default function StaffPortal() {
                       </button>
                     </div>
                   </div>
-
-                  {reviewOpen && viewingIsClassTeacher && (
-                    <div className="no-print mx-2 mb-2 space-y-3 rounded-xl border border-academic/25 bg-academic/5 p-4">
-                      <label className="block">
-                        <span className="field-label">Class teacher’s remark (suggestions for this grade)</span>
-                        <select
-                          value=""
-                          onChange={(event) => {
-                            if (event.target.value) updateViewingField('teacher_comment', event.target.value)
-                          }}
-                          className="field"
-                        >
-                          <option value="">Choose a suggested remark…</option>
-                          {remarkOptions.map((option) => (
-                            <option key={option} value={option}>{option}</option>
-                          ))}
-                        </select>
-                      </label>
-                      <label className="block">
-                        <span className="field-label">Remark</span>
-                        <textarea
-                          rows={2}
-                          value={viewing.result.teacher_comment ?? ''}
-                          onChange={(event) => updateViewingField('teacher_comment', event.target.value)}
-                          className="field resize-none"
-                        />
-                      </label>
-                      <button
-                        type="button"
-                        onClick={saveReview}
-                        disabled={savingReview}
-                        className="btn-primary !px-5 !py-2.5 !text-[12px] disabled:opacity-60"
-                      >
-                        {savingReview ? <Loader2 size={14} className="animate-spin" /> : <Save size={14} />}
-                        {savingReview ? 'Saving…' : 'Save ratings & remark'}
-                      </button>
-                    </div>
-                  )}
 
                   <div ref={previewBoxRef} className="rs-preview-scroll min-h-0 flex-1 overflow-y-auto overflow-x-hidden bg-white">
                     <div style={{ zoom: previewZoom }}>
