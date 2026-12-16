@@ -51,7 +51,14 @@ Payments are written only by the serverless `/api/verify-payment` endpoint with
 the service role, after Paystack confirms the charge — no browser call can mark
 a fee as paid.
 
-## 7. Create the administrator account
+## 7. Create the subjects schema
+
+Run [`subjects-schema.sql`](./subjects-schema.sql) next. It adds `position`,
+`textbook` and `price` to `class_subjects` and fills the place of existing
+rows. It does not delete or replace any subject you already added. The new
+order, textbook and price are used by the **Subjects** admin section.
+
+## 8. Create the administrator account
 
 Dashboard → **Authentication** → **Users** → **Add user** → enter the school's
 email and a strong password (tick "Auto confirm user").
@@ -67,7 +74,7 @@ can draft content; only `admin` can publish, delete or restore revisions. Staff
 logins are created from **Dashboard → Staff → Create login**, which sets the
 `staff` role and returns a one-time temporary password.
 
-## 8. Add the keys to the site
+## 9. Add the keys to the site
 
 Dashboard → **Settings** → **API**:
 

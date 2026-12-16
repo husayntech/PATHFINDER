@@ -595,10 +595,57 @@ export async function fetchSheetSignatures(classId) {
 export async function listClassSubjects() {
   const { data, error } = await client()
     .from('class_subjects')
+    .select('class_slug,subject,position,textbook,price')
+    .order('class_slug')
+    .order('position', { nullsFirst: false })
+    .order('created_at')
+  if (!error) return data ?? []
+
+  // Older installs do not have the order, textbook and price columns yet.
+  const fallback = await client()
+    .from('class_subjects')
     .select('class_slug,subject')
+    .order('class_slug')
     .order('subject')
-  if (error) fail(error)
-  return data ?? []
+  if (fallback.error) fail(fallback.error)
+  return fallback.data ?? []
+}
+
+// Saves the full ordered subject list for a class with textbook and price.
+// Returns { complete: false } when the database still lacks the new columns;
+// in that case the subject names and order are still saved.
+export async function saveClassSubjectsDetailed(classSlug, rows) {
+  const { error: deleteError } = await client()
+    .from('class_subjects')
+    .delete()
+    .eq('class_slug', classSlug)
+  if (deleteError) fail(deleteError)
+  if (!rows.length) return { complete: true }
+
+  const detailed = rows.map((row, index) => ({
+    class_slug: classSlug,
+    subject: row.subject,
+    position: index + 1,
+    textbook: String(row.textbook ?? '').trim() || null,
+    price:
+      row.price === '' || row.price === null || row.price === undefined
+        ? null
+        : Number(row.price),
+  }))
+  const { error } = await client().from('class_subjects').insert(detailed)
+  if (!error) return { complete: true }
+
+  const missingColumn =
+    error.code === '42703' ||
+    error.code === 'PGRST204' ||
+    /column .* does not exist|could not find the .* column/i.test(error.message || '')
+  if (!missingColumn) fail(error)
+
+  const { error: plainError } = await client()
+    .from('class_subjects')
+    .insert(rows.map((row) => ({ class_slug: classSlug, subject: row.subject })))
+  if (plainError) fail(plainError)
+  return { complete: false }
 }
 
 export async function saveClassSubjects(classSlug, subjects) {

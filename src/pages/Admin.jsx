@@ -3,6 +3,7 @@ import { Link, useNavigate } from 'react-router-dom'
 import {
   AlertTriangle,
   ArrowLeft,
+  BookMarked,
   BookOpen,
   ClipboardCheck,
   ClipboardList,
@@ -31,6 +32,7 @@ import SignaturesPanel from '../components/admin/SignaturesPanel'
 import QuizzesPanel from '../components/admin/QuizzesPanel'
 import StaffPanel from '../components/admin/StaffPanel'
 import StudentsPanel from '../components/admin/StudentsPanel'
+import SubjectsPanel from '../components/admin/SubjectsPanel'
 import { useContent } from '../content/ContentProvider'
 
 const ADMIN_TABS = [
@@ -38,6 +40,7 @@ const ADMIN_TABS = [
   { id: 'staff', label: 'Staff', icon: Users },
   { id: 'students', label: 'Students', icon: UsersRound },
   { id: 'classes', label: 'Classes', icon: BookOpen },
+  { id: 'subjects', label: 'Subjects', icon: BookMarked },
   { id: 'assignments', label: 'Assignment', icon: ClipboardCheck },
   { id: 'results', label: 'Resultsheet', icon: ClipboardList },
   { id: 'fees', label: 'Fees', icon: Wallet },
@@ -377,6 +380,7 @@ export default function Admin() {
         {tab === 'staff' && <StaffPanel />}
         {tab === 'students' && <StudentsPanel />}
         {tab === 'classes' && <ClassesPanel />}
+        {tab === 'subjects' && <SubjectsPanel />}
         {tab === 'assignments' && <AssignmentsPanel />}
         {tab === 'results' && <ResultsPanel />}
         {tab === 'fees' && <FeesPanel />}
