@@ -340,16 +340,18 @@ export default function AssignmentsPanel() {
                   <span className="text-[11px] font-normal text-white/45">
                     {rows.length ? `${rows.length} subject${rows.length === 1 ? '' : 's'}` : 'no subjects'}
                   </span>
+                </span>
+                <span className="flex shrink-0 items-center gap-2.5">
                   {classTeacher && (
                     <span className="rounded-full border border-academic/30 bg-academic/10 px-2 py-0.5 text-[10.5px] text-academic-200">
                       Class teacher: {classTeacher.staff?.full_name ?? 'Staff member'}
                     </span>
                   )}
+                  <ChevronDown
+                    size={15}
+                    className="shrink-0 text-white/45 transition-transform group-open:rotate-180"
+                  />
                 </span>
-                <ChevronDown
-                  size={15}
-                  className="shrink-0 text-white/45 transition-transform group-open:rotate-180"
-                />
               </summary>
               <ul className="divide-y divide-white/10 border-t border-white/10 px-3.5">
                 {classTeacher && (
