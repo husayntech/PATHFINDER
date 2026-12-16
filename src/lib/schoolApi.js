@@ -308,7 +308,7 @@ export async function deleteFeeItem(id) {
 export async function listFeePayments() {
   const { data, error } = await client()
     .from('fee_payments')
-    .select('id,amount,reference,method,status,paid_at,students(full_name,admission_no),fee_items(title,term,session)')
+    .select('id,amount,reference,method,status,paid_at,fee_id,student_id,students(id,full_name,admission_no,class_id),fee_items(title,term,session)')
     .order('paid_at', { ascending: false })
     .limit(300)
   if (error) fail(error)
